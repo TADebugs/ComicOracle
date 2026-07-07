@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock
+
 from langchain_community.embeddings import FakeEmbeddings
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
@@ -17,8 +19,58 @@ def test_answer_question_returns_answer_and_sources(tmp_path):
         ]
     )
     llm = FakeListChatModel(responses=["Iron Man is a genius billionaire. [1]"])
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [1.0]
 
-    result = answer_question(vector_store, "Who is Iron Man?", llm=llm)
+    result = answer_question(
+        vector_store, "Who is Iron Man?", llm=llm, reranker_model=reranker_model
+    )
 
     assert result["answer"] == "Iron Man is a genius billionaire. [1]"
     assert result["sources"] == [{"name": "Iron Man", "source_url": "http://x/1"}]
+
+
+def test_answer_question_uses_reranked_order_and_truncates_to_rerank_k(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            ),
+            Document(
+                page_content="doc about electric types",
+                metadata={"name": "pikachu", "source_url": "http://x/2"},
+            ),
+            Document(
+                page_content="doc about fire types",
+                metadata={"name": "charizard", "source_url": "http://x/3"},
+            ),
+        ]
+    )
+    llm = FakeListChatModel(responses=["answer"])
+    reranker_model = MagicMock()
+
+    def fake_predict(pairs):
+        scores = []
+        for _query, text in pairs:
+            if "electric" in text:
+                scores.append(0.99)
+            elif "fire" in text:
+                scores.append(0.5)
+            else:
+                scores.append(0.1)
+        return scores
+
+    reranker_model.predict.side_effect = fake_predict
+
+    result = answer_question(
+        vector_store,
+        "which type",
+        llm=llm,
+        reranker_model=reranker_model,
+        retrieval_k=3,
+        rerank_k=1,
+    )
+
+    assert result["sources"] == [{"name": "pikachu", "source_url": "http://x/2"}]

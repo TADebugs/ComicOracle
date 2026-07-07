@@ -6,6 +6,7 @@ langchain-chroma
 langchain-text-splitters
 chromadb
 rank_bm25
+sentence-transformers
 tiktoken
 python-dotenv
 pydantic-settings
