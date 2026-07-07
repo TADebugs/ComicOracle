@@ -2,6 +2,24 @@ from typing import Any
 
 from langchain_core.documents import Document
 
+from src.ingestion.pokemon_client import (
+    extract_pokemon_abilities,
+    extract_pokemon_height_m,
+    extract_pokemon_stats,
+    extract_pokemon_types,
+    extract_pokemon_weight_kg,
+)
+
+_STAT_LABELS = {
+    "hp": "HP",
+    "attack": "Attack",
+    "defense": "Defense",
+    "special-attack": "Special Attack",
+    "special-defense": "Special Defense",
+    "speed": "Speed",
+}
+_STAT_ORDER = list(_STAT_LABELS)
+
 
 def _clean_flavor_text(text: str) -> str:
     return " ".join(text.replace("\n", " ").replace("\f", " ").split())
@@ -23,8 +41,34 @@ def _type_sentence(name: str, types: list[str]) -> str:
     return f"{name} is {article} {type_str}-type Pokémon."
 
 
+def _physical_sentence(name: str, height_m: float | None, weight_kg: float | None) -> str:
+    if height_m is None or weight_kg is None:
+        return ""
+    return f"{name} is {height_m}m tall and weighs {weight_kg}kg."
+
+
+def _abilities_sentence(name: str, abilities: list[str]) -> str:
+    if not abilities:
+        return ""
+    formatted = [ability.replace("-", " ").title() for ability in abilities]
+    if len(formatted) == 1:
+        return f"{name}'s ability is {formatted[0]}."
+    if len(formatted) == 2:
+        ability_str = " and ".join(formatted)
+    else:
+        ability_str = ", ".join(formatted[:-1]) + f", and {formatted[-1]}"
+    return f"{name}'s abilities are {ability_str}."
+
+
+def _stats_sentence(name: str, stats: dict[str, int]) -> str:
+    parts = [f"{_STAT_LABELS[key]} {stats[key]}" for key in _STAT_ORDER if key in stats]
+    if not parts:
+        return ""
+    return f"{name}'s base stats are {', '.join(parts)}."
+
+
 def build_character_documents(
-    pokemon_species: list[dict[str, Any]], types_by_id: dict[int, list[str]]
+    pokemon_species: list[dict[str, Any]], pokemon_details_by_id: dict[int, dict[str, Any]]
 ) -> list[Document]:
     documents = []
     for species in pokemon_species:
@@ -35,11 +79,23 @@ def build_character_documents(
         if not description:
             continue
         name = species["name"]
-        types = types_by_id.get(species["id"], [])
+        pokemon_data = pokemon_details_by_id.get(species["id"], {})
+        types = extract_pokemon_types(pokemon_data)
+        abilities = extract_pokemon_abilities(pokemon_data)
+        stats = extract_pokemon_stats(pokemon_data)
+        height_m = extract_pokemon_height_m(pokemon_data)
+        weight_kg = extract_pokemon_weight_kg(pokemon_data)
+
         page_content = f"{name}: {description}"
-        type_sentence = _type_sentence(name, types)
-        if type_sentence:
-            page_content = f"{page_content} {type_sentence}"
+        for sentence in (
+            _type_sentence(name, types),
+            _physical_sentence(name, height_m, weight_kg),
+            _abilities_sentence(name, abilities),
+            _stats_sentence(name, stats),
+        ):
+            if sentence:
+                page_content = f"{page_content} {sentence}"
+
         metadata = {
             "type": "character",
             "id": species["id"],
@@ -48,6 +104,12 @@ def build_character_documents(
         }
         if types:
             metadata["pokemon_types"] = types
+        if abilities:
+            metadata["pokemon_abilities"] = abilities
+        if height_m is not None:
+            metadata["height_m"] = height_m
+        if weight_kg is not None:
+            metadata["weight_kg"] = weight_kg
         documents.append(Document(page_content=page_content, metadata=metadata))
     return documents
 

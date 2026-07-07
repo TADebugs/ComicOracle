@@ -1,6 +1,14 @@
 from unittest.mock import MagicMock
 
-from src.ingestion.pokemon_client import PokeAPIError, PokemonClient, extract_pokemon_types
+from src.ingestion.pokemon_client import (
+    PokeAPIError,
+    PokemonClient,
+    extract_pokemon_abilities,
+    extract_pokemon_height_m,
+    extract_pokemon_stats,
+    extract_pokemon_types,
+    extract_pokemon_weight_kg,
+)
 
 
 def _fake_response(status_code, json_data):
@@ -142,3 +150,46 @@ def test_extract_pokemon_types_handles_single_type():
     pokemon_data = {"types": [{"slot": 1, "type": {"name": "electric"}}]}
 
     assert extract_pokemon_types(pokemon_data) == ["electric"]
+
+
+def test_extract_pokemon_abilities_returns_names_in_slot_order():
+    pokemon_data = {
+        "abilities": [
+            {"ability": {"name": "lightning-rod"}, "is_hidden": True, "slot": 3},
+            {"ability": {"name": "static"}, "is_hidden": False, "slot": 1},
+        ]
+    }
+
+    assert extract_pokemon_abilities(pokemon_data) == ["static", "lightning-rod"]
+
+
+def test_extract_pokemon_abilities_handles_missing_key():
+    assert extract_pokemon_abilities({}) == []
+
+
+def test_extract_pokemon_stats_maps_stat_name_to_base_stat():
+    pokemon_data = {
+        "stats": [
+            {"base_stat": 35, "effort": 0, "stat": {"name": "hp"}},
+            {"base_stat": 55, "effort": 0, "stat": {"name": "attack"}},
+            {"base_stat": 90, "effort": 2, "stat": {"name": "speed"}},
+        ]
+    }
+
+    assert extract_pokemon_stats(pokemon_data) == {"hp": 35, "attack": 55, "speed": 90}
+
+
+def test_extract_pokemon_height_m_converts_decimetres_to_metres():
+    assert extract_pokemon_height_m({"height": 4}) == 0.4
+
+
+def test_extract_pokemon_height_m_handles_missing_key():
+    assert extract_pokemon_height_m({}) is None
+
+
+def test_extract_pokemon_weight_kg_converts_hectograms_to_kilograms():
+    assert extract_pokemon_weight_kg({"weight": 60}) == 6.0
+
+
+def test_extract_pokemon_weight_kg_handles_missing_key():
+    assert extract_pokemon_weight_kg({}) is None

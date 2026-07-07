@@ -5,7 +5,7 @@ from typing import Any
 from src.config import Settings, get_settings
 from src.ingestion.chunker import chunk_documents
 from src.ingestion.document_builder import build_character_documents, build_comic_documents
-from src.ingestion.pokemon_client import PokemonClient, extract_pokemon_types
+from src.ingestion.pokemon_client import PokemonClient
 from src.retrieval.vector_store import get_vector_store
 
 
@@ -31,14 +31,11 @@ def run(
     (raw_dir / "species.json").write_text(json.dumps(species_by_id))
 
     pokemon_details_by_id: dict[int, dict[str, Any]] = {}
-    types_by_id: dict[int, list[str]] = {}
     for pokemon in pokemon_list:
-        pokemon_data = client.get_pokemon(pokemon["id"])
-        pokemon_details_by_id[pokemon["id"]] = pokemon_data
-        types_by_id[pokemon["id"]] = extract_pokemon_types(pokemon_data)
+        pokemon_details_by_id[pokemon["id"]] = client.get_pokemon(pokemon["id"])
     (raw_dir / "pokemon_details.json").write_text(json.dumps(pokemon_details_by_id))
 
-    all_documents = build_character_documents(list(species_by_id.values()), types_by_id)
+    all_documents = build_character_documents(list(species_by_id.values()), pokemon_details_by_id)
     for pokemon in pokemon_list:
         all_documents.extend(
             build_comic_documents(

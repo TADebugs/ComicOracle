@@ -64,3 +64,22 @@ class PokemonClient:
 def extract_pokemon_types(pokemon_data: dict[str, Any]) -> list[str]:
     types = sorted(pokemon_data.get("types", []), key=lambda entry: entry["slot"])
     return [entry["type"]["name"] for entry in types]
+
+
+def extract_pokemon_abilities(pokemon_data: dict[str, Any]) -> list[str]:
+    abilities = sorted(pokemon_data.get("abilities", []), key=lambda entry: entry["slot"])
+    return [entry["ability"]["name"] for entry in abilities]
+
+
+def extract_pokemon_stats(pokemon_data: dict[str, Any]) -> dict[str, int]:
+    return {entry["stat"]["name"]: entry["base_stat"] for entry in pokemon_data.get("stats", [])}
+
+
+def extract_pokemon_height_m(pokemon_data: dict[str, Any]) -> float | None:
+    height = pokemon_data.get("height")
+    return None if height is None else round(height / 10, 1)
+
+
+def extract_pokemon_weight_kg(pokemon_data: dict[str, Any]) -> float | None:
+    weight = pokemon_data.get("weight")
+    return None if weight is None else round(weight / 10, 1)
