@@ -5,7 +5,7 @@ from src.generation.qa_chain import answer_question
 from src.retrieval.vector_store import get_vector_store
 
 st.title("ComicOracle")
-st.caption("Ask questions about Marvel characters and comics.")
+st.caption("Ask questions about Pokémon.")
 
 
 @st.cache_resource
