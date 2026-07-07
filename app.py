@@ -1,8 +1,11 @@
 import streamlit as st
+from dotenv import load_dotenv
 
 from src.config import get_settings
 from src.generation.qa_chain import answer_question
 from src.retrieval.vector_store import get_vector_store
+
+load_dotenv()
 
 st.title("ComicOracle")
 st.caption("Ask questions about Pokémon.")

@@ -45,5 +45,8 @@ def run(
 
 
 if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()
     chunk_count = run()
     print(f"Ingested {chunk_count} chunks into Chroma.")
