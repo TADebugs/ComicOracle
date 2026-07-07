@@ -4,8 +4,14 @@ from langchain_community.embeddings import FakeEmbeddings
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
+from src.generation import qa_chain
 from src.generation.qa_chain import answer_question
 from src.retrieval.vector_store import get_vector_store
+
+
+def test_prompt_path_points_to_the_active_version_file():
+    assert qa_chain.PROMPT_PATH.name == f"qa_prompt_{qa_chain.PROMPT_VERSION}.txt"
+    assert qa_chain.PROMPT_PATH.exists()
 
 
 def test_answer_question_returns_answer_and_sources(tmp_path):

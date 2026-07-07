@@ -13,7 +13,9 @@ from langchain_openai import ChatOpenAI
 from src.retrieval.hybrid_retriever import get_hybrid_retriever, load_all_documents
 from src.retrieval.reranker import rerank
 
-PROMPT_PATH = Path("prompts/qa_prompt.txt")
+PROMPT_DIR = Path("prompts")
+PROMPT_VERSION = "v2"
+PROMPT_PATH = PROMPT_DIR / f"qa_prompt_{PROMPT_VERSION}.txt"
 RETRIEVAL_K = 15
 RERANK_K = 5
 
