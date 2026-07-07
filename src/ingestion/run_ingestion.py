@@ -17,6 +17,7 @@ def run(
     settings = settings or get_settings()
     client = client or PokemonClient()
     vector_store = vector_store or get_vector_store(settings.chroma_persist_dir)
+    vector_store.reset_collection()
 
     raw_dir = Path(settings.raw_data_dir)
     raw_dir.mkdir(parents=True, exist_ok=True)
