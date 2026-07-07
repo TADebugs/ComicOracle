@@ -17,6 +17,12 @@ PROMPT_PATH = Path("prompts/qa_prompt.txt")
 RETRIEVAL_K = 15
 RERANK_K = 5
 
+# Empirically calibrated: real relevant queries against our corpus score roughly 2-8+ on
+# cross-encoder/ms-marco-MiniLM-L-6-v2, while clearly out-of-corpus queries score roughly
+# -10 to -11. 0.0 sits cleanly in the gap between the two.
+RERANK_CONFIDENCE_THRESHOLD = 0.0
+LOW_CONFIDENCE_ANSWER = "I don't have enough information to answer that."
+
 
 def _format_context(chunks: list[Document]) -> str:
     lines = []
@@ -58,6 +64,10 @@ def answer_question(
     retriever = retriever or _default_retriever(vector_store, retrieval_k)
     candidates = retriever.invoke(question)
     reranked = rerank(question, candidates, model=reranker_model, top_k=rerank_k)
+
+    if not any(score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked):
+        return {"answer": LOW_CONFIDENCE_ANSWER, "sources": []}
+
     chunks = [document for document, _score in reranked]
 
     llm = llm or ChatOpenAI(model="gpt-4o-mini")

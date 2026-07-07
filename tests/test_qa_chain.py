@@ -74,3 +74,56 @@ def test_answer_question_uses_reranked_order_and_truncates_to_rerank_k(tmp_path)
     )
 
     assert result["sources"] == [{"name": "pikachu", "source_url": "http://x/2"}]
+
+
+def test_answer_question_skips_llm_when_all_rerank_scores_below_threshold(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = MagicMock()
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [-5.0]
+
+    result = answer_question(
+        vector_store, "unrelated off-topic question", llm=llm, reranker_model=reranker_model
+    )
+
+    assert result["answer"] == "I don't have enough information to answer that."
+    assert result["sources"] == []
+    llm.invoke.assert_not_called()
+
+
+def test_answer_question_proceeds_when_at_least_one_score_meets_threshold(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            ),
+            Document(
+                page_content="doc about electric types",
+                metadata={"name": "pikachu", "source_url": "http://x/2"},
+            ),
+        ]
+    )
+    llm = FakeListChatModel(responses=["Pikachu is Electric-type. [1]"])
+    reranker_model = MagicMock()
+
+    def fake_predict(pairs):
+        return [3.0 if "electric" in text else -8.0 for _query, text in pairs]
+
+    reranker_model.predict.side_effect = fake_predict
+
+    result = answer_question(
+        vector_store, "what type", llm=llm, reranker_model=reranker_model, rerank_k=2
+    )
+
+    assert result["answer"] == "Pikachu is Electric-type. [1]"
+    assert {source["name"] for source in result["sources"]} == {"pikachu", "bulbasaur"}
