@@ -3,9 +3,9 @@ import pytest
 from src.config import Settings
 
 
-def test_settings_uses_defaults_when_optional_env_vars_missing(monkeypatch):
-    monkeypatch.setenv("MARVEL_PUBLIC_KEY", "pub")
-    monkeypatch.setenv("MARVEL_PRIVATE_KEY", "priv")
+def test_settings_only_requires_openai_key_no_marvel_keys_needed(monkeypatch):
+    monkeypatch.delenv("MARVEL_PUBLIC_KEY", raising=False)
+    monkeypatch.delenv("MARVEL_PRIVATE_KEY", raising=False)
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
 
     settings = Settings(_env_file=None)
@@ -16,9 +16,7 @@ def test_settings_uses_defaults_when_optional_env_vars_missing(monkeypatch):
     assert settings.raw_data_dir == "data/raw"
 
 
-def test_settings_raises_when_required_key_missing(monkeypatch):
-    monkeypatch.delenv("MARVEL_PUBLIC_KEY", raising=False)
-    monkeypatch.delenv("MARVEL_PRIVATE_KEY", raising=False)
+def test_settings_raises_when_openai_key_missing(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
     with pytest.raises(Exception):

@@ -10,8 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     env:
-      MARVEL_PUBLIC_KEY: test-key
-      MARVEL_PRIVATE_KEY: test-key
       OPENAI_API_KEY: sk-test-key
     steps:
       - uses: actions/checkout@v4
