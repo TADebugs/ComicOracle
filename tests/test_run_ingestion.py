@@ -29,6 +29,14 @@ def test_run_ingests_pokemon_and_species_into_vector_store(tmp_path):
             }
         ],
     }
+    client.get_pokemon.return_value = {
+        "id": 1,
+        "name": "bulbasaur",
+        "types": [
+            {"slot": 1, "type": {"name": "grass"}},
+            {"slot": 2, "type": {"name": "poison"}},
+        ],
+    }
     vector_store = get_vector_store(
         settings.chroma_persist_dir, embedding_function=FakeEmbeddings(size=32)
     )
@@ -38,5 +46,6 @@ def test_run_ingests_pokemon_and_species_into_vector_store(tmp_path):
     assert chunk_count == 2
     assert (tmp_path / "raw" / "pokemon.json").exists()
     assert (tmp_path / "raw" / "species.json").exists()
-    results = vector_store.similarity_search("strange seed", k=1)
-    assert len(results) == 1
+    assert (tmp_path / "raw" / "pokemon_details.json").exists()
+    results = vector_store.similarity_search("bulbasaur", k=2)
+    assert any("Grass/Poison-type" in result.page_content for result in results)

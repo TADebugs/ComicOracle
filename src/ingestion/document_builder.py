@@ -15,7 +15,17 @@ def _english_flavor_texts(species: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def build_character_documents(pokemon_species: list[dict[str, Any]]) -> list[Document]:
+def _type_sentence(name: str, types: list[str]) -> str:
+    if not types:
+        return ""
+    type_str = "/".join(t.capitalize() for t in types)
+    article = "an" if type_str[0].lower() in "aeiou" else "a"
+    return f"{name} is {article} {type_str}-type Pokémon."
+
+
+def build_character_documents(
+    pokemon_species: list[dict[str, Any]], types_by_id: dict[int, list[str]]
+) -> list[Document]:
     documents = []
     for species in pokemon_species:
         entries = _english_flavor_texts(species)
@@ -25,17 +35,20 @@ def build_character_documents(pokemon_species: list[dict[str, Any]]) -> list[Doc
         if not description:
             continue
         name = species["name"]
-        documents.append(
-            Document(
-                page_content=f"{name}: {description}",
-                metadata={
-                    "type": "character",
-                    "id": species["id"],
-                    "name": name,
-                    "source_url": f"https://pokeapi.co/api/v2/pokemon-species/{species['id']}",
-                },
-            )
-        )
+        types = types_by_id.get(species["id"], [])
+        page_content = f"{name}: {description}"
+        type_sentence = _type_sentence(name, types)
+        if type_sentence:
+            page_content = f"{page_content} {type_sentence}"
+        metadata = {
+            "type": "character",
+            "id": species["id"],
+            "name": name,
+            "source_url": f"https://pokeapi.co/api/v2/pokemon-species/{species['id']}",
+        }
+        if types:
+            metadata["pokemon_types"] = types
+        documents.append(Document(page_content=page_content, metadata=metadata))
     return documents
 
 

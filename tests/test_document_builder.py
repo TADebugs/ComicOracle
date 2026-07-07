@@ -24,17 +24,39 @@ def test_build_character_documents_uses_first_english_flavor_text():
         ),
         _species(2, "no-text-mon", []),
     ]
+    types_by_id = {1: ["grass", "poison"]}
 
-    documents = build_character_documents(species_list)
+    documents = build_character_documents(species_list, types_by_id)
 
     assert len(documents) == 1
-    assert documents[0].page_content == "bulbasaur: A strange seed was planted on its back."
+    assert documents[0].page_content == (
+        "bulbasaur: A strange seed was planted on its back. "
+        "bulbasaur is a Grass/Poison-type Pokémon."
+    )
     assert documents[0].metadata == {
         "type": "character",
         "id": 1,
         "name": "bulbasaur",
+        "pokemon_types": ["grass", "poison"],
         "source_url": "https://pokeapi.co/api/v2/pokemon-species/1",
     }
+
+
+def test_build_character_documents_uses_an_article_for_vowel_leading_type():
+    species_list = [_species(25, "pikachu", [("Sparks fly from its cheeks.", "en", "red")])]
+    types_by_id = {25: ["electric"]}
+
+    documents = build_character_documents(species_list, types_by_id)
+
+    assert documents[0].page_content.endswith("pikachu is an Electric-type Pokémon.")
+
+
+def test_build_character_documents_omits_type_sentence_when_types_missing():
+    species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
+
+    documents = build_character_documents(species_list, {})
+
+    assert documents[0].page_content == "bulbasaur: A strange seed."
 
 
 def test_build_comic_documents_creates_one_document_per_english_flavor_text():

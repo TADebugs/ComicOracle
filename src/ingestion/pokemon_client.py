@@ -40,6 +40,9 @@ class PokemonClient:
     def get_pokemon_species(self, pokemon_id: int) -> dict[str, Any]:
         return self._get(f"/pokemon-species/{pokemon_id}")
 
+    def get_pokemon(self, pokemon_id: int) -> dict[str, Any]:
+        return self._get(f"/pokemon/{pokemon_id}")
+
     def fetch_pokemon(self, total_limit: int) -> list[dict[str, Any]]:
         pokemon: list[dict[str, Any]] = []
         offset = 0
@@ -56,3 +59,8 @@ class PokemonClient:
                 pokemon.append({"id": pokemon_id, "name": entry["name"]})
             offset += batch_size
         return pokemon
+
+
+def extract_pokemon_types(pokemon_data: dict[str, Any]) -> list[str]:
+    types = sorted(pokemon_data.get("types", []), key=lambda entry: entry["slot"])
+    return [entry["type"]["name"] for entry in types]

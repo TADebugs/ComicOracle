@@ -1,6 +1,6 @@
 from unittest.mock import MagicMock
 
-from src.ingestion.pokemon_client import PokeAPIError, PokemonClient
+from src.ingestion.pokemon_client import PokeAPIError, PokemonClient, extract_pokemon_types
 
 
 def _fake_response(status_code, json_data):
@@ -105,3 +105,40 @@ def test_get_pokemon_species_returns_flavor_text_entries():
     result = client.get_pokemon_species(1)
 
     assert result["flavor_text_entries"][0]["flavor_text"] == "A strange seed was planted on its back."
+
+
+def test_get_pokemon_returns_types():
+    session = MagicMock()
+    session.get.return_value = _fake_response(
+        200,
+        {
+            "id": 1,
+            "name": "bulbasaur",
+            "types": [
+                {"slot": 1, "type": {"name": "grass", "url": "https://pokeapi.co/api/v2/type/12/"}},
+                {"slot": 2, "type": {"name": "poison", "url": "https://pokeapi.co/api/v2/type/4/"}},
+            ],
+        },
+    )
+    client = PokemonClient(session=session)
+
+    result = client.get_pokemon(1)
+
+    assert result["types"][0]["type"]["name"] == "grass"
+
+
+def test_extract_pokemon_types_returns_ordered_type_names():
+    pokemon_data = {
+        "types": [
+            {"slot": 1, "type": {"name": "grass"}},
+            {"slot": 2, "type": {"name": "poison"}},
+        ]
+    }
+
+    assert extract_pokemon_types(pokemon_data) == ["grass", "poison"]
+
+
+def test_extract_pokemon_types_handles_single_type():
+    pokemon_data = {"types": [{"slot": 1, "type": {"name": "electric"}}]}
+
+    assert extract_pokemon_types(pokemon_data) == ["electric"]
