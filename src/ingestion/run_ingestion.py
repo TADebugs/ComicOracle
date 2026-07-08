@@ -5,7 +5,11 @@ from typing import Any
 from src.config import Settings, get_settings
 from src.ingestion.chunker import chunk_documents
 from src.ingestion.document_builder import build_character_documents, build_comic_documents
-from src.ingestion.pokemon_client import PokemonClient
+from src.ingestion.pokemon_client import (
+    PokemonClient,
+    extract_evolution_chain_id,
+    extract_evolution_info,
+)
 from src.retrieval.vector_store import get_vector_store
 
 
@@ -35,7 +39,23 @@ def run(
         pokemon_details_by_id[pokemon["id"]] = client.get_pokemon(pokemon["id"])
     (raw_dir / "pokemon_details.json").write_text(json.dumps(pokemon_details_by_id))
 
-    all_documents = build_character_documents(list(species_by_id.values()), pokemon_details_by_id)
+    evolution_chain_cache: dict[int, dict[str, Any]] = {}
+    evolution_by_id: dict[int, dict[str, Any]] = {}
+    for pokemon in pokemon_list:
+        chain_id = extract_evolution_chain_id(species_by_id[pokemon["id"]])
+        if chain_id is None:
+            evolution_by_id[pokemon["id"]] = {"evolves_from": None, "evolves_to": []}
+            continue
+        if chain_id not in evolution_chain_cache:
+            evolution_chain_cache[chain_id] = client.get_evolution_chain(chain_id)
+        evolution_by_id[pokemon["id"]] = extract_evolution_info(
+            evolution_chain_cache[chain_id], pokemon["name"]
+        )
+    (raw_dir / "evolution_chains.json").write_text(json.dumps(evolution_chain_cache))
+
+    all_documents = build_character_documents(
+        list(species_by_id.values()), pokemon_details_by_id, evolution_by_id
+    )
     for pokemon in pokemon_list:
         all_documents.extend(
             build_comic_documents(

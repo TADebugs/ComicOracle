@@ -3,6 +3,8 @@ from unittest.mock import MagicMock
 from src.ingestion.pokemon_client import (
     PokeAPIError,
     PokemonClient,
+    extract_evolution_chain_id,
+    extract_evolution_info,
     extract_pokemon_abilities,
     extract_pokemon_height_m,
     extract_pokemon_stats,
@@ -193,3 +195,142 @@ def test_extract_pokemon_weight_kg_converts_hectograms_to_kilograms():
 
 def test_extract_pokemon_weight_kg_handles_missing_key():
     assert extract_pokemon_weight_kg({}) is None
+
+
+def test_extract_evolution_chain_id_parses_id_from_species_url():
+    species_data = {"evolution_chain": {"url": "https://pokeapi.co/api/v2/evolution-chain/1/"}}
+
+    assert extract_evolution_chain_id(species_data) == 1
+
+
+def test_extract_evolution_chain_id_handles_missing_key():
+    assert extract_evolution_chain_id({}) is None
+
+
+def _level_up_detail(min_level=None):
+    return {"trigger": {"name": "level-up"}, "min_level": min_level, "item": None}
+
+
+def _use_item_detail(item_name):
+    return {"trigger": {"name": "use-item"}, "min_level": None, "item": {"name": item_name}}
+
+
+def test_extract_evolution_info_for_middle_of_linear_chain():
+    chain_data = {
+        "chain": {
+            "species": {"name": "bulbasaur"},
+            "evolution_details": [],
+            "evolves_to": [
+                {
+                    "species": {"name": "ivysaur"},
+                    "evolution_details": [_level_up_detail(min_level=16)],
+                    "evolves_to": [
+                        {
+                            "species": {"name": "venusaur"},
+                            "evolution_details": [_level_up_detail(min_level=32)],
+                            "evolves_to": [],
+                        }
+                    ],
+                }
+            ],
+        }
+    }
+
+    result = extract_evolution_info(chain_data, "ivysaur")
+
+    assert result["evolves_from"] == {
+        "name": "bulbasaur",
+        "trigger": "leveling up to level 16",
+    }
+    assert result["evolves_to"] == [{"name": "venusaur", "trigger": "leveling up to level 32"}]
+
+
+def test_extract_evolution_info_for_base_form_has_no_evolves_from():
+    chain_data = {
+        "chain": {
+            "species": {"name": "bulbasaur"},
+            "evolution_details": [],
+            "evolves_to": [
+                {
+                    "species": {"name": "ivysaur"},
+                    "evolution_details": [_level_up_detail(min_level=16)],
+                    "evolves_to": [],
+                }
+            ],
+        }
+    }
+
+    result = extract_evolution_info(chain_data, "bulbasaur")
+
+    assert result["evolves_from"] is None
+    assert result["evolves_to"] == [{"name": "ivysaur", "trigger": "leveling up to level 16"}]
+
+
+def test_extract_evolution_info_handles_branching_item_evolutions():
+    chain_data = {
+        "chain": {
+            "species": {"name": "eevee"},
+            "evolution_details": [],
+            "evolves_to": [
+                {
+                    "species": {"name": "vaporeon"},
+                    "evolution_details": [_use_item_detail("water-stone")],
+                    "evolves_to": [],
+                },
+                {
+                    "species": {"name": "jolteon"},
+                    "evolution_details": [_use_item_detail("thunder-stone")],
+                    "evolves_to": [],
+                },
+            ],
+        }
+    }
+
+    result = extract_evolution_info(chain_data, "eevee")
+
+    assert result["evolves_from"] is None
+    assert result["evolves_to"] == [
+        {"name": "vaporeon", "trigger": "using a water stone"},
+        {"name": "jolteon", "trigger": "using a thunder stone"},
+    ]
+
+
+def test_extract_evolution_info_for_final_form_has_no_evolves_to():
+    chain_data = {
+        "chain": {
+            "species": {"name": "bulbasaur"},
+            "evolution_details": [],
+            "evolves_to": [
+                {
+                    "species": {"name": "ivysaur"},
+                    "evolution_details": [_level_up_detail(min_level=16)],
+                    "evolves_to": [
+                        {
+                            "species": {"name": "venusaur"},
+                            "evolution_details": [_level_up_detail(min_level=32)],
+                            "evolves_to": [],
+                        }
+                    ],
+                }
+            ],
+        }
+    }
+
+    result = extract_evolution_info(chain_data, "venusaur")
+
+    assert result["evolves_from"] == {"name": "ivysaur", "trigger": "leveling up to level 32"}
+    assert result["evolves_to"] == []
+
+
+def test_get_evolution_chain_fetches_by_id():
+    session = MagicMock()
+    session.get.return_value = _fake_response(
+        200, {"id": 1, "chain": {"species": {"name": "bulbasaur"}, "evolves_to": []}}
+    )
+    client = PokemonClient(session=session)
+
+    result = client.get_evolution_chain(1)
+
+    assert result["chain"]["species"]["name"] == "bulbasaur"
+    called_url = session.get.call_args.args[0]
+    assert called_url == "https://pokeapi.co/api/v2/evolution-chain/1"

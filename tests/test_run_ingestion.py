@@ -86,3 +86,56 @@ def test_run_rebuilds_instead_of_appending_on_rerun(tmp_path):
     second_run_count = run(settings=settings, client=client, vector_store=vector_store)
 
     assert vector_store._collection.count() == second_run_count
+
+
+def test_run_includes_evolution_data_in_character_documents(tmp_path):
+    settings = Settings(
+        openai_api_key="sk-test",
+        raw_data_dir=str(tmp_path / "raw"),
+        chroma_persist_dir=str(tmp_path / "chroma"),
+        character_limit=1,
+        comics_per_character=5,
+        _env_file=None,
+    )
+    client = MagicMock()
+    client.fetch_pokemon.return_value = [{"id": 1, "name": "bulbasaur"}]
+    client.get_pokemon_species.return_value = {
+        "id": 1,
+        "name": "bulbasaur",
+        "flavor_text_entries": [
+            {
+                "flavor_text": "A strange seed was planted on its back.",
+                "language": {"name": "en"},
+                "version": {"name": "red"},
+            }
+        ],
+        "evolution_chain": {"url": "https://pokeapi.co/api/v2/evolution-chain/1/"},
+    }
+    client.get_pokemon.return_value = {"id": 1, "name": "bulbasaur", "types": []}
+    client.get_evolution_chain.return_value = {
+        "chain": {
+            "species": {"name": "bulbasaur"},
+            "evolution_details": [],
+            "evolves_to": [
+                {
+                    "species": {"name": "ivysaur"},
+                    "evolution_details": [
+                        {"trigger": {"name": "level-up"}, "min_level": 16, "item": None}
+                    ],
+                    "evolves_to": [],
+                }
+            ],
+        }
+    }
+    vector_store = get_vector_store(
+        settings.chroma_persist_dir, embedding_function=FakeEmbeddings(size=32)
+    )
+
+    run(settings=settings, client=client, vector_store=vector_store)
+
+    assert (tmp_path / "raw" / "evolution_chains.json").exists()
+    results = vector_store.similarity_search("bulbasaur", k=2)
+    assert any(
+        "bulbasaur evolves into ivysaur (leveling up to level 16)." in result.page_content
+        for result in results
+    )

@@ -67,8 +67,31 @@ def _stats_sentence(name: str, stats: dict[str, int]) -> str:
     return f"{name}'s base stats are {', '.join(parts)}."
 
 
+def _evolution_sentence(name: str, evolution_info: dict[str, Any]) -> str:
+    parts = []
+    evolves_from = evolution_info.get("evolves_from")
+    evolves_to = evolution_info.get("evolves_to") or []
+
+    if evolves_from:
+        parts.append(f"{name} evolves from {evolves_from['name']} ({evolves_from['trigger']}).")
+
+    if evolves_to:
+        descriptions = [f"{evo['name']} ({evo['trigger']})" for evo in evolves_to]
+        if len(descriptions) == 1:
+            parts.append(f"{name} evolves into {descriptions[0]}.")
+        elif len(descriptions) == 2:
+            parts.append(f"{name} can evolve into {descriptions[0]} or {descriptions[1]}.")
+        else:
+            joined = ", ".join(descriptions[:-1])
+            parts.append(f"{name} can evolve into {joined}, or {descriptions[-1]}.")
+
+    return " ".join(parts)
+
+
 def build_character_documents(
-    pokemon_species: list[dict[str, Any]], pokemon_details_by_id: dict[int, dict[str, Any]]
+    pokemon_species: list[dict[str, Any]],
+    pokemon_details_by_id: dict[int, dict[str, Any]],
+    evolution_by_id: dict[int, dict[str, Any]],
 ) -> list[Document]:
     documents = []
     for species in pokemon_species:
@@ -85,6 +108,7 @@ def build_character_documents(
         stats = extract_pokemon_stats(pokemon_data)
         height_m = extract_pokemon_height_m(pokemon_data)
         weight_kg = extract_pokemon_weight_kg(pokemon_data)
+        evolution_info = evolution_by_id.get(species["id"], {})
 
         page_content = f"{name}: {description}"
         for sentence in (
@@ -92,6 +116,7 @@ def build_character_documents(
             _physical_sentence(name, height_m, weight_kg),
             _abilities_sentence(name, abilities),
             _stats_sentence(name, stats),
+            _evolution_sentence(name, evolution_info),
         ):
             if sentence:
                 page_content = f"{page_content} {sentence}"

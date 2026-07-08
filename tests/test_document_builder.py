@@ -49,7 +49,7 @@ def test_build_character_documents_uses_first_english_flavor_text():
     ]
     pokemon_details_by_id = {1: _pokemon_detail(types=["grass", "poison"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
 
     assert len(documents) == 1
     assert documents[0].page_content == (
@@ -69,7 +69,7 @@ def test_build_character_documents_uses_an_article_for_vowel_leading_type():
     species_list = [_species(25, "pikachu", [("Sparks fly from its cheeks.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(types=["electric"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
 
     assert "pikachu is an Electric-type Pokémon." in documents[0].page_content
 
@@ -77,7 +77,7 @@ def test_build_character_documents_uses_an_article_for_vowel_leading_type():
 def test_build_character_documents_omits_type_sentence_when_types_missing():
     species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
 
-    documents = build_character_documents(species_list, {})
+    documents = build_character_documents(species_list, {}, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
 
@@ -86,7 +86,7 @@ def test_build_character_documents_includes_height_and_weight_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(height=4, weight=60)}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
 
     assert "pikachu is 0.4m tall and weighs 6.0kg." in documents[0].page_content
 
@@ -95,7 +95,7 @@ def test_build_character_documents_includes_single_ability_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(abilities=["static"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
 
     assert "pikachu's ability is Static." in documents[0].page_content
     assert documents[0].metadata["pokemon_abilities"] == ["static"]
@@ -105,7 +105,7 @@ def test_build_character_documents_includes_multiple_abilities_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(abilities=["static", "lightning-rod"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
 
     assert "pikachu's abilities are Static and Lightning Rod." in documents[0].page_content
 
@@ -125,7 +125,7 @@ def test_build_character_documents_includes_stats_sentence():
         )
     }
 
-    documents = build_character_documents(species_list, pokemon_details_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
 
     assert (
         "pikachu's base stats are HP 35, Attack 55, Defense 40, "
@@ -136,7 +136,7 @@ def test_build_character_documents_includes_stats_sentence():
 def test_build_character_documents_omits_all_detail_sentences_when_details_empty():
     species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
 
-    documents = build_character_documents(species_list, {1: {}})
+    documents = build_character_documents(species_list, {1: {}}, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
     assert documents[0].metadata == {
@@ -145,6 +145,61 @@ def test_build_character_documents_omits_all_detail_sentences_when_details_empty
         "name": "bulbasaur",
         "source_url": "https://pokeapi.co/api/v2/pokemon-species/1",
     }
+
+
+def test_build_character_documents_includes_evolves_from_sentence():
+    species_list = [_species(2, "ivysaur", [("Sprouts a bud.", "en", "red")])]
+    evolution_by_id = {
+        2: {"evolves_from": {"name": "bulbasaur", "trigger": "leveling up to level 16"}, "evolves_to": []}
+    }
+
+    documents = build_character_documents(species_list, {}, evolution_by_id)
+
+    assert (
+        "ivysaur evolves from bulbasaur (leveling up to level 16)."
+        in documents[0].page_content
+    )
+
+
+def test_build_character_documents_includes_single_evolves_to_sentence():
+    species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
+    evolution_by_id = {
+        1: {"evolves_from": None, "evolves_to": [{"name": "ivysaur", "trigger": "leveling up to level 16"}]}
+    }
+
+    documents = build_character_documents(species_list, {}, evolution_by_id)
+
+    assert "bulbasaur evolves into ivysaur (leveling up to level 16)." in documents[0].page_content
+
+
+def test_build_character_documents_includes_branching_evolves_to_sentence():
+    species_list = [_species(133, "eevee", [("Its genes are unstable.", "en", "red")])]
+    evolution_by_id = {
+        133: {
+            "evolves_from": None,
+            "evolves_to": [
+                {"name": "vaporeon", "trigger": "using a water stone"},
+                {"name": "jolteon", "trigger": "using a thunder stone"},
+                {"name": "flareon", "trigger": "using a fire stone"},
+            ],
+        }
+    }
+
+    documents = build_character_documents(species_list, {}, evolution_by_id)
+
+    assert (
+        "eevee can evolve into vaporeon (using a water stone), "
+        "jolteon (using a thunder stone), or flareon (using a fire stone)."
+        in documents[0].page_content
+    )
+
+
+def test_build_character_documents_omits_evolution_sentence_when_missing():
+    species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert documents[0].page_content == "bulbasaur: A strange seed."
 
 
 def test_build_comic_documents_creates_one_document_per_english_flavor_text():

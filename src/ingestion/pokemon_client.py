@@ -43,6 +43,9 @@ class PokemonClient:
     def get_pokemon(self, pokemon_id: int) -> dict[str, Any]:
         return self._get(f"/pokemon/{pokemon_id}")
 
+    def get_evolution_chain(self, chain_id: int) -> dict[str, Any]:
+        return self._get(f"/evolution-chain/{chain_id}")
+
     def fetch_pokemon(self, total_limit: int) -> list[dict[str, Any]]:
         pokemon: list[dict[str, Any]] = []
         offset = 0
@@ -83,3 +86,61 @@ def extract_pokemon_height_m(pokemon_data: dict[str, Any]) -> float | None:
 def extract_pokemon_weight_kg(pokemon_data: dict[str, Any]) -> float | None:
     weight = pokemon_data.get("weight")
     return None if weight is None else round(weight / 10, 1)
+
+
+def extract_evolution_chain_id(species_data: dict[str, Any]) -> int | None:
+    url = species_data.get("evolution_chain", {}).get("url")
+    if not url:
+        return None
+    return int(url.rstrip("/").split("/")[-1])
+
+
+def _describe_evolution_trigger(evolution_details: list[dict[str, Any]]) -> str:
+    if not evolution_details:
+        return "certain conditions"
+    detail = evolution_details[0]
+    trigger_name = detail.get("trigger", {}).get("name")
+    if trigger_name == "level-up":
+        min_level = detail.get("min_level")
+        return f"leveling up to level {min_level}" if min_level else "leveling up"
+    if trigger_name == "use-item":
+        item = detail.get("item") or {}
+        item_name = item.get("name")
+        return f"using a {item_name.replace('-', ' ')}" if item_name else "using an item"
+    if trigger_name == "trade":
+        return "trading"
+    return "certain conditions"
+
+
+def _find_evolution_node(
+    chain_link: dict[str, Any], name: str, parent: dict[str, Any] | None = None
+) -> tuple[dict[str, Any], dict[str, Any] | None] | None:
+    if chain_link["species"]["name"] == name:
+        return chain_link, parent
+    for child in chain_link.get("evolves_to", []):
+        found = _find_evolution_node(child, name, chain_link)
+        if found:
+            return found
+    return None
+
+
+def extract_evolution_info(chain_data: dict[str, Any], name: str) -> dict[str, Any]:
+    found = _find_evolution_node(chain_data.get("chain", {}), name)
+    if not found:
+        return {"evolves_from": None, "evolves_to": []}
+    node, parent = found
+
+    evolves_from = None
+    if parent is not None:
+        trigger = _describe_evolution_trigger(node.get("evolution_details", []))
+        evolves_from = {"name": parent["species"]["name"], "trigger": trigger}
+
+    evolves_to = [
+        {
+            "name": child["species"]["name"],
+            "trigger": _describe_evolution_trigger(child.get("evolution_details", [])),
+        }
+        for child in node.get("evolves_to", [])
+    ]
+
+    return {"evolves_from": evolves_from, "evolves_to": evolves_to}
