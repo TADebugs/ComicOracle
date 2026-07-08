@@ -47,7 +47,49 @@ User question ──▶ Streamlit UI (app.py)
              │              {"answer": ..., "sources": [...]}
              └──────────────────────────┘
 ```
+## Flowchart
+```mermaid
+flowchart TB
+    A[("🔴 PokeAPI")] --> T["type"]
+    A --> S["stats"]
+    A --> AB["abilities"]
+    A --> FT["flavor text"]
 
+    T --> B["Document Builder"]
+    S --> B
+    AB --> B
+    FT --> B
+
+    B --> C["Chunker<br/>600 tok / 100 overlap"]
+    C --> D[("💾 ChromaDB")]
+
+    E["👤 User Question"] --> F["🔍 Vector Search"]
+    E --> G["🔤 BM25 Keyword Search"]
+    D -.-> F
+    D -.-> G
+    F --> H["⚡ Ensemble<br/>Reciprocal Rank Fusion"]
+    G --> H
+    H --> I["🎯 Cross-Encoder Rerank<br/>top 15 → top 5"]
+    I --> J{"Confidence<br/>Gate"}
+    J -->|"low score"| K["❌ Decline to answer"]
+    J -->|"high score"| L["🤖 gpt-4o-mini<br/>versioned prompt"]
+    L --> M["✅ Answer + Citations"]
+    K --> M
+
+    classDef source fill:#0c4a6e,stroke:#0ea5e9,color:#e0f2fe
+    classDef field fill:#334155,stroke:#94a3b8,color:#e2e8f0
+    classDef process fill:#312e81,stroke:#6366f1,color:#e0e7ff
+    classDef retrieval fill:#14532d,stroke:#22c55e,color:#dcfce7
+    classDef decision fill:#450a0a,stroke:#ef4444,color:#fecaca
+    classDef output fill:#78350f,stroke:#f59e0b,color:#fef3c7
+
+    class A source
+    class T,S,AB,FT field
+    class B,C process
+    class D,F,G,H,I retrieval
+    class J decision
+    class K,L,M output
+```
 ## Components
 
 | File | Responsibility |
