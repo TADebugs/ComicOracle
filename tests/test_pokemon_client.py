@@ -14,6 +14,7 @@ from src.ingestion.pokemon_client import (
     extract_pokemon_stats,
     extract_pokemon_types,
     extract_pokemon_weight_kg,
+    extract_type_matchups,
 )
 
 
@@ -441,3 +442,49 @@ def test_extract_pokemon_generation_returns_name():
 
 def test_extract_pokemon_generation_handles_missing_key():
     assert extract_pokemon_generation({}) is None
+
+
+def test_get_type_fetches_by_name():
+    session = MagicMock()
+    session.get.return_value = _fake_response(
+        200,
+        {
+            "name": "electric",
+            "damage_relations": {
+                "double_damage_from": [{"name": "ground"}],
+                "double_damage_to": [{"name": "flying"}, {"name": "water"}],
+                "half_damage_from": [],
+                "half_damage_to": [],
+                "no_damage_from": [],
+                "no_damage_to": [{"name": "ground"}],
+            },
+        },
+    )
+    client = PokemonClient(session=session)
+
+    result = client.get_type("electric")
+
+    assert result["name"] == "electric"
+    called_url = session.get.call_args.args[0]
+    assert called_url == "https://pokeapi.co/api/v2/type/electric"
+
+
+def test_extract_type_matchups_returns_weak_to_and_strong_against():
+    type_data = {
+        "damage_relations": {
+            "double_damage_from": [{"name": "ground"}],
+            "double_damage_to": [{"name": "flying"}, {"name": "water"}],
+            "half_damage_from": [{"name": "flying"}, {"name": "steel"}],
+            "half_damage_to": [{"name": "grass"}, {"name": "dragon"}],
+            "no_damage_from": [],
+            "no_damage_to": [{"name": "ground"}],
+        }
+    }
+
+    result = extract_type_matchups(type_data)
+
+    assert result == {"weak_to": ["ground"], "strong_against": ["flying", "water"]}
+
+
+def test_extract_type_matchups_handles_missing_key():
+    assert extract_type_matchups({}) == {"weak_to": [], "strong_against": []}

@@ -9,6 +9,8 @@ from src.ingestion.pokemon_client import (
     PokemonClient,
     extract_evolution_chain_id,
     extract_evolution_info,
+    extract_pokemon_types,
+    extract_type_matchups,
 )
 from src.retrieval.vector_store import get_vector_store
 
@@ -53,8 +55,19 @@ def run(
         )
     (raw_dir / "evolution_chains.json").write_text(json.dumps(evolution_chain_cache))
 
+    type_effectiveness_by_type: dict[str, dict[str, list[str]]] = {}
+    for pokemon in pokemon_list:
+        for type_name in extract_pokemon_types(pokemon_details_by_id[pokemon["id"]]):
+            if type_name not in type_effectiveness_by_type:
+                type_data = client.get_type(type_name)
+                type_effectiveness_by_type[type_name] = extract_type_matchups(type_data)
+    (raw_dir / "type_effectiveness.json").write_text(json.dumps(type_effectiveness_by_type))
+
     all_documents = build_character_documents(
-        list(species_by_id.values()), pokemon_details_by_id, evolution_by_id
+        list(species_by_id.values()),
+        pokemon_details_by_id,
+        evolution_by_id,
+        type_effectiveness_by_type,
     )
     for pokemon in pokemon_list:
         all_documents.extend(

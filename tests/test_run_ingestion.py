@@ -37,6 +37,16 @@ def test_run_ingests_pokemon_and_species_into_vector_store(tmp_path):
             {"slot": 2, "type": {"name": "poison"}},
         ],
     }
+    client.get_type.return_value = {
+        "damage_relations": {
+            "double_damage_from": [],
+            "double_damage_to": [],
+            "half_damage_from": [],
+            "half_damage_to": [],
+            "no_damage_from": [],
+            "no_damage_to": [],
+        }
+    }
     vector_store = get_vector_store(
         settings.chroma_persist_dir, embedding_function=FakeEmbeddings(size=32)
     )
@@ -77,6 +87,16 @@ def test_run_rebuilds_instead_of_appending_on_rerun(tmp_path):
         "id": 1,
         "name": "bulbasaur",
         "types": [{"slot": 1, "type": {"name": "grass"}}],
+    }
+    client.get_type.return_value = {
+        "damage_relations": {
+            "double_damage_from": [],
+            "double_damage_to": [],
+            "half_damage_from": [],
+            "half_damage_to": [],
+            "no_damage_from": [],
+            "no_damage_to": [],
+        }
     }
     vector_store = get_vector_store(
         settings.chroma_persist_dir, embedding_function=FakeEmbeddings(size=32)
@@ -137,5 +157,57 @@ def test_run_includes_evolution_data_in_character_documents(tmp_path):
     results = vector_store.similarity_search("bulbasaur", k=2)
     assert any(
         "bulbasaur evolves into ivysaur (leveling up to level 16)." in result.page_content
+        for result in results
+    )
+
+
+def test_run_includes_type_matchup_data_in_character_documents(tmp_path):
+    settings = Settings(
+        openai_api_key="sk-test",
+        raw_data_dir=str(tmp_path / "raw"),
+        chroma_persist_dir=str(tmp_path / "chroma"),
+        character_limit=1,
+        comics_per_character=5,
+        _env_file=None,
+    )
+    client = MagicMock()
+    client.fetch_pokemon.return_value = [{"id": 25, "name": "pikachu"}]
+    client.get_pokemon_species.return_value = {
+        "id": 25,
+        "name": "pikachu",
+        "flavor_text_entries": [
+            {
+                "flavor_text": "Sparks fly from its cheeks.",
+                "language": {"name": "en"},
+                "version": {"name": "red"},
+            }
+        ],
+    }
+    client.get_pokemon.return_value = {
+        "id": 25,
+        "name": "pikachu",
+        "types": [{"slot": 1, "type": {"name": "electric"}}],
+    }
+    client.get_type.return_value = {
+        "damage_relations": {
+            "double_damage_from": [{"name": "ground"}],
+            "double_damage_to": [{"name": "flying"}, {"name": "water"}],
+            "half_damage_from": [],
+            "half_damage_to": [],
+            "no_damage_from": [],
+            "no_damage_to": [],
+        }
+    }
+    vector_store = get_vector_store(
+        settings.chroma_persist_dir, embedding_function=FakeEmbeddings(size=32)
+    )
+
+    run(settings=settings, client=client, vector_store=vector_store)
+
+    assert (tmp_path / "raw" / "type_effectiveness.json").exists()
+    client.get_type.assert_called_once_with("electric")
+    results = vector_store.similarity_search("pikachu", k=2)
+    assert any(
+        "takes extra damage from Ground-type moves" in result.page_content
         for result in results
     )

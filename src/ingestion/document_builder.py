@@ -37,12 +37,15 @@ def _english_flavor_texts(species: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _indefinite_article(word: str) -> str:
+    return "an" if word[0].lower() in "aeiou" else "a"
+
+
 def _type_sentence(name: str, types: list[str]) -> str:
     if not types:
         return ""
     type_str = "/".join(t.capitalize() for t in types)
-    article = "an" if type_str[0].lower() in "aeiou" else "a"
-    return f"{name} is {article} {type_str}-type Pokémon."
+    return f"{name} is {_indefinite_article(type_str)} {type_str}-type Pokémon."
 
 
 def _physical_sentence(name: str, height_m: float | None, weight_kg: float | None) -> str:
@@ -112,6 +115,31 @@ def _generation_sentence(name: str, generation: str | None) -> str:
     return f"{name} is from {_generation_label(generation)}."
 
 
+def _type_matchup_sentence(
+    name: str, types: list[str], type_effectiveness_by_type: dict[str, dict[str, list[str]]]
+) -> str:
+    parts = []
+    for type_name in types:
+        matchups = type_effectiveness_by_type.get(type_name, {})
+        weak_to = matchups.get("weak_to", [])
+        strong_against = matchups.get("strong_against", [])
+        type_label = type_name.capitalize()
+        article = _indefinite_article(type_label)
+        if weak_to:
+            formatted = "/".join(t.capitalize() for t in weak_to)
+            parts.append(
+                f"As {article} {type_label}-type, {name} takes extra damage from "
+                f"{formatted}-type moves."
+            )
+        if strong_against:
+            formatted = "/".join(t.capitalize() for t in strong_against)
+            parts.append(
+                f"As {article} {type_label}-type, {name} deals extra damage to "
+                f"{formatted}-type Pokémon."
+            )
+    return " ".join(parts)
+
+
 def _evolution_sentence(name: str, evolution_info: dict[str, Any]) -> str:
     parts = []
     evolves_from = evolution_info.get("evolves_from")
@@ -137,6 +165,7 @@ def build_character_documents(
     pokemon_species: list[dict[str, Any]],
     pokemon_details_by_id: dict[int, dict[str, Any]],
     evolution_by_id: dict[int, dict[str, Any]],
+    type_effectiveness_by_type: dict[str, dict[str, list[str]]],
 ) -> list[Document]:
     documents = []
     for species in pokemon_species:
@@ -169,6 +198,7 @@ def build_character_documents(
             _habitat_sentence(name, habitat),
             _egg_groups_sentence(name, egg_groups),
             _generation_sentence(name, generation),
+            _type_matchup_sentence(name, types, type_effectiveness_by_type),
             _evolution_sentence(name, evolution_info),
         ):
             if sentence:

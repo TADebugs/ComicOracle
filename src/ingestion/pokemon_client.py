@@ -46,6 +46,9 @@ class PokemonClient:
     def get_evolution_chain(self, chain_id: int) -> dict[str, Any]:
         return self._get(f"/evolution-chain/{chain_id}")
 
+    def get_type(self, type_name: str) -> dict[str, Any]:
+        return self._get(f"/type/{type_name}")
+
     def fetch_pokemon(self, total_limit: int) -> list[dict[str, Any]]:
         pokemon: list[dict[str, Any]] = []
         offset = 0
@@ -172,3 +175,11 @@ def extract_pokemon_habitat(species_data: dict[str, Any]) -> str | None:
 def extract_pokemon_generation(species_data: dict[str, Any]) -> str | None:
     generation = species_data.get("generation")
     return generation["name"] if generation else None
+
+
+def extract_type_matchups(type_data: dict[str, Any]) -> dict[str, list[str]]:
+    relations = type_data.get("damage_relations", {})
+    return {
+        "weak_to": [t["name"] for t in relations.get("double_damage_from", [])],
+        "strong_against": [t["name"] for t in relations.get("double_damage_to", [])],
+    }
