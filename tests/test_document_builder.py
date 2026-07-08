@@ -1,8 +1,10 @@
 from src.ingestion.document_builder import build_character_documents, build_comic_documents
 
 
-def _species(pokemon_id, name, flavor_texts):
-    return {
+def _species(
+    pokemon_id, name, flavor_texts, egg_groups=None, habitat=None, generation=None
+):
+    species = {
         "id": pokemon_id,
         "name": name,
         "flavor_text_entries": [
@@ -10,6 +12,13 @@ def _species(pokemon_id, name, flavor_texts):
             for text, lang, version in flavor_texts
         ],
     }
+    if egg_groups is not None:
+        species["egg_groups"] = [{"name": g} for g in egg_groups]
+    if habitat is not None:
+        species["habitat"] = {"name": habitat}
+    if generation is not None:
+        species["generation"] = {"name": generation}
+    return species
 
 
 def _pokemon_detail(types=None, abilities=None, stats=None, height=None, weight=None, moves=None):
@@ -162,6 +171,64 @@ def test_build_character_documents_includes_moves_sentence():
         in documents[0].page_content
     )
     assert documents[0].metadata["pokemon_moves"] == ["growl", "tail-whip", "quick-attack"]
+
+
+def test_build_character_documents_includes_habitat_sentence():
+    species_list = [
+        _species(1, "bulbasaur", [("A strange seed.", "en", "red")], habitat="grassland")
+    ]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert "bulbasaur is found in grassland habitats." in documents[0].page_content
+
+
+def test_build_character_documents_includes_single_egg_group_sentence():
+    species_list = [
+        _species(25, "pikachu", [("Sparks fly.", "en", "red")], egg_groups=["fairy"])
+    ]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert "pikachu belongs to the Fairy egg group." in documents[0].page_content
+
+
+def test_build_character_documents_includes_multiple_egg_groups_sentence():
+    species_list = [
+        _species(1, "bulbasaur", [("A strange seed.", "en", "red")], egg_groups=["monster", "plant"])
+    ]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert "bulbasaur belongs to the Monster and Plant egg groups." in documents[0].page_content
+
+
+def test_build_character_documents_includes_generation_sentence():
+    species_list = [
+        _species(1, "bulbasaur", [("A strange seed.", "en", "red")], generation="generation-i")
+    ]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert "bulbasaur is from Generation I." in documents[0].page_content
+
+
+def test_build_character_documents_formats_multi_letter_generation_numeral():
+    species_list = [
+        _species(1, "arceus", [("The alpha.", "en", "red")], generation="generation-viii")
+    ]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert "arceus is from Generation VIII." in documents[0].page_content
+
+
+def test_build_character_documents_omits_habitat_egg_group_generation_when_missing():
+    species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
+
+    documents = build_character_documents(species_list, {}, {})
+
+    assert documents[0].page_content == "bulbasaur: A strange seed."
 
 
 def test_build_character_documents_omits_all_detail_sentences_when_details_empty():

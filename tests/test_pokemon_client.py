@@ -6,6 +6,9 @@ from src.ingestion.pokemon_client import (
     extract_evolution_chain_id,
     extract_evolution_info,
     extract_pokemon_abilities,
+    extract_pokemon_egg_groups,
+    extract_pokemon_generation,
+    extract_pokemon_habitat,
     extract_pokemon_height_m,
     extract_pokemon_moves,
     extract_pokemon_stats,
@@ -399,3 +402,42 @@ def test_extract_pokemon_moves_respects_limit():
 
 def test_extract_pokemon_moves_handles_missing_key():
     assert extract_pokemon_moves({}, limit=5) == []
+
+
+def test_extract_pokemon_egg_groups_returns_names():
+    species_data = {
+        "egg_groups": [
+            {"name": "monster", "url": "https://pokeapi.co/api/v2/egg-group/1/"},
+            {"name": "plant", "url": "https://pokeapi.co/api/v2/egg-group/7/"},
+        ]
+    }
+
+    assert extract_pokemon_egg_groups(species_data) == ["monster", "plant"]
+
+
+def test_extract_pokemon_egg_groups_handles_missing_key():
+    assert extract_pokemon_egg_groups({}) == []
+
+
+def test_extract_pokemon_habitat_returns_name():
+    species_data = {"habitat": {"name": "grassland", "url": "https://pokeapi.co/api/v2/pokemon-habitat/3/"}}
+
+    assert extract_pokemon_habitat(species_data) == "grassland"
+
+
+def test_extract_pokemon_habitat_handles_null_habitat():
+    assert extract_pokemon_habitat({"habitat": None}) is None
+
+
+def test_extract_pokemon_habitat_handles_missing_key():
+    assert extract_pokemon_habitat({}) is None
+
+
+def test_extract_pokemon_generation_returns_name():
+    species_data = {"generation": {"name": "generation-i", "url": "https://pokeapi.co/api/v2/generation/1/"}}
+
+    assert extract_pokemon_generation(species_data) == "generation-i"
+
+
+def test_extract_pokemon_generation_handles_missing_key():
+    assert extract_pokemon_generation({}) is None

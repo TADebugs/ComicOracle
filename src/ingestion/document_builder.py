@@ -4,6 +4,9 @@ from langchain_core.documents import Document
 
 from src.ingestion.pokemon_client import (
     extract_pokemon_abilities,
+    extract_pokemon_egg_groups,
+    extract_pokemon_generation,
+    extract_pokemon_habitat,
     extract_pokemon_height_m,
     extract_pokemon_moves,
     extract_pokemon_stats,
@@ -81,6 +84,34 @@ def _moves_sentence(name: str, moves: list[str]) -> str:
     return f"{name}'s notable moves are {move_str}."
 
 
+def _habitat_sentence(name: str, habitat: str | None) -> str:
+    if not habitat:
+        return ""
+    return f"{name} is found in {habitat} habitats."
+
+
+def _egg_groups_sentence(name: str, egg_groups: list[str]) -> str:
+    if not egg_groups:
+        return ""
+    formatted = [group.replace("-", " ").title() for group in egg_groups]
+    if len(formatted) == 1:
+        return f"{name} belongs to the {formatted[0]} egg group."
+    return f"{name} belongs to the {' and '.join(formatted)} egg groups."
+
+
+def _generation_label(generation: str) -> str:
+    parts = generation.split("-")
+    if len(parts) == 2:
+        return f"Generation {parts[1].upper()}"
+    return generation.replace("-", " ").title()
+
+
+def _generation_sentence(name: str, generation: str | None) -> str:
+    if not generation:
+        return ""
+    return f"{name} is from {_generation_label(generation)}."
+
+
 def _evolution_sentence(name: str, evolution_info: dict[str, Any]) -> str:
     parts = []
     evolves_from = evolution_info.get("evolves_from")
@@ -123,6 +154,9 @@ def build_character_documents(
         height_m = extract_pokemon_height_m(pokemon_data)
         weight_kg = extract_pokemon_weight_kg(pokemon_data)
         moves = extract_pokemon_moves(pokemon_data)
+        egg_groups = extract_pokemon_egg_groups(species)
+        habitat = extract_pokemon_habitat(species)
+        generation = extract_pokemon_generation(species)
         evolution_info = evolution_by_id.get(species["id"], {})
 
         page_content = f"{name}: {description}"
@@ -132,6 +166,9 @@ def build_character_documents(
             _abilities_sentence(name, abilities),
             _stats_sentence(name, stats),
             _moves_sentence(name, moves),
+            _habitat_sentence(name, habitat),
+            _egg_groups_sentence(name, egg_groups),
+            _generation_sentence(name, generation),
             _evolution_sentence(name, evolution_info),
         ):
             if sentence:
@@ -151,6 +188,12 @@ def build_character_documents(
             metadata["height_m"] = height_m
         if weight_kg is not None:
             metadata["weight_kg"] = weight_kg
+        if egg_groups:
+            metadata["egg_groups"] = egg_groups
+        if habitat:
+            metadata["habitat"] = habitat
+        if generation:
+            metadata["generation"] = generation
         if moves:
             metadata["pokemon_moves"] = moves
         documents.append(Document(page_content=page_content, metadata=metadata))

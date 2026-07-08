@@ -158,3 +158,17 @@ def extract_evolution_info(chain_data: dict[str, Any], name: str) -> dict[str, A
     ]
 
     return {"evolves_from": evolves_from, "evolves_to": evolves_to}
+
+
+def extract_pokemon_egg_groups(species_data: dict[str, Any]) -> list[str]:
+    return [group["name"] for group in species_data.get("egg_groups", [])]
+
+
+def extract_pokemon_habitat(species_data: dict[str, Any]) -> str | None:
+    habitat = species_data.get("habitat")
+    return habitat["name"] if habitat else None
+
+
+def extract_pokemon_generation(species_data: dict[str, Any]) -> str | None:
+    generation = species_data.get("generation")
+    return generation["name"] if generation else None
