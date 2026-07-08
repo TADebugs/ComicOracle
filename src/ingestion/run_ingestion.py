@@ -1,0 +1,61 @@
+import json
+from pathlib import Path
+from typing import Any
+
+from src.config import Settings, get_settings
+from src.ingestion.chunker import chunk_documents
+from src.ingestion.document_builder import build_character_documents, build_comic_documents
+from src.ingestion.pokemon_client import PokemonClient, extract_pokemon_types
+from src.retrieval.vector_store import get_vector_store
+
+
+def run(
+    settings: Settings | None = None,
+    client: PokemonClient | None = None,
+    vector_store: Any = None,
+) -> int:
+    settings = settings or get_settings()
+    client = client or PokemonClient()
+    vector_store = vector_store or get_vector_store(settings.chroma_persist_dir)
+    vector_store.reset_collection()
+
+    raw_dir = Path(settings.raw_data_dir)
+    raw_dir.mkdir(parents=True, exist_ok=True)
+
+    pokemon_list = client.fetch_pokemon(settings.character_limit)
+    (raw_dir / "pokemon.json").write_text(json.dumps(pokemon_list))
+
+    species_by_id: dict[int, dict[str, Any]] = {}
+    for pokemon in pokemon_list:
+        species_by_id[pokemon["id"]] = client.get_pokemon_species(pokemon["id"])
+    (raw_dir / "species.json").write_text(json.dumps(species_by_id))
+
+    pokemon_details_by_id: dict[int, dict[str, Any]] = {}
+    types_by_id: dict[int, list[str]] = {}
+    for pokemon in pokemon_list:
+        pokemon_data = client.get_pokemon(pokemon["id"])
+        pokemon_details_by_id[pokemon["id"]] = pokemon_data
+        types_by_id[pokemon["id"]] = extract_pokemon_types(pokemon_data)
+    (raw_dir / "pokemon_details.json").write_text(json.dumps(pokemon_details_by_id))
+
+    all_documents = build_character_documents(list(species_by_id.values()), types_by_id)
+    for pokemon in pokemon_list:
+        all_documents.extend(
+            build_comic_documents(
+                pokemon["name"],
+                species_by_id[pokemon["id"]],
+                max_entries=settings.comics_per_character,
+            )
+        )
+
+    chunks = chunk_documents(all_documents)
+    vector_store.add_documents(chunks)
+    return len(chunks)
+
+
+if __name__ == "__main__":
+    from dotenv import load_dotenv
+
+    load_dotenv()
+    chunk_count = run()
+    print(f"Ingested {chunk_count} chunks into Chroma.")

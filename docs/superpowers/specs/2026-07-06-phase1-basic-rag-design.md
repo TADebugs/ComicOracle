@@ -4,6 +4,8 @@
 **Status:** Approved
 **Scope:** Phase 1 only (of 3). Phase 2 (hybrid retrieval, reranking, citation enforcement) and Phase 3 (observability, eval, CI gating) are out of scope here and will get their own specs.
 
+> **Addendum (2026-07-07):** The Marvel Developer API portal was down/redirecting during implementation, so the data source below was swapped to [PokeAPI](https://pokeapi.co) (free, no key). Only the ingestion layer (`marvel_client.py` → `pokemon_client.py`, `document_builder.py`) and `.env.example`/README/architecture docs changed; the "Decisions from brainstorming" section below is kept as the historical record of what was originally approved. See `docs/architecture.md` for the current, accurate pipeline.
+
 ## Goal
 
 Build a working end-to-end RAG pipeline that can answer questions about Marvel characters and comics, with citations, using the Marvel Developer API as the only data source. Optimized for learning: each file should have one clear job, in plain language a 2nd-year IT student can follow.

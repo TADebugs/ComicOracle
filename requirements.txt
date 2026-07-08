@@ -1,0 +1,13 @@
+langchain
+langchain-openai
+langchain-community
+langchain-chroma
+langchain-text-splitters
+chromadb
+tiktoken
+python-dotenv
+pydantic-settings
+requests
+streamlit
+pytest>=7.0
+ruff
