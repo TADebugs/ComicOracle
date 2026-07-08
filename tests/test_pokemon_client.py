@@ -7,6 +7,7 @@ from src.ingestion.pokemon_client import (
     extract_evolution_info,
     extract_pokemon_abilities,
     extract_pokemon_height_m,
+    extract_pokemon_moves,
     extract_pokemon_stats,
     extract_pokemon_types,
     extract_pokemon_weight_kg,
@@ -334,3 +335,67 @@ def test_get_evolution_chain_fetches_by_id():
     assert result["chain"]["species"]["name"] == "bulbasaur"
     called_url = session.get.call_args.args[0]
     assert called_url == "https://pokeapi.co/api/v2/evolution-chain/1"
+
+
+def _move_entry(name, learn_details):
+    return {
+        "move": {"name": name},
+        "version_group_details": [
+            {
+                "level_learned_at": level,
+                "move_learn_method": {"name": method},
+                "version_group": {"name": "red-blue"},
+            }
+            for method, level in learn_details
+        ],
+    }
+
+
+def test_extract_pokemon_moves_filters_to_level_up_method():
+    pokemon_data = {
+        "moves": [
+            _move_entry("thunder-shock", [("level-up", 1)]),
+            _move_entry("thunderbolt", [("machine", 0)]),
+            _move_entry("quick-attack", [("level-up", 6)]),
+        ]
+    }
+
+    assert extract_pokemon_moves(pokemon_data, limit=5) == ["thunder-shock", "quick-attack"]
+
+
+def test_extract_pokemon_moves_sorts_by_lowest_level_then_name():
+    pokemon_data = {
+        "moves": [
+            _move_entry("quick-attack", [("level-up", 6)]),
+            _move_entry("tail-whip", [("level-up", 1)]),
+            _move_entry("growl", [("level-up", 1)]),
+        ]
+    }
+
+    assert extract_pokemon_moves(pokemon_data, limit=5) == ["growl", "tail-whip", "quick-attack"]
+
+
+def test_extract_pokemon_moves_uses_lowest_level_across_version_groups():
+    pokemon_data = {
+        "moves": [
+            _move_entry("thunder-shock", [("level-up", 9), ("level-up", 1)]),
+        ]
+    }
+
+    assert extract_pokemon_moves(pokemon_data, limit=5) == ["thunder-shock"]
+
+
+def test_extract_pokemon_moves_respects_limit():
+    pokemon_data = {
+        "moves": [
+            _move_entry("move-a", [("level-up", 1)]),
+            _move_entry("move-b", [("level-up", 2)]),
+            _move_entry("move-c", [("level-up", 3)]),
+        ]
+    }
+
+    assert extract_pokemon_moves(pokemon_data, limit=2) == ["move-a", "move-b"]
+
+
+def test_extract_pokemon_moves_handles_missing_key():
+    assert extract_pokemon_moves({}, limit=5) == []

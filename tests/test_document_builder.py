@@ -12,7 +12,7 @@ def _species(pokemon_id, name, flavor_texts):
     }
 
 
-def _pokemon_detail(types=None, abilities=None, stats=None, height=None, weight=None):
+def _pokemon_detail(types=None, abilities=None, stats=None, height=None, weight=None, moves=None):
     detail = {}
     if types is not None:
         detail["types"] = [
@@ -32,6 +32,20 @@ def _pokemon_detail(types=None, abilities=None, stats=None, height=None, weight=
         detail["height"] = height
     if weight is not None:
         detail["weight"] = weight
+    if moves is not None:
+        detail["moves"] = [
+            {
+                "move": {"name": move_name},
+                "version_group_details": [
+                    {
+                        "level_learned_at": level,
+                        "move_learn_method": {"name": "level-up"},
+                        "version_group": {"name": "red-blue"},
+                    }
+                ],
+            }
+            for move_name, level in moves
+        ]
     return detail
 
 
@@ -131,6 +145,23 @@ def test_build_character_documents_includes_stats_sentence():
         "pikachu's base stats are HP 35, Attack 55, Defense 40, "
         "Special Attack 50, Special Defense 50, Speed 90." in documents[0].page_content
     )
+
+
+def test_build_character_documents_includes_moves_sentence():
+    species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
+    pokemon_details_by_id = {
+        25: _pokemon_detail(
+            moves=[("growl", 1), ("tail-whip", 1), ("quick-attack", 6)],
+        )
+    }
+
+    documents = build_character_documents(species_list, pokemon_details_by_id, {})
+
+    assert (
+        "pikachu's notable moves are Growl, Tail Whip, and Quick Attack."
+        in documents[0].page_content
+    )
+    assert documents[0].metadata["pokemon_moves"] == ["growl", "tail-whip", "quick-attack"]
 
 
 def test_build_character_documents_omits_all_detail_sentences_when_details_empty():

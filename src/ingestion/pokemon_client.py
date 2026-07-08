@@ -88,6 +88,20 @@ def extract_pokemon_weight_kg(pokemon_data: dict[str, Any]) -> float | None:
     return None if weight is None else round(weight / 10, 1)
 
 
+def extract_pokemon_moves(pokemon_data: dict[str, Any], limit: int = 6) -> list[str]:
+    lowest_level_by_move: dict[str, int] = {}
+    for entry in pokemon_data.get("moves", []):
+        name = entry["move"]["name"]
+        for detail in entry.get("version_group_details", []):
+            if detail["move_learn_method"]["name"] != "level-up":
+                continue
+            level = detail["level_learned_at"]
+            if name not in lowest_level_by_move or level < lowest_level_by_move[name]:
+                lowest_level_by_move[name] = level
+    ordered = sorted(lowest_level_by_move.items(), key=lambda item: (item[1], item[0]))
+    return [name for name, _level in ordered[:limit]]
+
+
 def extract_evolution_chain_id(species_data: dict[str, Any]) -> int | None:
     url = species_data.get("evolution_chain", {}).get("url")
     if not url:

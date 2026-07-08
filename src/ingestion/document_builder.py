@@ -5,6 +5,7 @@ from langchain_core.documents import Document
 from src.ingestion.pokemon_client import (
     extract_pokemon_abilities,
     extract_pokemon_height_m,
+    extract_pokemon_moves,
     extract_pokemon_stats,
     extract_pokemon_types,
     extract_pokemon_weight_kg,
@@ -67,6 +68,19 @@ def _stats_sentence(name: str, stats: dict[str, int]) -> str:
     return f"{name}'s base stats are {', '.join(parts)}."
 
 
+def _moves_sentence(name: str, moves: list[str]) -> str:
+    if not moves:
+        return ""
+    formatted = [move.replace("-", " ").title() for move in moves]
+    if len(formatted) == 1:
+        return f"{name}'s notable move is {formatted[0]}."
+    if len(formatted) == 2:
+        move_str = " and ".join(formatted)
+    else:
+        move_str = ", ".join(formatted[:-1]) + f", and {formatted[-1]}"
+    return f"{name}'s notable moves are {move_str}."
+
+
 def _evolution_sentence(name: str, evolution_info: dict[str, Any]) -> str:
     parts = []
     evolves_from = evolution_info.get("evolves_from")
@@ -108,6 +122,7 @@ def build_character_documents(
         stats = extract_pokemon_stats(pokemon_data)
         height_m = extract_pokemon_height_m(pokemon_data)
         weight_kg = extract_pokemon_weight_kg(pokemon_data)
+        moves = extract_pokemon_moves(pokemon_data)
         evolution_info = evolution_by_id.get(species["id"], {})
 
         page_content = f"{name}: {description}"
@@ -116,6 +131,7 @@ def build_character_documents(
             _physical_sentence(name, height_m, weight_kg),
             _abilities_sentence(name, abilities),
             _stats_sentence(name, stats),
+            _moves_sentence(name, moves),
             _evolution_sentence(name, evolution_info),
         ):
             if sentence:
@@ -135,6 +151,8 @@ def build_character_documents(
             metadata["height_m"] = height_m
         if weight_kg is not None:
             metadata["weight_kg"] = weight_kg
+        if moves:
+            metadata["pokemon_moves"] = moves
         documents.append(Document(page_content=page_content, metadata=metadata))
     return documents
 
