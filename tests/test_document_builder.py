@@ -12,6 +12,29 @@ def _species(pokemon_id, name, flavor_texts):
     }
 
 
+def _pokemon_detail(types=None, abilities=None, stats=None, height=None, weight=None):
+    detail = {}
+    if types is not None:
+        detail["types"] = [
+            {"slot": i + 1, "type": {"name": t}} for i, t in enumerate(types)
+        ]
+    if abilities is not None:
+        detail["abilities"] = [
+            {"ability": {"name": a}, "is_hidden": False, "slot": i + 1}
+            for i, a in enumerate(abilities)
+        ]
+    if stats is not None:
+        detail["stats"] = [
+            {"base_stat": value, "effort": 0, "stat": {"name": stat_name}}
+            for stat_name, value in stats.items()
+        ]
+    if height is not None:
+        detail["height"] = height
+    if weight is not None:
+        detail["weight"] = weight
+    return detail
+
+
 def test_build_character_documents_uses_first_english_flavor_text():
     species_list = [
         _species(
@@ -24,9 +47,9 @@ def test_build_character_documents_uses_first_english_flavor_text():
         ),
         _species(2, "no-text-mon", []),
     ]
-    types_by_id = {1: ["grass", "poison"]}
+    pokemon_details_by_id = {1: _pokemon_detail(types=["grass", "poison"])}
 
-    documents = build_character_documents(species_list, types_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id)
 
     assert len(documents) == 1
     assert documents[0].page_content == (
@@ -44,11 +67,11 @@ def test_build_character_documents_uses_first_english_flavor_text():
 
 def test_build_character_documents_uses_an_article_for_vowel_leading_type():
     species_list = [_species(25, "pikachu", [("Sparks fly from its cheeks.", "en", "red")])]
-    types_by_id = {25: ["electric"]}
+    pokemon_details_by_id = {25: _pokemon_detail(types=["electric"])}
 
-    documents = build_character_documents(species_list, types_by_id)
+    documents = build_character_documents(species_list, pokemon_details_by_id)
 
-    assert documents[0].page_content.endswith("pikachu is an Electric-type Pokémon.")
+    assert "pikachu is an Electric-type Pokémon." in documents[0].page_content
 
 
 def test_build_character_documents_omits_type_sentence_when_types_missing():
@@ -57,6 +80,71 @@ def test_build_character_documents_omits_type_sentence_when_types_missing():
     documents = build_character_documents(species_list, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
+
+
+def test_build_character_documents_includes_height_and_weight_sentence():
+    species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
+    pokemon_details_by_id = {25: _pokemon_detail(height=4, weight=60)}
+
+    documents = build_character_documents(species_list, pokemon_details_by_id)
+
+    assert "pikachu is 0.4m tall and weighs 6.0kg." in documents[0].page_content
+
+
+def test_build_character_documents_includes_single_ability_sentence():
+    species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
+    pokemon_details_by_id = {25: _pokemon_detail(abilities=["static"])}
+
+    documents = build_character_documents(species_list, pokemon_details_by_id)
+
+    assert "pikachu's ability is Static." in documents[0].page_content
+    assert documents[0].metadata["pokemon_abilities"] == ["static"]
+
+
+def test_build_character_documents_includes_multiple_abilities_sentence():
+    species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
+    pokemon_details_by_id = {25: _pokemon_detail(abilities=["static", "lightning-rod"])}
+
+    documents = build_character_documents(species_list, pokemon_details_by_id)
+
+    assert "pikachu's abilities are Static and Lightning Rod." in documents[0].page_content
+
+
+def test_build_character_documents_includes_stats_sentence():
+    species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
+    pokemon_details_by_id = {
+        25: _pokemon_detail(
+            stats={
+                "hp": 35,
+                "attack": 55,
+                "defense": 40,
+                "special-attack": 50,
+                "special-defense": 50,
+                "speed": 90,
+            }
+        )
+    }
+
+    documents = build_character_documents(species_list, pokemon_details_by_id)
+
+    assert (
+        "pikachu's base stats are HP 35, Attack 55, Defense 40, "
+        "Special Attack 50, Special Defense 50, Speed 90." in documents[0].page_content
+    )
+
+
+def test_build_character_documents_omits_all_detail_sentences_when_details_empty():
+    species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
+
+    documents = build_character_documents(species_list, {1: {}})
+
+    assert documents[0].page_content == "bulbasaur: A strange seed."
+    assert documents[0].metadata == {
+        "type": "character",
+        "id": 1,
+        "name": "bulbasaur",
+        "source_url": "https://pokeapi.co/api/v2/pokemon-species/1",
+    }
 
 
 def test_build_comic_documents_creates_one_document_per_english_flavor_text():

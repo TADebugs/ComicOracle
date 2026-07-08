@@ -2,7 +2,9 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from src.config import get_settings
-from src.generation.qa_chain import answer_question
+from src.generation.qa_chain import RETRIEVAL_K, answer_question
+from src.retrieval.hybrid_retriever import get_hybrid_retriever, load_all_documents
+from src.retrieval.reranker import get_reranker_model
 from src.retrieval.vector_store import get_vector_store
 
 load_dotenv()
@@ -17,12 +19,28 @@ def load_vector_store():
     return get_vector_store(settings.chroma_persist_dir)
 
 
+@st.cache_resource
+def load_hybrid_retriever(_vector_store):
+    vector_retriever = _vector_store.as_retriever(search_kwargs={"k": RETRIEVAL_K})
+    documents = load_all_documents(_vector_store)
+    return get_hybrid_retriever(vector_retriever, documents, k=RETRIEVAL_K)
+
+
+@st.cache_resource
+def load_reranker_model():
+    return get_reranker_model()
+
+
 vector_store = load_vector_store()
+retriever = load_hybrid_retriever(vector_store)
+reranker_model = load_reranker_model()
 question = st.text_input("Ask a question")
 
 if question:
     with st.spinner("Thinking..."):
-        result = answer_question(vector_store, question)
+        result = answer_question(
+            vector_store, question, retriever=retriever, reranker_model=reranker_model
+        )
     st.write(result["answer"])
     if result["sources"]:
         st.subheader("Sources")

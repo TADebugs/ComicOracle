@@ -1,9 +1,17 @@
+from unittest.mock import MagicMock
+
 from langchain_community.embeddings import FakeEmbeddings
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
+from src.generation import qa_chain
 from src.generation.qa_chain import answer_question
 from src.retrieval.vector_store import get_vector_store
+
+
+def test_prompt_path_points_to_the_active_version_file():
+    assert qa_chain.PROMPT_PATH.name == f"qa_prompt_{qa_chain.PROMPT_VERSION}.txt"
+    assert qa_chain.PROMPT_PATH.exists()
 
 
 def test_answer_question_returns_answer_and_sources(tmp_path):
@@ -17,8 +25,111 @@ def test_answer_question_returns_answer_and_sources(tmp_path):
         ]
     )
     llm = FakeListChatModel(responses=["Iron Man is a genius billionaire. [1]"])
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [1.0]
 
-    result = answer_question(vector_store, "Who is Iron Man?", llm=llm)
+    result = answer_question(
+        vector_store, "Who is Iron Man?", llm=llm, reranker_model=reranker_model
+    )
 
     assert result["answer"] == "Iron Man is a genius billionaire. [1]"
     assert result["sources"] == [{"name": "Iron Man", "source_url": "http://x/1"}]
+
+
+def test_answer_question_uses_reranked_order_and_truncates_to_rerank_k(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            ),
+            Document(
+                page_content="doc about electric types",
+                metadata={"name": "pikachu", "source_url": "http://x/2"},
+            ),
+            Document(
+                page_content="doc about fire types",
+                metadata={"name": "charizard", "source_url": "http://x/3"},
+            ),
+        ]
+    )
+    llm = FakeListChatModel(responses=["answer"])
+    reranker_model = MagicMock()
+
+    def fake_predict(pairs):
+        scores = []
+        for _query, text in pairs:
+            if "electric" in text:
+                scores.append(0.99)
+            elif "fire" in text:
+                scores.append(0.5)
+            else:
+                scores.append(0.1)
+        return scores
+
+    reranker_model.predict.side_effect = fake_predict
+
+    result = answer_question(
+        vector_store,
+        "which type",
+        llm=llm,
+        reranker_model=reranker_model,
+        retrieval_k=3,
+        rerank_k=1,
+    )
+
+    assert result["sources"] == [{"name": "pikachu", "source_url": "http://x/2"}]
+
+
+def test_answer_question_skips_llm_when_all_rerank_scores_below_threshold(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = MagicMock()
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [-5.0]
+
+    result = answer_question(
+        vector_store, "unrelated off-topic question", llm=llm, reranker_model=reranker_model
+    )
+
+    assert result["answer"] == "I don't have enough information to answer that."
+    assert result["sources"] == []
+    llm.invoke.assert_not_called()
+
+
+def test_answer_question_proceeds_when_at_least_one_score_meets_threshold(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            ),
+            Document(
+                page_content="doc about electric types",
+                metadata={"name": "pikachu", "source_url": "http://x/2"},
+            ),
+        ]
+    )
+    llm = FakeListChatModel(responses=["Pikachu is Electric-type. [1]"])
+    reranker_model = MagicMock()
+
+    def fake_predict(pairs):
+        return [3.0 if "electric" in text else -8.0 for _query, text in pairs]
+
+    reranker_model.predict.side_effect = fake_predict
+
+    result = answer_question(
+        vector_store, "what type", llm=llm, reranker_model=reranker_model, rerank_k=2
+    )
+
+    assert result["answer"] == "Pikachu is Electric-type. [1]"
+    assert {source["name"] for source in result["sources"]} == {"pikachu", "bulbasaur"}
