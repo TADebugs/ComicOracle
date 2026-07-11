@@ -4,7 +4,7 @@ A Retrieval-Augmented Generation (RAG) application that answers questions about 
 
 > **Note:** Phase 1 originally targeted the Marvel Developer API, but that portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required). See `docs/architecture.md` for details.
 
-## Phase 2 (current): Production RAG
+## Phase 2 (completed): Production RAG
 
 - Corpus covers Pokémon identity, Pokédex flavor text (one document per game version), types, abilities, base stats, height, and weight — pulled from PokeAPI's `/pokemon` and `/pokemon-species` endpoints
 - Hybrid retrieval: BM25 keyword search + ChromaDB vector search, combined via reciprocal rank fusion (`EnsembleRetriever`)
