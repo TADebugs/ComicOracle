@@ -14,6 +14,9 @@ def test_settings_only_requires_openai_key_no_marvel_keys_needed(monkeypatch):
     assert settings.character_limit == 200
     assert settings.comics_per_character == 20
     assert settings.raw_data_dir == "data/raw"
+    assert settings.langfuse_public_key is None
+    assert settings.langfuse_secret_key is None
+    assert settings.langfuse_host == "https://cloud.langfuse.com"
 
 
 def test_settings_raises_when_openai_key_missing(monkeypatch):

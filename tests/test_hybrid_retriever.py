@@ -3,6 +3,7 @@ from langchain_core.documents import Document
 from langchain_core.runnables import RunnableLambda
 
 from src.retrieval.hybrid_retriever import (
+    describe_retrieval_contribution,
     get_bm25_retriever,
     get_hybrid_retriever,
     load_all_documents,
@@ -83,3 +84,44 @@ def test_hybrid_retriever_surfaces_vector_only_match_for_semantic_queries():
     results = hybrid.invoke("who is similar to Pikachu")
 
     assert any(doc.metadata["name"] == "raichu" for doc in results)
+
+
+def test_describe_retrieval_contribution_labels_source_per_document():
+    pikachu = Document(page_content="Pikachu is Electric-type.", metadata={"name": "pikachu"})
+    bulbasaur = Document(page_content="Bulbasaur is Grass-type.", metadata={"name": "bulbasaur"})
+    charizard = Document(page_content="Charizard breathes fire.", metadata={"name": "charizard"})
+
+    vector_only = RunnableLambda(lambda query: [pikachu])
+    documents = [pikachu, bulbasaur]
+
+    hybrid = get_hybrid_retriever(vector_only, documents, k=1)
+
+    contributions = describe_retrieval_contribution(
+        hybrid, "Grass-type", [pikachu, bulbasaur, charizard]
+    )
+
+    by_name = {c["content"]: c["source"] for c in contributions}
+    assert by_name[pikachu.page_content] == "vector"
+    assert by_name[bulbasaur.page_content] == "bm25"
+    assert by_name[charizard.page_content] == "neither"
+
+
+def test_describe_retrieval_contribution_labels_both_when_overlapping():
+    pikachu = Document(page_content="Pikachu is Electric-type.", metadata={"name": "pikachu"})
+    documents = [pikachu]
+    vector_and_bm25_agree = RunnableLambda(lambda query: [pikachu])
+
+    hybrid = get_hybrid_retriever(vector_and_bm25_agree, documents, k=1)
+
+    contributions = describe_retrieval_contribution(hybrid, "Electric-type", [pikachu])
+
+    assert contributions[0]["source"] == "both"
+
+
+def test_describe_retrieval_contribution_falls_back_to_unknown_for_non_ensemble():
+    pikachu = Document(page_content="Pikachu is Electric-type.", metadata={"name": "pikachu"})
+    fake_retriever = RunnableLambda(lambda query: [pikachu])
+
+    contributions = describe_retrieval_contribution(fake_retriever, "Electric-type", [pikachu])
+
+    assert contributions == [{"content": pikachu.page_content, "source": "unknown"}]

@@ -3,14 +3,18 @@ from typing import Any
 
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
-from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import Runnable
 from langchain_core.vectorstores import VectorStore
 from langchain_openai import ChatOpenAI
 
-from src.retrieval.hybrid_retriever import get_hybrid_retriever, load_all_documents
+from src.observability.tracing import trace_qa_request
+from src.retrieval.hybrid_retriever import (
+    describe_retrieval_contribution,
+    get_hybrid_retriever,
+    load_all_documents,
+)
 from src.retrieval.reranker import rerank
 
 PROMPT_DIR = Path("prompts")
@@ -62,19 +66,42 @@ def answer_question(
     reranker_model: Any = None,
     retrieval_k: int = RETRIEVAL_K,
     rerank_k: int = RERANK_K,
+    langfuse_client: Any = None,
 ) -> dict[str, Any]:
     retriever = retriever or _default_retriever(vector_store, retrieval_k)
     candidates = retriever.invoke(question)
     reranked = rerank(question, candidates, model=reranker_model, top_k=rerank_k)
+    contributions = (
+        describe_retrieval_contribution(retriever, question, candidates)
+        if langfuse_client is not None
+        else []
+    )
 
     if not any(score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked):
+        trace_qa_request(
+            langfuse_client,
+            question,
+            contributions,
+            reranked,
+            "",
+            LOW_CONFIDENCE_ANSWER,
+            None,
+            True,
+        )
         return {"answer": LOW_CONFIDENCE_ANSWER, "sources": []}
 
     chunks = [document for document, _score in reranked]
 
     llm = llm or ChatOpenAI(model="gpt-4o-mini")
-    prompt = PromptTemplate.from_template(PROMPT_PATH.read_text())
-    chain = prompt | llm | StrOutputParser()
+    prompt_template = PromptTemplate.from_template(PROMPT_PATH.read_text())
+    prompt_text = prompt_template.format(context=_format_context(chunks), question=question)
+    chain = prompt_template | llm
 
-    answer = chain.invoke({"context": _format_context(chunks), "question": question})
+    ai_message = chain.invoke({"context": _format_context(chunks), "question": question})
+    answer = ai_message.content
+    token_usage = getattr(ai_message, "usage_metadata", None)
+
+    trace_qa_request(
+        langfuse_client, question, contributions, reranked, prompt_text, answer, token_usage, False
+    )
     return {"answer": answer, "sources": _sources(chunks)}

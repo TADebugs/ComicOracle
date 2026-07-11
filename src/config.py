@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     character_limit: int = 200
     comics_per_character: int = 20
     raw_data_dir: str = "data/raw"
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
 
 
 @lru_cache

@@ -133,3 +133,87 @@ def test_answer_question_proceeds_when_at_least_one_score_meets_threshold(tmp_pa
 
     assert result["answer"] == "Pikachu is Electric-type. [1]"
     assert {source["name"] for source in result["sources"]} == {"pikachu", "bulbasaur"}
+
+
+def test_answer_question_traces_normal_path_when_langfuse_client_provided(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="Iron Man: Genius billionaire who builds armor.",
+                metadata={"name": "Iron Man", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = FakeListChatModel(responses=["Iron Man is a genius billionaire. [1]"])
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [1.0]
+    langfuse_client = MagicMock()
+
+    result = answer_question(
+        vector_store,
+        "Who is Iron Man?",
+        llm=llm,
+        reranker_model=reranker_model,
+        langfuse_client=langfuse_client,
+    )
+
+    assert result["answer"] == "Iron Man is a genius billionaire. [1]"
+    names = [
+        call.kwargs["name"]
+        for call in langfuse_client.start_as_current_observation.call_args_list
+    ]
+    assert names == ["answer_question", "hybrid_retrieval", "rerank", "generation"]
+
+
+def test_answer_question_traces_low_confidence_path_without_generation_span(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = MagicMock()
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [-5.0]
+    langfuse_client = MagicMock()
+
+    result = answer_question(
+        vector_store,
+        "unrelated off-topic question",
+        llm=llm,
+        reranker_model=reranker_model,
+        langfuse_client=langfuse_client,
+    )
+
+    assert result["answer"] == "I don't have enough information to answer that."
+    llm.invoke.assert_not_called()
+    names = [
+        call.kwargs["name"]
+        for call in langfuse_client.start_as_current_observation.call_args_list
+    ]
+    assert names == ["answer_question", "hybrid_retrieval", "rerank"]
+
+
+def test_answer_question_skips_tracing_when_langfuse_client_is_none(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="Iron Man: Genius billionaire who builds armor.",
+                metadata={"name": "Iron Man", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = FakeListChatModel(responses=["Iron Man is a genius billionaire. [1]"])
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [1.0]
+
+    result = answer_question(
+        vector_store, "Who is Iron Man?", llm=llm, reranker_model=reranker_model
+    )
+
+    assert result["answer"] == "Iron Man is a genius billionaire. [1]"

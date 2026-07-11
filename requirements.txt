@@ -7,6 +7,7 @@ langchain-text-splitters
 chromadb
 rank_bm25
 sentence-transformers
+langfuse
 tiktoken
 python-dotenv
 pydantic-settings
