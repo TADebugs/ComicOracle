@@ -5,6 +5,7 @@ from src.ingestion.pokemon_client import (
     PokemonClient,
     extract_evolution_chain_id,
     extract_evolution_info,
+    extract_move_power,
     extract_pokemon_abilities,
     extract_pokemon_egg_groups,
     extract_pokemon_generation,
@@ -15,6 +16,7 @@ from src.ingestion.pokemon_client import (
     extract_pokemon_types,
     extract_pokemon_weight_kg,
     extract_type_matchups,
+    select_notable_moves,
 )
 
 
@@ -364,19 +366,19 @@ def test_extract_pokemon_moves_filters_to_level_up_method():
         ]
     }
 
-    assert extract_pokemon_moves(pokemon_data, limit=5) == ["thunder-shock", "quick-attack"]
+    assert extract_pokemon_moves(pokemon_data) == ["thunder-shock", "quick-attack"]
 
 
-def test_extract_pokemon_moves_sorts_by_lowest_level_then_name():
+def test_extract_pokemon_moves_returns_all_candidates_uncapped():
     pokemon_data = {
         "moves": [
-            _move_entry("quick-attack", [("level-up", 6)]),
-            _move_entry("tail-whip", [("level-up", 1)]),
-            _move_entry("growl", [("level-up", 1)]),
+            _move_entry("move-a", [("level-up", 1)]),
+            _move_entry("move-b", [("level-up", 2)]),
+            _move_entry("move-c", [("level-up", 3)]),
         ]
     }
 
-    assert extract_pokemon_moves(pokemon_data, limit=5) == ["growl", "tail-whip", "quick-attack"]
+    assert extract_pokemon_moves(pokemon_data) == ["move-a", "move-b", "move-c"]
 
 
 def test_extract_pokemon_moves_uses_lowest_level_across_version_groups():
@@ -386,23 +388,67 @@ def test_extract_pokemon_moves_uses_lowest_level_across_version_groups():
         ]
     }
 
-    assert extract_pokemon_moves(pokemon_data, limit=5) == ["thunder-shock"]
-
-
-def test_extract_pokemon_moves_respects_limit():
-    pokemon_data = {
-        "moves": [
-            _move_entry("move-a", [("level-up", 1)]),
-            _move_entry("move-b", [("level-up", 2)]),
-            _move_entry("move-c", [("level-up", 3)]),
-        ]
-    }
-
-    assert extract_pokemon_moves(pokemon_data, limit=2) == ["move-a", "move-b"]
+    assert extract_pokemon_moves(pokemon_data) == ["thunder-shock"]
 
 
 def test_extract_pokemon_moves_handles_missing_key():
-    assert extract_pokemon_moves({}, limit=5) == []
+    assert extract_pokemon_moves({}) == []
+
+
+def test_get_move_fetches_by_name():
+    session = MagicMock()
+    session.get.return_value = _fake_response(
+        200, {"name": "thunderbolt", "power": 90, "damage_class": {"name": "special"}}
+    )
+    client = PokemonClient(session=session)
+
+    result = client.get_move("thunderbolt")
+
+    assert result["power"] == 90
+    called_url = session.get.call_args.args[0]
+    assert called_url == "https://pokeapi.co/api/v2/move/thunderbolt"
+
+
+def test_extract_move_power_returns_power():
+    assert extract_move_power({"name": "thunderbolt", "power": 90}) == 90
+
+
+def test_extract_move_power_returns_none_for_status_moves():
+    assert extract_move_power({"name": "growl", "power": None}) is None
+
+
+def test_select_notable_moves_filters_out_status_moves():
+    candidate_moves = ["growl", "tackle", "tail-whip"]
+    move_power_by_name = {"growl": None, "tackle": 40, "tail-whip": None}
+
+    assert select_notable_moves(candidate_moves, move_power_by_name, limit=5) == ["tackle"]
+
+
+def test_select_notable_moves_sorts_by_power_descending():
+    candidate_moves = ["tackle", "thunderbolt", "quick-attack"]
+    move_power_by_name = {"tackle": 40, "thunderbolt": 90, "quick-attack": 40}
+
+    result = select_notable_moves(candidate_moves, move_power_by_name, limit=5)
+
+    assert result[0] == "thunderbolt"
+    assert set(result[1:]) == {"tackle", "quick-attack"}
+
+
+def test_select_notable_moves_respects_limit():
+    candidate_moves = ["move-a", "move-b", "move-c"]
+    move_power_by_name = {"move-a": 90, "move-b": 80, "move-c": 70}
+
+    assert select_notable_moves(candidate_moves, move_power_by_name, limit=2) == [
+        "move-a",
+        "move-b",
+    ]
+
+
+def test_select_notable_moves_handles_no_attacking_moves():
+    candidate_moves = ["growl", "tail-whip"]
+    move_power_by_name = {"growl": None, "tail-whip": None}
+
+    assert select_notable_moves(candidate_moves, move_power_by_name, limit=5) == []
 
 
 def test_extract_pokemon_egg_groups_returns_names():

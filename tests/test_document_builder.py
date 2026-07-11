@@ -72,7 +72,7 @@ def test_build_character_documents_uses_first_english_flavor_text():
     ]
     pokemon_details_by_id = {1: _pokemon_detail(types=["grass", "poison"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert len(documents) == 1
     assert documents[0].page_content == (
@@ -92,7 +92,7 @@ def test_build_character_documents_uses_an_article_for_vowel_leading_type():
     species_list = [_species(25, "pikachu", [("Sparks fly from its cheeks.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(types=["electric"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert "pikachu is an Electric-type Pokémon." in documents[0].page_content
 
@@ -100,7 +100,7 @@ def test_build_character_documents_uses_an_article_for_vowel_leading_type():
 def test_build_character_documents_omits_type_sentence_when_types_missing():
     species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
 
@@ -109,7 +109,7 @@ def test_build_character_documents_includes_height_and_weight_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(height=4, weight=60)}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert "pikachu is 0.4m tall and weighs 6.0kg." in documents[0].page_content
 
@@ -118,7 +118,7 @@ def test_build_character_documents_includes_single_ability_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(abilities=["static"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert "pikachu's ability is Static." in documents[0].page_content
     assert documents[0].metadata["pokemon_abilities"] == ["static"]
@@ -128,7 +128,7 @@ def test_build_character_documents_includes_multiple_abilities_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(abilities=["static", "lightning-rod"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert "pikachu's abilities are Static and Lightning Rod." in documents[0].page_content
 
@@ -148,7 +148,7 @@ def test_build_character_documents_includes_stats_sentence():
         )
     }
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert (
         "pikachu's base stats are HP 35, Attack 55, Defense 40, "
@@ -160,17 +160,35 @@ def test_build_character_documents_includes_moves_sentence():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {
         25: _pokemon_detail(
-            moves=[("growl", 1), ("tail-whip", 1), ("quick-attack", 6)],
+            moves=[("growl", 1), ("thunder-shock", 1), ("quick-attack", 6)],
         )
     }
+    move_power_by_name = {"growl": None, "thunder-shock": 40, "quick-attack": 40}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(
+        species_list, pokemon_details_by_id, {}, {}, move_power_by_name
+    )
 
     assert (
-        "pikachu's notable moves are Growl, Tail Whip, and Quick Attack."
+        "pikachu's notable moves are Quick Attack and Thunder Shock."
         in documents[0].page_content
     )
-    assert documents[0].metadata["pokemon_moves"] == ["growl", "tail-whip", "quick-attack"]
+    assert documents[0].metadata["pokemon_moves"] == ["quick-attack", "thunder-shock"]
+
+
+def test_build_character_documents_excludes_status_moves_from_notable_moves():
+    species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
+    pokemon_details_by_id = {
+        25: _pokemon_detail(moves=[("growl", 1), ("tail-whip", 1)]),
+    }
+    move_power_by_name = {"growl": None, "tail-whip": None}
+
+    documents = build_character_documents(
+        species_list, pokemon_details_by_id, {}, {}, move_power_by_name
+    )
+
+    assert "notable moves" not in documents[0].page_content
+    assert "pokemon_moves" not in documents[0].metadata
 
 
 def test_build_character_documents_includes_habitat_sentence():
@@ -178,7 +196,7 @@ def test_build_character_documents_includes_habitat_sentence():
         _species(1, "bulbasaur", [("A strange seed.", "en", "red")], habitat="grassland")
     ]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert "bulbasaur is found in grassland habitats." in documents[0].page_content
 
@@ -188,7 +206,7 @@ def test_build_character_documents_includes_single_egg_group_sentence():
         _species(25, "pikachu", [("Sparks fly.", "en", "red")], egg_groups=["fairy"])
     ]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert "pikachu belongs to the Fairy egg group." in documents[0].page_content
 
@@ -198,7 +216,7 @@ def test_build_character_documents_includes_multiple_egg_groups_sentence():
         _species(1, "bulbasaur", [("A strange seed.", "en", "red")], egg_groups=["monster", "plant"])
     ]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert "bulbasaur belongs to the Monster and Plant egg groups." in documents[0].page_content
 
@@ -208,7 +226,7 @@ def test_build_character_documents_includes_generation_sentence():
         _species(1, "bulbasaur", [("A strange seed.", "en", "red")], generation="generation-i")
     ]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert "bulbasaur is from Generation I." in documents[0].page_content
 
@@ -218,7 +236,7 @@ def test_build_character_documents_formats_multi_letter_generation_numeral():
         _species(1, "arceus", [("The alpha.", "en", "red")], generation="generation-viii")
     ]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert "arceus is from Generation VIII." in documents[0].page_content
 
@@ -226,7 +244,7 @@ def test_build_character_documents_formats_multi_letter_generation_numeral():
 def test_build_character_documents_omits_habitat_egg_group_generation_when_missing():
     species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
 
@@ -239,7 +257,7 @@ def test_build_character_documents_includes_single_type_matchup_sentence():
     }
 
     documents = build_character_documents(
-        species_list, pokemon_details_by_id, {}, type_effectiveness_by_type
+        species_list, pokemon_details_by_id, {}, type_effectiveness_by_type, {}
     )
 
     assert (
@@ -261,7 +279,7 @@ def test_build_character_documents_includes_matchup_sentence_per_dual_type():
     }
 
     documents = build_character_documents(
-        species_list, pokemon_details_by_id, {}, type_effectiveness_by_type
+        species_list, pokemon_details_by_id, {}, type_effectiveness_by_type, {}
     )
 
     assert (
@@ -278,7 +296,7 @@ def test_build_character_documents_omits_matchup_sentence_when_missing():
     species_list = [_species(25, "pikachu", [("Sparks fly.", "en", "red")])]
     pokemon_details_by_id = {25: _pokemon_detail(types=["electric"])}
 
-    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {})
+    documents = build_character_documents(species_list, pokemon_details_by_id, {}, {}, {})
 
     assert "extra damage" not in documents[0].page_content
 
@@ -286,7 +304,7 @@ def test_build_character_documents_omits_matchup_sentence_when_missing():
 def test_build_character_documents_omits_all_detail_sentences_when_details_empty():
     species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
 
-    documents = build_character_documents(species_list, {1: {}}, {}, {})
+    documents = build_character_documents(species_list, {1: {}}, {}, {}, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
     assert documents[0].metadata == {
@@ -303,7 +321,7 @@ def test_build_character_documents_includes_evolves_from_sentence():
         2: {"evolves_from": {"name": "bulbasaur", "trigger": "leveling up to level 16"}, "evolves_to": []}
     }
 
-    documents = build_character_documents(species_list, {}, evolution_by_id, {})
+    documents = build_character_documents(species_list, {}, evolution_by_id, {}, {})
 
     assert (
         "ivysaur evolves from bulbasaur (leveling up to level 16)."
@@ -317,7 +335,7 @@ def test_build_character_documents_includes_single_evolves_to_sentence():
         1: {"evolves_from": None, "evolves_to": [{"name": "ivysaur", "trigger": "leveling up to level 16"}]}
     }
 
-    documents = build_character_documents(species_list, {}, evolution_by_id, {})
+    documents = build_character_documents(species_list, {}, evolution_by_id, {}, {})
 
     assert "bulbasaur evolves into ivysaur (leveling up to level 16)." in documents[0].page_content
 
@@ -335,7 +353,7 @@ def test_build_character_documents_includes_branching_evolves_to_sentence():
         }
     }
 
-    documents = build_character_documents(species_list, {}, evolution_by_id, {})
+    documents = build_character_documents(species_list, {}, evolution_by_id, {}, {})
 
     assert (
         "eevee can evolve into vaporeon (using a water stone), "
@@ -347,7 +365,7 @@ def test_build_character_documents_includes_branching_evolves_to_sentence():
 def test_build_character_documents_omits_evolution_sentence_when_missing():
     species_list = [_species(1, "bulbasaur", [("A strange seed.", "en", "red")])]
 
-    documents = build_character_documents(species_list, {}, {}, {})
+    documents = build_character_documents(species_list, {}, {}, {}, {})
 
     assert documents[0].page_content == "bulbasaur: A strange seed."
 

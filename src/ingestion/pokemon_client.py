@@ -49,6 +49,9 @@ class PokemonClient:
     def get_type(self, type_name: str) -> dict[str, Any]:
         return self._get(f"/type/{type_name}")
 
+    def get_move(self, move_name: str) -> dict[str, Any]:
+        return self._get(f"/move/{move_name}")
+
     def fetch_pokemon(self, total_limit: int) -> list[dict[str, Any]]:
         pokemon: list[dict[str, Any]] = []
         offset = 0
@@ -91,7 +94,9 @@ def extract_pokemon_weight_kg(pokemon_data: dict[str, Any]) -> float | None:
     return None if weight is None else round(weight / 10, 1)
 
 
-def extract_pokemon_moves(pokemon_data: dict[str, Any], limit: int = 6) -> list[str]:
+def extract_pokemon_moves(pokemon_data: dict[str, Any]) -> list[str]:
+    """All level-up move names, deduped by lowest level learned. Not capped or
+    ranked by usefulness - see select_notable_moves for that."""
     lowest_level_by_move: dict[str, int] = {}
     for entry in pokemon_data.get("moves", []):
         name = entry["move"]["name"]
@@ -102,7 +107,22 @@ def extract_pokemon_moves(pokemon_data: dict[str, Any], limit: int = 6) -> list[
             if name not in lowest_level_by_move or level < lowest_level_by_move[name]:
                 lowest_level_by_move[name] = level
     ordered = sorted(lowest_level_by_move.items(), key=lambda item: (item[1], item[0]))
-    return [name for name, _level in ordered[:limit]]
+    return [name for name, _level in ordered]
+
+
+def extract_move_power(move_data: dict[str, Any]) -> int | None:
+    return move_data.get("power")
+
+
+def select_notable_moves(
+    candidate_moves: list[str], move_power_by_name: dict[str, int | None], limit: int = 6
+) -> list[str]:
+    """Drops status moves (power is None, e.g. Growl, Tail Whip) and ranks the
+    rest by power descending, so 'notable' means a real attack, not just an
+    early move every Pokemon happens to share."""
+    attacking_moves = [name for name in candidate_moves if move_power_by_name.get(name) is not None]
+    ordered = sorted(attacking_moves, key=lambda name: (-move_power_by_name[name], name))
+    return ordered[:limit]
 
 
 def extract_evolution_chain_id(species_data: dict[str, Any]) -> int | None:

@@ -12,6 +12,7 @@ from src.ingestion.pokemon_client import (
     extract_pokemon_stats,
     extract_pokemon_types,
     extract_pokemon_weight_kg,
+    select_notable_moves,
 )
 
 _STAT_LABELS = {
@@ -166,6 +167,7 @@ def build_character_documents(
     pokemon_details_by_id: dict[int, dict[str, Any]],
     evolution_by_id: dict[int, dict[str, Any]],
     type_effectiveness_by_type: dict[str, dict[str, list[str]]],
+    move_power_by_name: dict[str, int | None],
 ) -> list[Document]:
     documents = []
     for species in pokemon_species:
@@ -182,7 +184,8 @@ def build_character_documents(
         stats = extract_pokemon_stats(pokemon_data)
         height_m = extract_pokemon_height_m(pokemon_data)
         weight_kg = extract_pokemon_weight_kg(pokemon_data)
-        moves = extract_pokemon_moves(pokemon_data)
+        candidate_moves = extract_pokemon_moves(pokemon_data)
+        moves = select_notable_moves(candidate_moves, move_power_by_name)
         egg_groups = extract_pokemon_egg_groups(species)
         habitat = extract_pokemon_habitat(species)
         generation = extract_pokemon_generation(species)

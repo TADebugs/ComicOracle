@@ -211,3 +211,74 @@ def test_run_includes_type_matchup_data_in_character_documents(tmp_path):
         "takes extra damage from Ground-type moves" in result.page_content
         for result in results
     )
+
+
+def test_run_selects_moves_by_power_not_lowest_level(tmp_path):
+    settings = Settings(
+        openai_api_key="sk-test",
+        raw_data_dir=str(tmp_path / "raw"),
+        chroma_persist_dir=str(tmp_path / "chroma"),
+        character_limit=1,
+        comics_per_character=5,
+        _env_file=None,
+    )
+    client = MagicMock()
+    client.fetch_pokemon.return_value = [{"id": 25, "name": "pikachu"}]
+    client.get_pokemon_species.return_value = {
+        "id": 25,
+        "name": "pikachu",
+        "flavor_text_entries": [
+            {
+                "flavor_text": "Sparks fly from its cheeks.",
+                "language": {"name": "en"},
+                "version": {"name": "red"},
+            }
+        ],
+    }
+    client.get_pokemon.return_value = {
+        "id": 25,
+        "name": "pikachu",
+        "types": [],
+        "moves": [
+            {
+                "move": {"name": "growl"},
+                "version_group_details": [
+                    {
+                        "level_learned_at": 1,
+                        "move_learn_method": {"name": "level-up"},
+                        "version_group": {"name": "red-blue"},
+                    }
+                ],
+            },
+            {
+                "move": {"name": "thunder-shock"},
+                "version_group_details": [
+                    {
+                        "level_learned_at": 3,
+                        "move_learn_method": {"name": "level-up"},
+                        "version_group": {"name": "red-blue"},
+                    }
+                ],
+            },
+        ],
+    }
+
+    def fake_get_move(move_name):
+        power = {"growl": None, "thunder-shock": 40}[move_name]
+        return {"name": move_name, "power": power}
+
+    client.get_move.side_effect = fake_get_move
+    vector_store = get_vector_store(
+        settings.chroma_persist_dir, embedding_function=FakeEmbeddings(size=32)
+    )
+
+    run(settings=settings, client=client, vector_store=vector_store)
+
+    assert (tmp_path / "raw" / "move_power.json").exists()
+    results = vector_store.similarity_search("pikachu", k=2)
+    assert any(
+        "notable moves are Thunder Shock" in result.page_content
+        or "notable move is Thunder Shock" in result.page_content
+        for result in results
+    )
+    assert not any("Growl" in result.page_content for result in results if "notable" in result.page_content)

@@ -9,6 +9,8 @@ from src.ingestion.pokemon_client import (
     PokemonClient,
     extract_evolution_chain_id,
     extract_evolution_info,
+    extract_move_power,
+    extract_pokemon_moves,
     extract_pokemon_types,
     extract_type_matchups,
 )
@@ -63,11 +65,20 @@ def run(
                 type_effectiveness_by_type[type_name] = extract_type_matchups(type_data)
     (raw_dir / "type_effectiveness.json").write_text(json.dumps(type_effectiveness_by_type))
 
+    move_power_by_name: dict[str, int | None] = {}
+    for pokemon in pokemon_list:
+        for move_name in extract_pokemon_moves(pokemon_details_by_id[pokemon["id"]]):
+            if move_name not in move_power_by_name:
+                move_data = client.get_move(move_name)
+                move_power_by_name[move_name] = extract_move_power(move_data)
+    (raw_dir / "move_power.json").write_text(json.dumps(move_power_by_name))
+
     all_documents = build_character_documents(
         list(species_by_id.values()),
         pokemon_details_by_id,
         evolution_by_id,
         type_effectiveness_by_type,
+        move_power_by_name,
     )
     for pokemon in pokemon_list:
         all_documents.extend(
