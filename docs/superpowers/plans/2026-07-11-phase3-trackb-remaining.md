@@ -15,7 +15,68 @@
   optional `langfuse_client`. Verified live against a real Langfuse account — a real
   trace with all 4 nested observations (`answer_question`/`hybrid_retrieval`/`rerank`/
   `generation`) was confirmed via the Langfuse API, not just mocked tests.
-- 104/104 tests passing, ruff clean, at last check.
+- Track B2 (quality metrics dashboard) — **implemented, tests green, live Streamlit
+  verification still pending** (see "B2 — resume point" below for exactly where this
+  was paused).
+- 119/119 tests passing, ruff clean, at last check (was 104 before B2's 15 new tests:
+  11 in `tests/test_metrics.py`, 3 new + 1 updated field assertion for `metrics_log_path`
+  across `test_qa_chain.py`/`test_config.py`).
+
+### B2 — resume point (implementation done, verification not yet done)
+
+Everything below was built TDD (failing test → implement → green) and is committed
+on `phase3-observability`, but has **not yet** been checked with a real `streamlit run
+app.py` session — that's the very next step for whoever picks this back up.
+
+What's done:
+- `src/observability/metrics.py` — `compute_cost_usd`, `record_qa_metrics`,
+  `load_metrics`, `compute_summary`, exactly matching the design sketch originally in
+  this doc (kept as-is, no deviations). 11 tests in `tests/test_metrics.py`.
+- `src/config.py` — added `metrics_log_path: str = "data/metrics/qa_metrics.jsonl"` to
+  `Settings`. `.gitignore` got a `data/metrics/` entry (same pattern as `data/raw/`).
+  `.env.example` documents the optional `METRICS_LOG_PATH` override.
+- `src/generation/qa_chain.py` — `answer_question` gained `metrics_log_path: Path |
+  None = None` (defaults to module constant `DEFAULT_METRICS_LOG_PATH =
+  Path("data/metrics/qa_metrics.jsonl")` when not passed — deliberately a plain
+  constant, not a hidden `get_settings()` call, to keep the function's DI pattern
+  consistent with the rest of the codebase; `app.py` is the one place that reads
+  `Settings.metrics_log_path` and passes it in explicitly).
+  - Retrieval + rerank + generation are wrapped in `try/except Exception`: on any
+    exception, a metrics record with `error=True` is written and the exception is
+    **re-raised** (metrics recording must never swallow a real failure — this is the
+    opposite policy from tracing, which is intentionally best-effort/silent).
+  - Low-confidence path records `declined=True, token_usage=None, cost_usd=None`.
+  - Normal path records `declined=False`, real `token_usage` from
+    `ai_message.usage_metadata`, and `cost_usd = compute_cost_usd(token_usage)`.
+  - Latency measured via `time.perf_counter()` around the whole body.
+- `app.py` — passes `metrics_log_path=Path(settings.metrics_log_path)` into
+  `answer_question`, plus a new `st.expander("📊 Metrics")` section below the Q&A UI
+  that loads `load_metrics()` + `compute_summary()` and renders 5 `st.metric()` tiles
+  (total requests, p50/p95 latency, avg cost/request, citation coverage %), with a 6th
+  failure-rate tile that only appears once `failure_rate_pct > 0`.
+- Every pre-existing `answer_question(...)` call in `tests/test_qa_chain.py` was
+  updated to pass an explicit `metrics_log_path=tmp_path / "metrics.jsonl"` — this
+  was **necessary**, not cosmetic: without it, every test run would silently append
+  real records to the actual repo's `data/metrics/qa_metrics.jsonl` (gitignored, but
+  still filesystem pollution on every `pytest` run). Verified after the fix that no
+  stray file appears under `data/` when running the suite (`git status --short data/`
+  clean, `ls data/metrics` → not found).
+- Full suite (119 tests) green, `ruff check src tests app.py` clean.
+
+**What's NOT done yet for B2** — do this first before moving to B3:
+1. Run `streamlit run app.py` for real, ask a few real questions (mix of answerable
+   and a deliberately out-of-corpus one to trigger the decline path), and visually
+   confirm the "📊 Metrics" expander shows sane numbers (non-zero latency, a real
+   `avg cost/request` in the ballpark of a few thousandths of a cent for gpt-4o-mini,
+   citation coverage reflecting the decline you triggered).
+2. Confirm `data/metrics/qa_metrics.jsonl` actually gets created under the real repo
+   root during that manual run (this is expected — it's the real, non-test default
+   path — and is gitignored) and that its contents look right (`cat` it, or `python -c
+   "from src.observability.metrics import load_metrics, compute_summary; from pathlib
+   import Path; print(compute_summary(load_metrics(Path('data/metrics/qa_metrics.jsonl'))))"`).
+3. Once verified: commit (already have an unpushed-but-uncommitted-nothing state to
+   check — run `git status` first), push to `phase3-observability`, and report the
+   verified numbers to the user as the B2 checkpoint before starting B3.
 
 **Known gotcha to remember:** the working branch has been switched out from under the
 agent 3+ times mid-session (by the user's IDE, not the agent). Always run

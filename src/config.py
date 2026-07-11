@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
     langfuse_host: str = "https://cloud.langfuse.com"
+    metrics_log_path: str = "data/metrics/qa_metrics.jsonl"
 
 
 @lru_cache

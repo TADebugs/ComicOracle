@@ -1,11 +1,14 @@
+from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
 from langchain_community.embeddings import FakeEmbeddings
 from langchain_core.documents import Document
 from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
 from src.generation import qa_chain
 from src.generation.qa_chain import answer_question
+from src.observability.metrics import load_metrics
 from src.retrieval.vector_store import get_vector_store
 
 
@@ -29,7 +32,11 @@ def test_answer_question_returns_answer_and_sources(tmp_path):
     reranker_model.predict.return_value = [1.0]
 
     result = answer_question(
-        vector_store, "Who is Iron Man?", llm=llm, reranker_model=reranker_model
+        vector_store,
+        "Who is Iron Man?",
+        llm=llm,
+        reranker_model=reranker_model,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["answer"] == "Iron Man is a genius billionaire. [1]"
@@ -77,6 +84,7 @@ def test_answer_question_uses_reranked_order_and_truncates_to_rerank_k(tmp_path)
         reranker_model=reranker_model,
         retrieval_k=3,
         rerank_k=1,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["sources"] == [{"name": "pikachu", "source_url": "http://x/2"}]
@@ -97,7 +105,11 @@ def test_answer_question_skips_llm_when_all_rerank_scores_below_threshold(tmp_pa
     reranker_model.predict.return_value = [-5.0]
 
     result = answer_question(
-        vector_store, "unrelated off-topic question", llm=llm, reranker_model=reranker_model
+        vector_store,
+        "unrelated off-topic question",
+        llm=llm,
+        reranker_model=reranker_model,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["answer"] == "I don't have enough information to answer that."
@@ -128,7 +140,12 @@ def test_answer_question_proceeds_when_at_least_one_score_meets_threshold(tmp_pa
     reranker_model.predict.side_effect = fake_predict
 
     result = answer_question(
-        vector_store, "what type", llm=llm, reranker_model=reranker_model, rerank_k=2
+        vector_store,
+        "what type",
+        llm=llm,
+        reranker_model=reranker_model,
+        rerank_k=2,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["answer"] == "Pikachu is Electric-type. [1]"
@@ -156,6 +173,7 @@ def test_answer_question_traces_normal_path_when_langfuse_client_provided(tmp_pa
         llm=llm,
         reranker_model=reranker_model,
         langfuse_client=langfuse_client,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["answer"] == "Iron Man is a genius billionaire. [1]"
@@ -187,6 +205,7 @@ def test_answer_question_traces_low_confidence_path_without_generation_span(tmp_
         llm=llm,
         reranker_model=reranker_model,
         langfuse_client=langfuse_client,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["answer"] == "I don't have enough information to answer that."
@@ -213,7 +232,112 @@ def test_answer_question_skips_tracing_when_langfuse_client_is_none(tmp_path):
     reranker_model.predict.return_value = [1.0]
 
     result = answer_question(
-        vector_store, "Who is Iron Man?", llm=llm, reranker_model=reranker_model
+        vector_store,
+        "Who is Iron Man?",
+        llm=llm,
+        reranker_model=reranker_model,
+        metrics_log_path=tmp_path / "metrics.jsonl",
     )
 
     assert result["answer"] == "Iron Man is a genius billionaire. [1]"
+
+
+def test_default_metrics_log_path_matches_documented_default():
+    assert qa_chain.DEFAULT_METRICS_LOG_PATH == Path("data/metrics/qa_metrics.jsonl")
+
+
+def test_answer_question_records_metrics_on_normal_path(tmp_path):
+    vector_store = get_vector_store(
+        str(tmp_path / "chroma"), embedding_function=FakeEmbeddings(size=32)
+    )
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="Iron Man: Genius billionaire who builds armor.",
+                metadata={"name": "Iron Man", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = FakeListChatModel(responses=["Iron Man is a genius billionaire. [1]"])
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [1.0]
+    metrics_log_path = tmp_path / "metrics.jsonl"
+
+    answer_question(
+        vector_store,
+        "Who is Iron Man?",
+        llm=llm,
+        reranker_model=reranker_model,
+        metrics_log_path=metrics_log_path,
+    )
+
+    records = load_metrics(metrics_log_path)
+    assert len(records) == 1
+    assert records[0]["question"] == "Who is Iron Man?"
+    assert records[0]["declined"] is False
+    assert records[0]["error"] is False
+    assert records[0]["latency_ms"] >= 0
+
+
+def test_answer_question_records_declined_metric_on_low_confidence_path(tmp_path):
+    vector_store = get_vector_store(
+        str(tmp_path / "chroma"), embedding_function=FakeEmbeddings(size=32)
+    )
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="doc about grass types",
+                metadata={"name": "bulbasaur", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = MagicMock()
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [-5.0]
+    metrics_log_path = tmp_path / "metrics.jsonl"
+
+    answer_question(
+        vector_store,
+        "unrelated off-topic question",
+        llm=llm,
+        reranker_model=reranker_model,
+        metrics_log_path=metrics_log_path,
+    )
+
+    records = load_metrics(metrics_log_path)
+    assert len(records) == 1
+    assert records[0]["declined"] is True
+    assert records[0]["error"] is False
+    assert records[0]["token_usage"] is None
+    assert records[0]["cost_usd"] is None
+
+
+def test_answer_question_records_error_metric_and_reraises_on_generation_failure(tmp_path):
+    vector_store = get_vector_store(
+        str(tmp_path / "chroma"), embedding_function=FakeEmbeddings(size=32)
+    )
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="Iron Man: Genius billionaire who builds armor.",
+                metadata={"name": "Iron Man", "source_url": "http://x/1"},
+            )
+        ]
+    )
+    llm = MagicMock(side_effect=RuntimeError("generation blew up"))
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [1.0]
+    metrics_log_path = tmp_path / "metrics.jsonl"
+
+    with pytest.raises(RuntimeError, match="generation blew up"):
+        answer_question(
+            vector_store,
+            "Who is Iron Man?",
+            llm=llm,
+            reranker_model=reranker_model,
+            metrics_log_path=metrics_log_path,
+        )
+
+    records = load_metrics(metrics_log_path)
+    assert len(records) == 1
+    assert records[0]["error"] is True

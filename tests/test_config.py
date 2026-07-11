@@ -17,6 +17,7 @@ def test_settings_only_requires_openai_key_no_marvel_keys_needed(monkeypatch):
     assert settings.langfuse_public_key is None
     assert settings.langfuse_secret_key is None
     assert settings.langfuse_host == "https://cloud.langfuse.com"
+    assert settings.metrics_log_path == "data/metrics/qa_metrics.jsonl"
 
 
 def test_settings_raises_when_openai_key_missing(monkeypatch):
