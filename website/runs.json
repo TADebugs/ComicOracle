@@ -1,0 +1,7 @@
+[
+  {"question":"What type is Pikachu?","nature":"Relevant, in corpus","scores":[7.19,4.30,4.07,3.86,3.77],"outcome":"generation","note":"At least one passage clears the gate. The documented check does not include the final generated answer."},
+  {"question":"What are Charizard's base stats?","nature":"Relevant, in corpus","scores":[8.18,0.11,-0.18,-0.43,-0.56],"outcome":"generation","note":"The strongest passage clears the gate. A final answer was not saved with this manual check."},
+  {"question":"Who is similar to Pikachu?","nature":"Topical, unsupported by corpus","scores":[2.11,2.11,2.07,1.93,1.85],"outcome":"prompt","note":"The gate lets this topical query through. The project notes say the LLM then responded ‘I don't know’ because the corpus lacked relation data."},
+  {"question":"What is the capital of France?","nature":"Outside corpus","scores":[-10.98,-11.02,-11.04,-11.04,-11.05],"outcome":"refusal","note":"Every passage falls below the threshold. The chain refuses without an LLM call."},
+  {"question":"Explain quantum computing.","nature":"Outside corpus","scores":[-10.35,-10.37,-10.65,-11.08,-11.14],"outcome":"refusal","note":"Every passage falls below the threshold. The chain refuses without an LLM call."}
+]
