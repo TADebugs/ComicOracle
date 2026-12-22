@@ -72,6 +72,7 @@ def answer_question(
     rerank_k: int = RERANK_K,
     langfuse_client: Any = None,
     metrics_log_path: Path | None = None,
+    use_reranker: bool = True,
 ) -> dict[str, Any]:
     metrics_log_path = metrics_log_path or DEFAULT_METRICS_LOG_PATH
     start_time = time.perf_counter()
@@ -79,7 +80,12 @@ def answer_question(
     try:
         retriever = retriever or _default_retriever(vector_store, retrieval_k)
         candidates = retriever.invoke(question)
-        reranked = rerank(question, candidates, model=reranker_model, top_k=rerank_k)
+        if use_reranker:
+            reranked = rerank(question, candidates, model=reranker_model, top_k=rerank_k)
+        else:
+            # Ablation mode: keep the retriever's own order and skip the confidence gate
+            # (there are no rerank scores to gate on). None marks "not reranked".
+            reranked = [(document, None) for document in candidates[:rerank_k]]
         contributions = (
             describe_retrieval_contribution(retriever, question, candidates)
             if langfuse_client is not None
@@ -88,9 +94,16 @@ def answer_question(
 
         # Exposed in the return value so offline evaluation (RAGAS, hit@k) can see
         # exactly what the generator saw and how confident the reranker was.
-        top_rerank_score = float(reranked[0][1]) if reranked else None
+        top_rerank_score = float(reranked[0][1]) if use_reranker and reranked else None
 
-        if not any(score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked):
+        if use_reranker:
+            low_confidence = not any(
+                score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked
+            )
+        else:
+            low_confidence = not reranked
+
+        if low_confidence:
             trace_qa_request(
                 langfuse_client,
                 question,

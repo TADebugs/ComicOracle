@@ -392,3 +392,51 @@ def test_answer_question_low_confidence_path_returns_empty_contexts_and_top_scor
 
     assert result["contexts"] == []
     assert result["top_rerank_score"] == pytest.approx(-10.5)
+
+
+class _ListRetriever:
+    """Returns a fixed candidate list in a fixed order (stands in for a retriever)."""
+
+    def __init__(self, documents):
+        self.documents = documents
+
+    def invoke(self, _query):
+        return list(self.documents)
+
+
+def test_answer_question_without_reranker_uses_retriever_order_and_skips_gate(tmp_path):
+    docs = [
+        Document(page_content=f"doc {i}", metadata={"name": f"p{i}", "source_url": f"u{i}"})
+        for i in range(4)
+    ]
+    reranker_model = MagicMock()
+
+    result = answer_question(
+        None,
+        "q",
+        llm=FakeListChatModel(responses=["answer [1]"]),
+        retriever=_ListRetriever(docs),
+        reranker_model=reranker_model,
+        rerank_k=2,
+        use_reranker=False,
+        metrics_log_path=tmp_path / "metrics.jsonl",
+    )
+
+    reranker_model.predict.assert_not_called()
+    assert result["contexts"] == ["doc 0", "doc 1"]
+    assert result["top_rerank_score"] is None
+    assert result["answer"] == "answer [1]"
+
+
+def test_answer_question_without_reranker_and_no_candidates_declines(tmp_path):
+    result = answer_question(
+        None,
+        "q",
+        llm=FakeListChatModel(responses=["should not be used"]),
+        retriever=_ListRetriever([]),
+        use_reranker=False,
+        metrics_log_path=tmp_path / "metrics.jsonl",
+    )
+
+    assert result["answer"] == qa_chain.LOW_CONFIDENCE_ANSWER
+    assert result["contexts"] == []
