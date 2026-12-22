@@ -34,6 +34,7 @@ from eval.scoring import (
 )
 from src.generation import qa_chain
 from src.observability.metrics import compute_summary, load_metrics
+from src.retrieval.modes import RETRIEVAL_MODES, build_retriever, uses_reranker
 
 DEFAULT_DATASET = Path("eval/golden_dataset.json")
 DEFAULT_OUTPUT_DIR = Path("eval/results")
@@ -49,13 +50,10 @@ def _git_sha() -> str | None:
         return None
 
 
-def generate_answers(
-    dataset: list[dict[str, Any]], metrics_log_path: Path, langfuse_client: Any = None
-) -> list[dict[str, Any]]:
-    """Ask every golden question through the real pipeline (hybrid retrieval ->
-    rerank -> confidence gate -> gpt-4o-mini), exactly as the app does."""
+def load_resources() -> dict[str, Any]:
+    """Load the real index and reranker once per run (shared by every question)."""
     from src.config import get_settings
-    from src.retrieval.hybrid_retriever import get_hybrid_retriever, load_all_documents
+    from src.retrieval.hybrid_retriever import load_all_documents
     from src.retrieval.reranker import get_reranker_model
     from src.retrieval.vector_store import get_vector_store
 
@@ -64,15 +62,34 @@ def generate_answers(
     documents = load_all_documents(vector_store)
     if not documents:
         raise SystemExit(
-            "The vector store is empty. Run `python -m src.ingestion.run_ingestion` "
-            "first."
+            "The vector store is empty. Run `python -m src.ingestion.run_ingestion` first."
         )
-    retriever = get_hybrid_retriever(
-        vector_store.as_retriever(search_kwargs={"k": qa_chain.RETRIEVAL_K}),
-        documents,
-        k=qa_chain.RETRIEVAL_K,
+    return {
+        "vector_store": vector_store,
+        "documents": documents,
+        "reranker_model": get_reranker_model(),
+    }
+
+
+def results_filename(run_id: str, pipeline: str, retrieval_mode: str, dataset: Path) -> str:
+    return f"run_{run_id}_{pipeline}_{retrieval_mode}_{dataset.stem}.json"
+
+
+def generate_answers(
+    dataset: list[dict[str, Any]],
+    metrics_log_path: Path,
+    langfuse_client: Any = None,
+    retrieval_mode: str = "hybrid_rerank",
+    resources: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Ask every golden question through the real pipeline. retrieval_mode selects the
+    ablation configuration; hybrid_rerank is the production pipeline the app uses."""
+    resources = resources or load_resources()
+    vector_store = resources["vector_store"]
+    retriever = build_retriever(
+        retrieval_mode, vector_store, resources["documents"], qa_chain.RETRIEVAL_K
     )
-    reranker_model = get_reranker_model()
+    reranker_model = resources["reranker_model"]
 
     rows = []
     for index, item in enumerate(dataset, start=1):
@@ -83,6 +100,7 @@ def generate_answers(
             reranker_model=reranker_model,
             langfuse_client=langfuse_client,
             metrics_log_path=metrics_log_path,
+            use_reranker=uses_reranker(retrieval_mode),
         )
         declined = is_decline(result["answer"])
         rows.append(
@@ -262,6 +280,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--gate", type=Path, default=None, help="JSON of metric floors")
     parser.add_argument("--trace", action="store_true", help="send Langfuse traces if configured")
+    parser.add_argument("--retrieval-mode", choices=RETRIEVAL_MODES, default="hybrid_rerank")
+    parser.add_argument("--pipeline", choices=("classic", "agent"), default="classic")
     args = parser.parse_args(argv)
 
     from dotenv import load_dotenv
@@ -286,7 +306,11 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     started = time.perf_counter()
-    rows = generate_answers(dataset, metrics_log_path, langfuse_client)
+    if args.pipeline == "agent":
+        raise SystemExit("--pipeline agent is not wired yet")
+    rows = generate_answers(
+        dataset, metrics_log_path, langfuse_client, retrieval_mode=args.retrieval_mode
+    )
     if not args.no_ragas:
         print(f"\nScoring with RAGAS (judge: {args.judge_model})...", flush=True)
         asyncio.run(score_with_ragas(rows, args.judge_model, args.concurrency))
@@ -303,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
         "duration_s": round(time.perf_counter() - started, 1),
         "config": {
             "dataset": str(args.dataset),
+            "pipeline": args.pipeline,
+            "retrieval_mode": args.retrieval_mode,
             "generator_model": qa_chain.GENERATION_MODEL,
             "judge_model": None if args.no_ragas else args.judge_model,
             "prompt_version": qa_chain.PROMPT_VERSION,
@@ -315,7 +341,9 @@ def main(argv: list[str] | None = None) -> int:
         "ragas_error_count": sum(len(r["ragas_errors"]) for r in rows),
         "rows": rows,
     }
-    out_path = args.output_dir / f"run_{run_id}.json"
+    out_path = args.output_dir / results_filename(
+        run_id, args.pipeline, args.retrieval_mode, args.dataset
+    )
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n")
     (args.output_dir / "latest.json").write_text(out_path.read_text())
 

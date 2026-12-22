@@ -63,3 +63,39 @@ def test_judge_failure_is_recorded_without_aborting_other_metrics():
     assert row["faithfulness"] is None
     assert row["factual_correctness"] == 0.9
     assert row["ragas_errors"] and "faithfulness" in row["ragas_errors"][0]
+
+
+def test_results_filename_encodes_pipeline_mode_and_dataset():
+    from pathlib import Path
+
+    from eval.run_eval import results_filename
+
+    name = results_filename("X", "classic", "bm25", Path("eval/golden_hard.json"))
+    assert name == "run_X_classic_bm25_golden_hard.json"
+
+
+def test_generate_answers_passes_use_reranker_false_for_non_rerank_modes(monkeypatch, tmp_path):
+    from eval import run_eval
+
+    built, calls = [], []
+    monkeypatch.setattr(
+        run_eval, "build_retriever", lambda mode, *a, **k: built.append(mode) or f"<{mode}>"
+    )
+
+    def fake_answer_question(vector_store, question, **kwargs):
+        calls.append(kwargs)
+        return {"answer": "x", "sources": [], "contexts": [], "top_rerank_score": None}
+
+    monkeypatch.setattr(run_eval.qa_chain, "answer_question", fake_answer_question)
+    item = {"question": "q", "expected_keywords": [], "target_pokemon": None,
+            "should_decline": False}
+    resources = {"vector_store": object(), "documents": ["d"], "reranker_model": object()}
+
+    run_eval.generate_answers([item], tmp_path / "m.jsonl", retrieval_mode="bm25",
+                              resources=resources)
+    run_eval.generate_answers([item], tmp_path / "m.jsonl", retrieval_mode="hybrid_rerank",
+                              resources=resources)
+
+    assert built == ["bm25", "hybrid_rerank"]
+    assert [c["use_reranker"] for c in calls] == [False, True]
+    assert calls[0]["retriever"] == "<bm25>"
