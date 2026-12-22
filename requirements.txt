@@ -15,3 +15,4 @@ requests
 streamlit
 pytest>=7.0
 ruff
+ragas>=0.4.4,<0.5  # metrics.collections API; pinned because it changes across minor versions
