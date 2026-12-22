@@ -341,3 +341,54 @@ def test_answer_question_records_error_metric_and_reraises_on_generation_failure
     records = load_metrics(metrics_log_path)
     assert len(records) == 1
     assert records[0]["error"] is True
+
+
+def test_answer_question_returns_reranked_contexts_and_top_score_for_evaluation(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [
+            Document(
+                page_content="pikachu: Electric-type.",
+                metadata={"name": "pikachu", "source_url": "http://x/1"},
+            ),
+            Document(
+                page_content="bulbasaur: Grass/Poison-type.",
+                metadata={"name": "bulbasaur", "source_url": "http://x/2"},
+            ),
+        ]
+    )
+    reranker_model = MagicMock()
+    reranker_model.predict.side_effect = lambda pairs: [
+        3.5 if "pikachu" in text else 1.0 for _query, text in pairs
+    ]
+
+    result = answer_question(
+        vector_store,
+        "What type is Pikachu?",
+        llm=FakeListChatModel(responses=["Electric. [1]"]),
+        reranker_model=reranker_model,
+        metrics_log_path=tmp_path / "metrics.jsonl",
+    )
+
+    assert result["contexts"] == ["pikachu: Electric-type.", "bulbasaur: Grass/Poison-type."]
+    assert result["top_rerank_score"] == pytest.approx(3.5)
+
+
+def test_answer_question_low_confidence_path_returns_empty_contexts_and_top_score(tmp_path):
+    vector_store = get_vector_store(str(tmp_path), embedding_function=FakeEmbeddings(size=32))
+    vector_store.add_documents(
+        [Document(page_content="pikachu: Electric-type.", metadata={"name": "pikachu"})]
+    )
+    reranker_model = MagicMock()
+    reranker_model.predict.return_value = [-10.5]
+
+    result = answer_question(
+        vector_store,
+        "What is the capital of France?",
+        llm=FakeListChatModel(responses=["should not be called"]),
+        reranker_model=reranker_model,
+        metrics_log_path=tmp_path / "metrics.jsonl",
+    )
+
+    assert result["contexts"] == []
+    assert result["top_rerank_score"] == pytest.approx(-10.5)

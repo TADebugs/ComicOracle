@@ -85,6 +85,10 @@ def answer_question(
             else []
         )
 
+        # Exposed in the return value so offline evaluation (RAGAS, hit@k) can see
+        # exactly what the generator saw and how confident the reranker was.
+        top_rerank_score = float(reranked[0][1]) if reranked else None
+
         if not any(score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked):
             trace_qa_request(
                 langfuse_client,
@@ -105,7 +109,12 @@ def answer_question(
                 True,
                 False,
             )
-            return {"answer": LOW_CONFIDENCE_ANSWER, "sources": []}
+            return {
+                "answer": LOW_CONFIDENCE_ANSWER,
+                "sources": [],
+                "contexts": [],
+                "top_rerank_score": top_rerank_score,
+            }
 
         chunks = [document for document, _score in reranked]
 
@@ -143,4 +152,9 @@ def answer_question(
         False,
         False,
     )
-    return {"answer": answer, "sources": _sources(chunks)}
+    return {
+        "answer": answer,
+        "sources": _sources(chunks),
+        "contexts": [chunk.page_content for chunk in chunks],
+        "top_rerank_score": top_rerank_score,
+    }
