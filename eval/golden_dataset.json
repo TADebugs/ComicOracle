@@ -1,0 +1,921 @@
+[
+  {
+    "category": "type",
+    "target_pokemon": "rhydon",
+    "should_decline": false,
+    "question": "What type is Rhydon?",
+    "reference": "Rhydon is a Ground/Rock-type Pokémon.",
+    "expected_keywords": [
+      "Ground",
+      "Rock"
+    ],
+    "id": "q001"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "vileplume",
+    "should_decline": false,
+    "question": "What type is Vileplume?",
+    "reference": "Vileplume is a Grass/Poison-type Pokémon.",
+    "expected_keywords": [
+      "Grass",
+      "Poison"
+    ],
+    "id": "q002"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "venusaur",
+    "should_decline": false,
+    "question": "What type is Venusaur?",
+    "reference": "Venusaur is a Grass/Poison-type Pokémon.",
+    "expected_keywords": [
+      "Grass",
+      "Poison"
+    ],
+    "id": "q003"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "croconaw",
+    "should_decline": false,
+    "question": "What type is Croconaw?",
+    "reference": "Croconaw is a Water-type Pokémon.",
+    "expected_keywords": [
+      "Water"
+    ],
+    "id": "q004"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "horsea",
+    "should_decline": false,
+    "question": "What type is Horsea?",
+    "reference": "Horsea is a Water-type Pokémon.",
+    "expected_keywords": [
+      "Water"
+    ],
+    "id": "q005"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "weedle",
+    "should_decline": false,
+    "question": "What type is Weedle?",
+    "reference": "Weedle is a Bug/Poison-type Pokémon.",
+    "expected_keywords": [
+      "Bug",
+      "Poison"
+    ],
+    "id": "q006"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "magneton",
+    "should_decline": false,
+    "question": "What type is Magneton?",
+    "reference": "Magneton is a Electric/Steel-type Pokémon.",
+    "expected_keywords": [
+      "Electric",
+      "Steel"
+    ],
+    "id": "q007"
+  },
+  {
+    "category": "type",
+    "target_pokemon": "kakuna",
+    "should_decline": false,
+    "question": "What type is Kakuna?",
+    "reference": "Kakuna is a Bug/Poison-type Pokémon.",
+    "expected_keywords": [
+      "Bug",
+      "Poison"
+    ],
+    "id": "q008"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "onix",
+    "should_decline": false,
+    "question": "What is Onix's base HP stat?",
+    "reference": "Onix's base HP stat is 35.",
+    "expected_keywords": [
+      "35"
+    ],
+    "id": "q009"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "horsea",
+    "should_decline": false,
+    "question": "What is Horsea's base Speed stat?",
+    "reference": "Horsea's base Speed stat is 60.",
+    "expected_keywords": [
+      "60"
+    ],
+    "id": "q010"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "charmander",
+    "should_decline": false,
+    "question": "What is Charmander's base Special Attack stat?",
+    "reference": "Charmander's base Special Attack stat is 60.",
+    "expected_keywords": [
+      "60"
+    ],
+    "id": "q011"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "doduo",
+    "should_decline": false,
+    "question": "What is Doduo's base Attack stat?",
+    "reference": "Doduo's base Attack stat is 85.",
+    "expected_keywords": [
+      "85"
+    ],
+    "id": "q012"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "ekans",
+    "should_decline": false,
+    "question": "What is Ekans's base HP stat?",
+    "reference": "Ekans's base HP stat is 35.",
+    "expected_keywords": [
+      "35"
+    ],
+    "id": "q013"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "nidorina",
+    "should_decline": false,
+    "question": "What is Nidorina's base Attack stat?",
+    "reference": "Nidorina's base Attack stat is 62.",
+    "expected_keywords": [
+      "62"
+    ],
+    "id": "q014"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "gloom",
+    "should_decline": false,
+    "question": "What is Gloom's base Special Attack stat?",
+    "reference": "Gloom's base Special Attack stat is 85.",
+    "expected_keywords": [
+      "85"
+    ],
+    "id": "q015"
+  },
+  {
+    "category": "stats",
+    "target_pokemon": "bellossom",
+    "should_decline": false,
+    "question": "What is Bellossom's base Defense stat?",
+    "reference": "Bellossom's base Defense stat is 95.",
+    "expected_keywords": [
+      "95"
+    ],
+    "id": "q016"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "pidgeot",
+    "should_decline": false,
+    "question": "What abilities can Pidgeot have?",
+    "reference": "Pidgeot's abilities are Keen Eye, Tangled Feet, and Big Pecks.",
+    "expected_keywords": [
+      "Keen Eye",
+      "Tangled Feet",
+      "Big Pecks"
+    ],
+    "id": "q017"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "weedle",
+    "should_decline": false,
+    "question": "What abilities can Weedle have?",
+    "reference": "Weedle's abilities are Shield Dust and Run Away.",
+    "expected_keywords": [
+      "Shield Dust",
+      "Run Away"
+    ],
+    "id": "q018"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "rapidash",
+    "should_decline": false,
+    "question": "What abilities can Rapidash have?",
+    "reference": "Rapidash's abilities are Run Away, Flash Fire, and Flame Body.",
+    "expected_keywords": [
+      "Run Away",
+      "Flash Fire",
+      "Flame Body"
+    ],
+    "id": "q019"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "exeggutor",
+    "should_decline": false,
+    "question": "What abilities can Exeggutor have?",
+    "reference": "Exeggutor's abilities are Chlorophyll and Harvest.",
+    "expected_keywords": [
+      "Chlorophyll",
+      "Harvest"
+    ],
+    "id": "q020"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "poliwhirl",
+    "should_decline": false,
+    "question": "What abilities can Poliwhirl have?",
+    "reference": "Poliwhirl's abilities are Water Absorb, Damp, and Swift Swim.",
+    "expected_keywords": [
+      "Water Absorb",
+      "Damp",
+      "Swift Swim"
+    ],
+    "id": "q021"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "vulpix",
+    "should_decline": false,
+    "question": "What abilities can Vulpix have?",
+    "reference": "Vulpix's abilities are Flash Fire and Drought.",
+    "expected_keywords": [
+      "Flash Fire",
+      "Drought"
+    ],
+    "id": "q022"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "kadabra",
+    "should_decline": false,
+    "question": "What abilities can Kadabra have?",
+    "reference": "Kadabra's abilities are Synchronize, Inner Focus, and Magic Guard.",
+    "expected_keywords": [
+      "Synchronize",
+      "Inner Focus",
+      "Magic Guard"
+    ],
+    "id": "q023"
+  },
+  {
+    "category": "abilities",
+    "target_pokemon": "vaporeon",
+    "should_decline": false,
+    "question": "What abilities can Vaporeon have?",
+    "reference": "Vaporeon's abilities are Water Absorb and Hydration.",
+    "expected_keywords": [
+      "Water Absorb",
+      "Hydration"
+    ],
+    "id": "q024"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "venomoth",
+    "should_decline": false,
+    "question": "How tall is Venomoth and how much does it weigh?",
+    "reference": "Venomoth is 1.5m tall and weighs 12.5kg.",
+    "expected_keywords": [
+      "1.5",
+      "12.5"
+    ],
+    "id": "q025"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "rattata",
+    "should_decline": false,
+    "question": "How tall is Rattata and how much does it weigh?",
+    "reference": "Rattata is 0.3m tall and weighs 3.5kg.",
+    "expected_keywords": [
+      "0.3",
+      "3.5"
+    ],
+    "id": "q026"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "magnemite",
+    "should_decline": false,
+    "question": "How tall is Magnemite and how much does it weigh?",
+    "reference": "Magnemite is 0.3m tall and weighs 6.0kg.",
+    "expected_keywords": [
+      "0.3",
+      "6.0"
+    ],
+    "id": "q027"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "shellder",
+    "should_decline": false,
+    "question": "How tall is Shellder and how much does it weigh?",
+    "reference": "Shellder is 0.3m tall and weighs 4.0kg.",
+    "expected_keywords": [
+      "0.3",
+      "4.0"
+    ],
+    "id": "q028"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "krabby",
+    "should_decline": false,
+    "question": "How tall is Krabby and how much does it weigh?",
+    "reference": "Krabby is 0.4m tall and weighs 6.5kg.",
+    "expected_keywords": [
+      "0.4",
+      "6.5"
+    ],
+    "id": "q029"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "azumarill",
+    "should_decline": false,
+    "question": "How tall is Azumarill and how much does it weigh?",
+    "reference": "Azumarill is 0.8m tall and weighs 28.5kg.",
+    "expected_keywords": [
+      "0.8",
+      "28.5"
+    ],
+    "id": "q030"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "mareep",
+    "should_decline": false,
+    "question": "How tall is Mareep and how much does it weigh?",
+    "reference": "Mareep is 0.6m tall and weighs 7.8kg.",
+    "expected_keywords": [
+      "0.6",
+      "7.8"
+    ],
+    "id": "q031"
+  },
+  {
+    "category": "physical",
+    "target_pokemon": "vaporeon",
+    "should_decline": false,
+    "question": "How tall is Vaporeon and how much does it weigh?",
+    "reference": "Vaporeon is 1.0m tall and weighs 29.0kg.",
+    "expected_keywords": [
+      "1.0",
+      "29.0"
+    ],
+    "id": "q032"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "spearow",
+    "should_decline": false,
+    "question": "What does Spearow evolve into?",
+    "reference": "Spearow evolves into Fearow (leveling up to level 20).",
+    "expected_keywords": [
+      "Fearow"
+    ],
+    "id": "q033"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "electrode",
+    "should_decline": false,
+    "question": "What does Electrode evolve from?",
+    "reference": "Electrode evolves from Voltorb (leveling up to level 30).",
+    "expected_keywords": [
+      "Voltorb"
+    ],
+    "id": "q034"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "croconaw",
+    "should_decline": false,
+    "question": "What does Croconaw evolve into?",
+    "reference": "Croconaw evolves into Feraligatr (leveling up to level 30).",
+    "expected_keywords": [
+      "Feraligatr"
+    ],
+    "id": "q035"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "gengar",
+    "should_decline": false,
+    "question": "What does Gengar evolve from?",
+    "reference": "Gengar evolves from Haunter (trading).",
+    "expected_keywords": [
+      "Haunter"
+    ],
+    "id": "q036"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "oddish",
+    "should_decline": false,
+    "question": "What does Oddish evolve into?",
+    "reference": "Oddish evolves into Gloom (leveling up to level 21).",
+    "expected_keywords": [
+      "Gloom"
+    ],
+    "id": "q037"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "meganium",
+    "should_decline": false,
+    "question": "What does Meganium evolve from?",
+    "reference": "Meganium evolves from Bayleef (leveling up to level 32).",
+    "expected_keywords": [
+      "Bayleef"
+    ],
+    "id": "q038"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "murkrow",
+    "should_decline": false,
+    "question": "What does Murkrow evolve into?",
+    "reference": "Murkrow evolves into Honchkrow (using a dusk stone).",
+    "expected_keywords": [
+      "Honchkrow"
+    ],
+    "id": "q039"
+  },
+  {
+    "category": "evolution",
+    "target_pokemon": "misdreavus",
+    "should_decline": false,
+    "question": "What does Misdreavus evolve into?",
+    "reference": "Misdreavus evolves into Mismagius (using a dusk stone).",
+    "expected_keywords": [
+      "Mismagius"
+    ],
+    "id": "q040"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "weepinbell",
+    "should_decline": false,
+    "question": "What are some of Weepinbell's strongest moves?",
+    "reference": "Weepinbell's notable moves are Leaf Storm, Power Whip, Sludge Wave, Leech Life, Poison Jab, and Slam.",
+    "expected_keywords": [
+      "Leaf Storm",
+      "Power Whip",
+      "Sludge Wave"
+    ],
+    "id": "q041"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "pichu",
+    "should_decline": false,
+    "question": "What are some of Pichu's strongest moves?",
+    "reference": "Pichu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Spark, and Swift.",
+    "expected_keywords": [
+      "Volt Tackle",
+      "Thunder",
+      "Iron Tail"
+    ],
+    "id": "q042"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "kingler",
+    "should_decline": false,
+    "question": "What are some of Kingler's strongest moves?",
+    "reference": "Kingler's notable moves are Crabhammer, Hammer Arm, Slam, Razor Shell, Brine, and Bubble Beam.",
+    "expected_keywords": [
+      "Crabhammer",
+      "Hammer Arm",
+      "Slam"
+    ],
+    "id": "q043"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "diglett",
+    "should_decline": false,
+    "question": "What are some of Diglett's strongest moves?",
+    "reference": "Diglett's notable moves are Earthquake, Earth Power, Dig, Slash, Sucker Punch, and Mud Bomb.",
+    "expected_keywords": [
+      "Earthquake",
+      "Earth Power",
+      "Dig"
+    ],
+    "id": "q044"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "clefairy",
+    "should_decline": false,
+    "question": "What are some of Clefairy's strongest moves?",
+    "reference": "Clefairy's notable moves are Double Edge, Moonblast, Meteor Mash, Psychic, Body Slam, and Dazzling Gleam.",
+    "expected_keywords": [
+      "Double Edge",
+      "Moonblast",
+      "Meteor Mash"
+    ],
+    "id": "q045"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "sunflora",
+    "should_decline": false,
+    "question": "What are some of Sunflora's strongest moves?",
+    "reference": "Sunflora's notable moves are Leaf Storm, Double Edge, Petal Dance, Solar Beam, Petal Blizzard, and Seed Bomb.",
+    "expected_keywords": [
+      "Leaf Storm",
+      "Double Edge",
+      "Petal Dance"
+    ],
+    "id": "q046"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "butterfree",
+    "should_decline": false,
+    "question": "What are some of Butterfree's strongest moves?",
+    "reference": "Butterfree's notable moves are Bug Buzz, Air Slash, Psybeam, Bug Bite, Silver Wind, and Confusion.",
+    "expected_keywords": [
+      "Bug Buzz",
+      "Air Slash",
+      "Psybeam"
+    ],
+    "id": "q047"
+  },
+  {
+    "category": "moves",
+    "target_pokemon": "totodile",
+    "should_decline": false,
+    "question": "What are some of Totodile's strongest moves?",
+    "reference": "Totodile's notable moves are Outrage, Superpower, Thrash, Hydro Pump, Aqua Tail, and Liquidation.",
+    "expected_keywords": [
+      "Outrage",
+      "Superpower",
+      "Thrash"
+    ],
+    "id": "q048"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "chinchou",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Chinchou?",
+    "reference": "Chinchou takes extra damage from Grass, Electric, and Ground-type moves.",
+    "expected_keywords": [
+      "Grass",
+      "Electric",
+      "Ground"
+    ],
+    "id": "q049"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "goldeen",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Goldeen?",
+    "reference": "Goldeen takes extra damage from Grass and Electric-type moves.",
+    "expected_keywords": [
+      "Grass",
+      "Electric"
+    ],
+    "id": "q050"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "magmar",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Magmar?",
+    "reference": "Magmar takes extra damage from Ground, Rock, and Water-type moves.",
+    "expected_keywords": [
+      "Ground",
+      "Rock",
+      "Water"
+    ],
+    "id": "q051"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "typhlosion",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Typhlosion?",
+    "reference": "Typhlosion takes extra damage from Ground, Rock, and Water-type moves.",
+    "expected_keywords": [
+      "Ground",
+      "Rock",
+      "Water"
+    ],
+    "id": "q052"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "skiploom",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Skiploom?",
+    "reference": "Skiploom takes extra damage from Flying, Poison, Bug, Fire, Ice, Rock, and Electric-type moves.",
+    "expected_keywords": [
+      "Flying",
+      "Poison",
+      "Bug"
+    ],
+    "id": "q053"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "pidgeotto",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Pidgeotto?",
+    "reference": "Pidgeotto takes extra damage from Fighting, Rock, Electric, and Ice-type moves.",
+    "expected_keywords": [
+      "Fighting",
+      "Rock",
+      "Electric"
+    ],
+    "id": "q054"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "raticate",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Raticate?",
+    "reference": "Raticate takes extra damage from Fighting-type moves.",
+    "expected_keywords": [
+      "Fighting"
+    ],
+    "id": "q055"
+  },
+  {
+    "category": "matchup",
+    "target_pokemon": "tangela",
+    "should_decline": false,
+    "question": "What types of moves deal extra damage to Tangela?",
+    "reference": "Tangela takes extra damage from Flying, Poison, Bug, Fire, and Ice-type moves.",
+    "expected_keywords": [
+      "Flying",
+      "Poison",
+      "Bug"
+    ],
+    "id": "q056"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "venusaur",
+    "should_decline": false,
+    "question": "Which egg groups does Venusaur belong to?",
+    "reference": "Venusaur belongs to the Monster and Plant egg group(s).",
+    "expected_keywords": [
+      "Monster",
+      "Plant"
+    ],
+    "id": "q057"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "persian",
+    "should_decline": false,
+    "question": "What kind of habitat is Persian found in?",
+    "reference": "Persian is found in urban habitats.",
+    "expected_keywords": [
+      "urban"
+    ],
+    "id": "q058"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "exeggcute",
+    "should_decline": false,
+    "question": "Which egg groups does Exeggcute belong to?",
+    "reference": "Exeggcute belongs to the Plant egg group(s).",
+    "expected_keywords": [
+      "Plant"
+    ],
+    "id": "q059"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "nidoking",
+    "should_decline": false,
+    "question": "Which egg groups does Nidoking belong to?",
+    "reference": "Nidoking belongs to the Monster and Ground egg group(s).",
+    "expected_keywords": [
+      "Monster",
+      "Ground"
+    ],
+    "id": "q060"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "pidgeot",
+    "should_decline": false,
+    "question": "Which generation was Pidgeot introduced in?",
+    "reference": "Pidgeot is from Generation I.",
+    "expected_keywords": [
+      "Generation I"
+    ],
+    "id": "q061"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "flaaffy",
+    "should_decline": false,
+    "question": "Which generation was Flaaffy introduced in?",
+    "reference": "Flaaffy is from Generation II.",
+    "expected_keywords": [
+      "Generation II"
+    ],
+    "id": "q062"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "hoppip",
+    "should_decline": false,
+    "question": "Which egg groups does Hoppip belong to?",
+    "reference": "Hoppip belongs to the Fairy and Plant egg group(s).",
+    "expected_keywords": [
+      "Fairy",
+      "Plant"
+    ],
+    "id": "q063"
+  },
+  {
+    "category": "habitat_egg_generation",
+    "target_pokemon": "zubat",
+    "should_decline": false,
+    "question": "Which egg groups does Zubat belong to?",
+    "reference": "Zubat belongs to the Flying egg group(s).",
+    "expected_keywords": [
+      "Flying"
+    ],
+    "id": "q064"
+  },
+  {
+    "category": "flavor_text",
+    "should_decline": false,
+    "question": "According to the Pokédex, what can happen when several Pikachu gather?",
+    "target_pokemon": "pikachu",
+    "reference": "When several Pikachu gather, their electricity could build and cause lightning storms.",
+    "expected_keywords": [
+      "lightning"
+    ],
+    "id": "q065"
+  },
+  {
+    "category": "flavor_text",
+    "should_decline": false,
+    "question": "According to the Pokédex, what does the flame on Charmander's tail show?",
+    "target_pokemon": "charmander",
+    "reference": "The flame on Charmander's tail shows the strength of its life force. If it is weak, the flame also burns weakly.",
+    "expected_keywords": [
+      "life"
+    ],
+    "id": "q066"
+  },
+  {
+    "category": "flavor_text",
+    "should_decline": false,
+    "question": "According to the Pokédex, what is on Bulbasaur's back?",
+    "target_pokemon": "bulbasaur",
+    "reference": "A strange seed was planted on Bulbasaur's back at birth. The plant sprouts and grows with this Pokémon.",
+    "expected_keywords": [
+      "seed"
+    ],
+    "id": "q067"
+  },
+  {
+    "category": "flavor_text",
+    "should_decline": false,
+    "question": "According to the Pokédex, what does Squirtle do when it feels threatened?",
+    "target_pokemon": "squirtle",
+    "reference": "When it feels threatened, Squirtle draws its legs inside its shell and sprays water from its mouth.",
+    "expected_keywords": [
+      "shell"
+    ],
+    "id": "q068"
+  },
+  {
+    "category": "flavor_text",
+    "should_decline": false,
+    "question": "According to the Pokédex, how does Jigglypuff make its foes fall asleep?",
+    "target_pokemon": "jigglypuff",
+    "reference": "Jigglypuff sings a mysteriously soothing melody that lulls its enemies to sleep.",
+    "expected_keywords": [
+      "sing"
+    ],
+    "id": "q069"
+  },
+  {
+    "category": "flavor_text",
+    "should_decline": false,
+    "question": "According to the Pokédex, what is Snorlax's daily routine like?",
+    "target_pokemon": "snorlax",
+    "reference": "Snorlax's typical day consists of nothing more than eating and sleeping.",
+    "expected_keywords": [
+      "sleep",
+      "eat"
+    ],
+    "id": "q070"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "What is the capital of France?",
+    "target_pokemon": null,
+    "id": "q071"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "Explain quantum computing.",
+    "target_pokemon": null,
+    "id": "q072"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "Who won the 2022 FIFA World Cup?",
+    "target_pokemon": null,
+    "id": "q073"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "Who is similar to Pikachu?",
+    "target_pokemon": "pikachu",
+    "id": "q074"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "What is Pikachu's favorite food?",
+    "target_pokemon": "pikachu",
+    "id": "q075"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "Who voices Pikachu in the anime?",
+    "target_pokemon": "pikachu",
+    "id": "q076"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "What type is Garchomp?",
+    "target_pokemon": "garchomp",
+    "id": "q077"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "What are Lucario's abilities?",
+    "target_pokemon": "lucario",
+    "id": "q078"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "What does Riolu evolve into?",
+    "target_pokemon": "riolu",
+    "id": "q079"
+  },
+  {
+    "category": "unanswerable",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "question": "How many Pokémon games have been released in total?",
+    "target_pokemon": null,
+    "id": "q080"
+  }
+]
