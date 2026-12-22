@@ -1,6 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
+import pytest
+
 from eval.run_eval import _score_row
 
 
@@ -99,3 +101,40 @@ def test_generate_answers_passes_use_reranker_false_for_non_rerank_modes(monkeyp
     assert built == ["bm25", "hybrid_rerank"]
     assert [c["use_reranker"] for c in calls] == [False, True]
     assert calls[0]["retriever"] == "<bm25>"
+
+
+def test_generate_answers_agent_pipeline_calls_answer_with_agent(monkeypatch, tmp_path):
+    from eval import run_eval
+    from eval.scoring import summarize
+
+    monkeypatch.setattr(run_eval, "build_retriever", lambda mode, *a, **k: f"<{mode}>")
+    monkeypatch.setattr(
+        run_eval.qa_chain, "answer_question", lambda *a, **k: pytest.fail("classic pipeline called")
+    )
+    calls = []
+
+    def fake_answer_with_agent(vector_store, question, **kwargs):
+        calls.append(kwargs)
+        return {
+            "answer": "Charizard [1].",
+            "sources": [],
+            "contexts": ["charizard: Fire/Flying-type"],
+            "top_rerank_score": None,
+            "tool_calls": [{"name": "query_stats", "args": {}, "has_data": True}] * 2,
+        }
+
+    monkeypatch.setattr(run_eval, "answer_with_agent", fake_answer_with_agent)
+    item = {"question": "q", "category": "filter", "expected_keywords": ["charizard"],
+            "target_pokemon": "charizard", "should_decline": False}
+    rows_marker = ["row"]
+    resources = {"vector_store": object(), "documents": ["d"], "reranker_model": object(),
+                 "stats_rows": rows_marker}
+
+    rows = run_eval.generate_answers([item], tmp_path / "m.jsonl", resources=resources,
+                                     pipeline="agent")
+
+    assert calls[0]["retriever"] == "<hybrid_rerank>"
+    assert calls[0]["stats_rows"] is rows_marker
+    assert rows[0]["keyword_hit"] is True and rows[0]["retrieval_hit"] is True
+    assert len(rows[0]["tool_calls"]) == 2
+    assert summarize(rows)["overall"]["avg_tool_calls"] == 2.0

@@ -12,6 +12,7 @@ Usage:
   python -m eval.run_eval                     # full run, writes eval/results/
   python -m eval.run_eval --no-ragas          # deterministic layer only
   python -m eval.run_eval --gate eval/gate.json   # exit 1 if a metric is below its floor
+  python -m eval.run_eval --pipeline agent        # v2 tool-calling agent instead of classic RAG
 """
 
 import argparse
@@ -32,6 +33,8 @@ from eval.scoring import (
     retrieval_hit,
     summarize,
 )
+from src.agent.agent import AGENT_PROMPT_VERSION, answer_with_agent
+from src.agent.stats_table import load_stats_rows
 from src.generation import qa_chain
 from src.observability.metrics import compute_summary, load_metrics
 from src.retrieval.modes import RETRIEVAL_MODES, build_retriever, uses_reranker
@@ -68,6 +71,7 @@ def load_resources() -> dict[str, Any]:
         "vector_store": vector_store,
         "documents": documents,
         "reranker_model": get_reranker_model(),
+        "stats_rows": load_stats_rows(),
     }
 
 
@@ -81,6 +85,7 @@ def generate_answers(
     langfuse_client: Any = None,
     retrieval_mode: str = "hybrid_rerank",
     resources: dict[str, Any] | None = None,
+    pipeline: str = "classic",
 ) -> list[dict[str, Any]]:
     """Ask every golden question through the real pipeline. retrieval_mode selects the
     ablation configuration; hybrid_rerank is the production pipeline the app uses."""
@@ -93,15 +98,28 @@ def generate_answers(
 
     rows = []
     for index, item in enumerate(dataset, start=1):
-        result = qa_chain.answer_question(
-            vector_store,
-            item["question"],
-            retriever=retriever,
-            reranker_model=reranker_model,
-            langfuse_client=langfuse_client,
-            metrics_log_path=metrics_log_path,
-            use_reranker=uses_reranker(retrieval_mode),
-        )
+        if pipeline == "agent":
+            # The agent always reranks inside search_pokedex; retrieval_mode only picks
+            # the candidate retriever it searches with (hybrid by default).
+            result = answer_with_agent(
+                vector_store,
+                item["question"],
+                retriever=retriever,
+                reranker_model=reranker_model,
+                stats_rows=resources.get("stats_rows") or load_stats_rows(),
+                langfuse_client=langfuse_client,
+                metrics_log_path=metrics_log_path,
+            )
+        else:
+            result = qa_chain.answer_question(
+                vector_store,
+                item["question"],
+                retriever=retriever,
+                reranker_model=reranker_model,
+                langfuse_client=langfuse_client,
+                metrics_log_path=metrics_log_path,
+                use_reranker=uses_reranker(retrieval_mode),
+            )
         declined = is_decline(result["answer"])
         rows.append(
             {
@@ -119,6 +137,7 @@ def generate_answers(
                 "context_recall": None,
                 "factual_correctness": None,
                 "ragas_errors": [],
+                **({"tool_calls": result["tool_calls"]} if "tool_calls" in result else {}),
             }
         )
         status = "DECLINED" if declined else ("ok" if rows[-1]["keyword_hit"] else "miss")
@@ -225,6 +244,8 @@ def print_report(summary: dict[str, Any], perf: dict[str, Any]) -> None:
         print(f"  {key:<22} {_fmt(overall[key], pct)}")
     print(f"  p50 / p95 latency      {perf['p50_latency_ms']:.0f} / {perf['p95_latency_ms']:.0f} ms")
     print(f"  avg cost / request     ${perf['avg_cost_usd']:.6f}")
+    if "avg_tool_calls" in overall:
+        print(f"  avg tool calls         {overall['avg_tool_calls']:.2f}")
 
     print("\nby category:          n  keyword  hit@k  faith  recall  factual  declined-ok")
     for name, group in summary["by_category"].items():
@@ -236,14 +257,16 @@ def print_report(summary: dict[str, Any], perf: dict[str, Any]) -> None:
         )
 
 
-def write_github_summary(summary: dict[str, Any], perf: dict[str, Any], failures: list[str]):
+def write_github_summary(
+    summary: dict[str, Any], perf: dict[str, Any], failures: list[str], title: str = ""
+):
     """Render the headline numbers on the GitHub Actions run page (no-op locally)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
     overall = summary["overall"]
     lines = [
-        "## ComicOracle RAG eval",
+        f"## ComicOracle RAG eval{' — ' + title if title else ''}",
         "",
         "| metric | value |",
         "|---|---|",
@@ -262,6 +285,8 @@ def write_github_summary(summary: dict[str, Any], perf: dict[str, Any], failures
         f"| p50 / p95 latency | {perf['p50_latency_ms']:.0f} / {perf['p95_latency_ms']:.0f} ms |"
     )
     lines.append(f"| avg cost / request | ${perf['avg_cost_usd']:.6f} |")
+    if "avg_tool_calls" in overall:
+        lines.append(f"| avg tool calls | {overall['avg_tool_calls']:.2f} |")
     lines.append("")
     lines.append(
         "**Gate failed:** " + "; ".join(failures) if failures else "**Gate passed.**"
@@ -306,10 +331,12 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     started = time.perf_counter()
-    if args.pipeline == "agent":
-        raise SystemExit("--pipeline agent is not wired yet")
     rows = generate_answers(
-        dataset, metrics_log_path, langfuse_client, retrieval_mode=args.retrieval_mode
+        dataset,
+        metrics_log_path,
+        langfuse_client,
+        retrieval_mode=args.retrieval_mode,
+        pipeline=args.pipeline,
     )
     if not args.no_ragas:
         print(f"\nScoring with RAGAS (judge: {args.judge_model})...", flush=True)
@@ -331,7 +358,9 @@ def main(argv: list[str] | None = None) -> int:
             "retrieval_mode": args.retrieval_mode,
             "generator_model": qa_chain.GENERATION_MODEL,
             "judge_model": None if args.no_ragas else args.judge_model,
-            "prompt_version": qa_chain.PROMPT_VERSION,
+            "prompt_version": (
+                f"agent_{AGENT_PROMPT_VERSION}" if args.pipeline == "agent" else qa_chain.PROMPT_VERSION
+            ),
             "retrieval_k": qa_chain.RETRIEVAL_K,
             "rerank_k": qa_chain.RERANK_K,
             "rerank_confidence_threshold": qa_chain.RERANK_CONFIDENCE_THRESHOLD,
@@ -355,7 +384,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.gate:
         floors = json.loads(args.gate.read_text())
         failures = check_gate(summary["overall"], floors)
-    write_github_summary(summary, perf, failures)
+    write_github_summary(summary, perf, failures, title=f"{args.pipeline}, {args.dataset.stem}")
     if args.gate:
         if failures:
             print("\nQUALITY GATE FAILED:")

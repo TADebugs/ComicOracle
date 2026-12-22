@@ -21,7 +21,7 @@ concurrency:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
     steps:
@@ -50,13 +50,17 @@ jobs:
 
       # The index only changes when ingestion/embedding code changes, so cache it:
       # PRs that only touch prompts/generation/eval skip ~1,000 PokeAPI calls.
-      - name: Cache vector index
+      # data/raw rides along: the agent's stats table is built from the cached PokeAPI JSON.
+      # (Key prefix bumped from chroma- so old entries, which lack data/raw, aren't restored.)
+      - name: Cache vector index and raw PokeAPI data
         id: index-cache
         if: steps.key.outputs.present == 'true'
         uses: actions/cache@v4
         with:
-          path: chroma_db
-          key: chroma-${{ hashFiles('src/ingestion/**', 'src/retrieval/vector_store.py', 'src/config.py') }}
+          path: |
+            chroma_db
+            data/raw
+          key: index-raw-${{ hashFiles('src/ingestion/**', 'src/retrieval/vector_store.py', 'src/config.py') }}
 
       - name: Cache reranker model
         if: steps.key.outputs.present == 'true'
@@ -73,9 +77,19 @@ jobs:
         if: steps.key.outputs.present == 'true'
         run: python -m eval.run_eval --gate eval/gate.json --output-dir eval-results
 
+      # v2 agent mode: must clear the same classic floors on the golden set, and its own
+      # floors on the hard set (filters, superlatives, multi-hop) that classic RAG can't do.
+      - name: Run agent eval with quality gate
+        if: steps.key.outputs.present == 'true'
+        run: python -m eval.run_eval --pipeline agent --gate eval/gate.json --output-dir eval-results
+
+      - name: Run agent hard-set eval with quality gate
+        if: steps.key.outputs.present == 'true'
+        run: python -m eval.run_eval --pipeline agent --dataset eval/golden_hard.json --gate eval/gate_agent_hard.json --output-dir eval-results
+
       - name: Upload eval results
         if: always() && steps.key.outputs.present == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: eval-results
-          path: eval-results/latest.json
+          path: eval-results/run_*.json
