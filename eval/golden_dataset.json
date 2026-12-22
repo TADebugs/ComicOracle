@@ -762,6 +762,126 @@
     "id": "q064"
   },
   {
+    "category": "comparison",
+    "target_pokemon": [
+      "beedrill",
+      "sudowoodo"
+    ],
+    "should_decline": false,
+    "question": "Which has the higher base Speed stat, Beedrill or Sudowoodo, and what are both values?",
+    "reference": "Beedrill has the higher base Speed stat: Beedrill has 75 and Sudowoodo has 30.",
+    "expected_keywords": [
+      "75",
+      "30"
+    ],
+    "id": "q065"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "bulbasaur",
+      "scyther"
+    ],
+    "should_decline": false,
+    "question": "Which has the higher base HP stat, Bulbasaur or Scyther, and what are both values?",
+    "reference": "Scyther has the higher base HP stat: Bulbasaur has 45 and Scyther has 70.",
+    "expected_keywords": [
+      "45",
+      "70"
+    ],
+    "id": "q066"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "eevee",
+      "pidgeot"
+    ],
+    "should_decline": false,
+    "question": "Which has the higher base Attack stat, Eevee or Pidgeot, and what are both values?",
+    "reference": "Pidgeot has the higher base Attack stat: Eevee has 55 and Pidgeot has 80.",
+    "expected_keywords": [
+      "55",
+      "80"
+    ],
+    "id": "q067"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "bayleef",
+      "wooper"
+    ],
+    "should_decline": false,
+    "question": "Which is heavier, Bayleef or Wooper, and how much does each weigh?",
+    "reference": "Bayleef has the heavier weight: Bayleef has 15.8kg and Wooper has 8.5kg.",
+    "expected_keywords": [
+      "15.8",
+      "8.5"
+    ],
+    "id": "q068"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "seaking",
+      "golduck"
+    ],
+    "should_decline": false,
+    "question": "Which is taller, Seaking or Golduck, and how tall is each?",
+    "reference": "Golduck has the taller height: Seaking has 1.3m and Golduck has 1.7m.",
+    "expected_keywords": [
+      "1.3",
+      "1.7"
+    ],
+    "id": "q069"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "kadabra",
+      "kangaskhan"
+    ],
+    "should_decline": false,
+    "question": "Which has the higher base Speed stat, Kadabra or Kangaskhan, and what are both values?",
+    "reference": "Kadabra has the higher base Speed stat: Kadabra has 105 and Kangaskhan has 90.",
+    "expected_keywords": [
+      "105",
+      "90"
+    ],
+    "id": "q070"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "electabuzz",
+      "quagsire"
+    ],
+    "should_decline": false,
+    "question": "Which has the higher base HP stat, Electabuzz or Quagsire, and what are both values?",
+    "reference": "Quagsire has the higher base HP stat: Electabuzz has 65 and Quagsire has 95.",
+    "expected_keywords": [
+      "65",
+      "95"
+    ],
+    "id": "q071"
+  },
+  {
+    "category": "comparison",
+    "target_pokemon": [
+      "pidgeotto",
+      "aerodactyl"
+    ],
+    "should_decline": false,
+    "question": "Which has the higher base Attack stat, Pidgeotto or Aerodactyl, and what are both values?",
+    "reference": "Aerodactyl has the higher base Attack stat: Pidgeotto has 60 and Aerodactyl has 105.",
+    "expected_keywords": [
+      "60",
+      "105"
+    ],
+    "id": "q072"
+  },
+  {
     "category": "flavor_text",
     "should_decline": false,
     "question": "According to the Pokédex, what can happen when several Pikachu gather?",
@@ -770,7 +890,7 @@
     "expected_keywords": [
       "lightning"
     ],
-    "id": "q065"
+    "id": "q073"
   },
   {
     "category": "flavor_text",
@@ -781,7 +901,7 @@
     "expected_keywords": [
       "life"
     ],
-    "id": "q066"
+    "id": "q074"
   },
   {
     "category": "flavor_text",
@@ -792,7 +912,7 @@
     "expected_keywords": [
       "seed"
     ],
-    "id": "q067"
+    "id": "q075"
   },
   {
     "category": "flavor_text",
@@ -803,7 +923,7 @@
     "expected_keywords": [
       "shell"
     ],
-    "id": "q068"
+    "id": "q076"
   },
   {
     "category": "flavor_text",
@@ -812,9 +932,9 @@
     "target_pokemon": "jigglypuff",
     "reference": "Jigglypuff sings a mysteriously soothing melody that lulls its enemies to sleep.",
     "expected_keywords": [
-      "sing"
+      "melody"
     ],
-    "id": "q069"
+    "id": "q077"
   },
   {
     "category": "flavor_text",
@@ -823,10 +943,10 @@
     "target_pokemon": "snorlax",
     "reference": "Snorlax's typical day consists of nothing more than eating and sleeping.",
     "expected_keywords": [
-      "sleep",
-      "eat"
+      "eating",
+      "sleeping"
     ],
-    "id": "q070"
+    "id": "q078"
   },
   {
     "category": "unanswerable",
@@ -835,7 +955,7 @@
     "expected_keywords": [],
     "question": "What is the capital of France?",
     "target_pokemon": null,
-    "id": "q071"
+    "id": "q079"
   },
   {
     "category": "unanswerable",
@@ -844,7 +964,7 @@
     "expected_keywords": [],
     "question": "Explain quantum computing.",
     "target_pokemon": null,
-    "id": "q072"
+    "id": "q080"
   },
   {
     "category": "unanswerable",
@@ -853,7 +973,7 @@
     "expected_keywords": [],
     "question": "Who won the 2022 FIFA World Cup?",
     "target_pokemon": null,
-    "id": "q073"
+    "id": "q081"
   },
   {
     "category": "unanswerable",
@@ -862,7 +982,7 @@
     "expected_keywords": [],
     "question": "Who is similar to Pikachu?",
     "target_pokemon": "pikachu",
-    "id": "q074"
+    "id": "q082"
   },
   {
     "category": "unanswerable",
@@ -871,7 +991,7 @@
     "expected_keywords": [],
     "question": "What is Pikachu's favorite food?",
     "target_pokemon": "pikachu",
-    "id": "q075"
+    "id": "q083"
   },
   {
     "category": "unanswerable",
@@ -880,7 +1000,7 @@
     "expected_keywords": [],
     "question": "Who voices Pikachu in the anime?",
     "target_pokemon": "pikachu",
-    "id": "q076"
+    "id": "q084"
   },
   {
     "category": "unanswerable",
@@ -889,7 +1009,7 @@
     "expected_keywords": [],
     "question": "What type is Garchomp?",
     "target_pokemon": "garchomp",
-    "id": "q077"
+    "id": "q085"
   },
   {
     "category": "unanswerable",
@@ -898,7 +1018,7 @@
     "expected_keywords": [],
     "question": "What are Lucario's abilities?",
     "target_pokemon": "lucario",
-    "id": "q078"
+    "id": "q086"
   },
   {
     "category": "unanswerable",
@@ -907,7 +1027,7 @@
     "expected_keywords": [],
     "question": "What does Riolu evolve into?",
     "target_pokemon": "riolu",
-    "id": "q079"
+    "id": "q087"
   },
   {
     "category": "unanswerable",
@@ -916,6 +1036,6 @@
     "expected_keywords": [],
     "question": "How many Pokémon games have been released in total?",
     "target_pokemon": null,
-    "id": "q080"
+    "id": "q088"
   }
 ]

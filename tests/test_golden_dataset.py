@@ -19,7 +19,7 @@ def test_ids_and_questions_are_unique():
 def test_dataset_size_and_category_coverage():
     categories = {item["category"] for item in DATASET}
     assert 50 <= len(DATASET) <= 100
-    assert {"type", "stats", "abilities", "evolution", "moves", "matchup", "flavor_text",
+    assert {"comparison", "type", "stats", "abilities", "evolution", "moves", "matchup", "flavor_text",
             "habitat_egg_generation", "unanswerable"} <= categories
 
 

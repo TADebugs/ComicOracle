@@ -79,14 +79,15 @@ FLAVOR_TEXT_ITEMS = [
         "target_pokemon": "jigglypuff",
         "reference": "Jigglypuff sings a mysteriously soothing melody that lulls its enemies "
         "to sleep.",
-        "expected_keywords": ["sing"],
+        # "melody", not "sing": answers say "sings"/"singing", and keywords match whole words.
+        "expected_keywords": ["melody"],
     },
     {
         "question": "According to the Pokédex, what is Snorlax's daily routine like?",
         "target_pokemon": "snorlax",
         "reference": "Snorlax's typical day consists of nothing more than eating and "
         "sleeping.",
-        "expected_keywords": ["sleep", "eat"],
+        "expected_keywords": ["eating", "sleeping"],
     },
 ]
 
@@ -250,6 +251,60 @@ def _item_for(category: str, raw: dict[str, Any], pokemon_id: int, name: str) ->
     raise ValueError(f"unknown category: {category}")
 
 
+_COMPARISON_ATTRIBUTES = [
+    ("base Speed stat", "higher", lambda d: extract_pokemon_stats(d).get("speed"), ""),
+    ("base HP stat", "higher", lambda d: extract_pokemon_stats(d).get("hp"), ""),
+    ("base Attack stat", "higher", lambda d: extract_pokemon_stats(d).get("attack"), ""),
+    ("weight", "heavier", extract_pokemon_weight_kg, "kg"),
+    ("height", "taller", extract_pokemon_height_m, "m"),
+]
+
+
+def _comparison_items(
+    raw: dict[str, Any], candidates: list[dict], rng: random.Random, count: int
+) -> list[dict]:
+    """Two-document questions: the answer needs a fact from each Pokémon's profile,
+    so a retriever that only surfaces one of them can't get it right. This is the
+    category single-fact lookups can't exercise."""
+    pool = candidates[:]
+    rng.shuffle(pool)
+    items = []
+    for index in range(0, len(pool) - 1, 2):
+        if len(items) == count:
+            break
+        first, second = pool[index], pool[index + 1]
+        label, comparative, getter, unit = _COMPARISON_ATTRIBUTES[
+            len(items) % len(_COMPARISON_ATTRIBUTES)
+        ]
+        value_a = getter(raw["details"][first["id"]])
+        value_b = getter(raw["details"][second["id"]])
+        if value_a is None or value_b is None or value_a == value_b:
+            continue
+        name_a, name_b = _title(first["name"]), _title(second["name"])
+        winner = name_a if value_a > value_b else name_b
+        if label == "weight":
+            question = f"Which is heavier, {name_a} or {name_b}, and how much does each weigh?"
+        elif label == "height":
+            question = f"Which is taller, {name_a} or {name_b}, and how tall is each?"
+        else:
+            question = (
+                f"Which has the higher {label}, {name_a} or {name_b}, and what are both values?"
+            )
+        items.append(
+            {
+                "category": "comparison",
+                "target_pokemon": [first["name"], second["name"]],
+                "should_decline": False,
+                "question": question,
+                "reference": f"{winner} has the {comparative} {label}: {name_a} has "
+                f"{value_a}{unit} and {name_b} has {value_b}{unit}.",
+                # Both values: proves the answer actually retrieved both profiles.
+                "expected_keywords": [str(value_a), str(value_b)],
+            }
+        )
+    return items
+
+
 SAMPLED_CATEGORIES = [
     "type",
     "stats",
@@ -288,6 +343,8 @@ def build_dataset(raw: dict[str, Any], per_category: int = PER_CATEGORY) -> list
                 }
             )
             picked += 1
+
+    items.extend(_comparison_items(raw, candidates, rng, per_category))
 
     for item in FLAVOR_TEXT_ITEMS:
         items.append({"category": "flavor_text", "should_decline": False, **item})

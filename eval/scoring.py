@@ -38,7 +38,7 @@ def is_decline(answer: str) -> bool:
     return _normalize(LOW_CONFIDENCE_ANSWER) in _normalize(answer)
 
 
-def retrieval_hit(contexts: list[str], target_pokemon: str | None) -> bool | None:
+def retrieval_hit(contexts: list[str], target_pokemon: str | list[str] | None) -> bool | None:
     """hit@k: did any chunk handed to the generator belong to the target Pokémon?
 
     Chunks start with "<name>: " (profile) or "<name> (<version> Pokedex entry): ",
@@ -47,6 +47,9 @@ def retrieval_hit(contexts: list[str], target_pokemon: str | None) -> bool | Non
     """
     if target_pokemon is None:
         return None
+    if isinstance(target_pokemon, list):
+        # Multi-document questions (comparisons) need every target retrieved.
+        return all(retrieval_hit(contexts, name) for name in target_pokemon)
     pattern = re.compile(rf"^{re.escape(target_pokemon.lower())}(:| \()")
     return any(pattern.match(context.lower()) for context in contexts)
 

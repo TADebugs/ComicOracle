@@ -55,6 +55,12 @@ def test_retrieval_hit_matches_profile_and_pokedex_chunks_for_the_target():
     assert retrieval_hit(contexts, None) is None
 
 
+def test_retrieval_hit_for_multi_document_questions_needs_every_target():
+    contexts = ["pikachu: Electric", "bulbasaur: Grass"]
+    assert retrieval_hit(contexts, ["pikachu", "bulbasaur"]) is True
+    assert retrieval_hit(contexts, ["pikachu", "snorlax"]) is False
+
+
 def _row(**overrides):
     row = {
         "category": "type",

@@ -1,4 +1,4 @@
-# ComicOracle Architecture — Phase 2 (Production RAG)
+# ComicOracle Architecture — Phase 3 (Observability + Evaluation)
 
 > **Data source note:** Phase 1 originally targeted the Marvel Developer API. That portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required, no signup).
 
@@ -54,11 +54,13 @@ flowchart TB
     A --> S["stats"]
     A --> AB["abilities"]
     A --> FT["flavor text"]
+    A --> EV["evolution · moves ·<br/>matchups · egg/habitat/gen"]
 
     T --> B["Document Builder"]
     S --> B
     AB --> B
     FT --> B
+    EV --> B
 
     B --> C["Chunker<br/>600 tok / 100 overlap"]
     C --> D[("💾 ChromaDB")]
@@ -76,6 +78,17 @@ flowchart TB
     L --> M["✅ Answer + Citations"]
     K --> M
 
+    M -.-> O["📈 Langfuse trace<br/>(retrieval · rerank · generation)"]
+    M -.-> P["📊 Metrics JSONL<br/>p50/p95 · cost · coverage"]
+
+    subgraph EVAL["Offline evaluation (eval/)"]
+        G1[("🥇 Golden set<br/>80 Q, from raw PokeAPI")] --> R1["run_eval.py<br/>real pipeline"]
+        R1 --> R2["Deterministic: keyword ·<br/>decline · hit@k"]
+        R1 --> R3["RAGAS judge: faithfulness ·<br/>context recall · factual corr."]
+        R2 --> GATE{"CI gate<br/>eval/gate.json"}
+        R3 --> GATE
+    end
+
     classDef source fill:#0c4a6e,stroke:#0ea5e9,color:#e0f2fe
     classDef field fill:#334155,stroke:#94a3b8,color:#e2e8f0
     classDef process fill:#312e81,stroke:#6366f1,color:#e0e7ff
@@ -84,11 +97,13 @@ flowchart TB
     classDef output fill:#78350f,stroke:#f59e0b,color:#fef3c7
 
     class A source
-    class T,S,AB,FT field
+    class T,S,AB,FT,EV field
     class B,C process
     class D,F,G,H,I retrieval
     class J decision
     class K,L,M output
+    class O,P,G1,R1,R2,R3 process
+    class GATE decision
 ```
 ## Components
 
@@ -104,7 +119,13 @@ flowchart TB
 | `src/retrieval/reranker.py` | `rerank` scores (query, chunk) pairs with a Sentence Transformers cross-encoder and returns `(Document, score)` pairs sorted descending, truncated to `top_k`. Model loading is lazy so importing this module (and running its mocked tests) never pays the torch/transformers cost. |
 | `src/generation/qa_chain.py` | Retrieves top `RETRIEVAL_K` candidates via the hybrid retriever, reranks to `RERANK_K`, applies the citation-enforcement confidence gate, then (if it passes) builds the prompt and calls the LLM. Returns answer + deduped source citations. |
 | `prompts/qa_prompt_v1.txt`, `qa_prompt_v2.txt`, `CHANGELOG.md` | Versioned prompt templates. `PROMPT_VERSION` in `qa_chain.py` selects the active one; the changelog documents what changed between versions and why. |
-| `app.py` | Streamlit UI. Builds the vector store, hybrid retriever, and reranker model once via `st.cache_resource`, then calls `answer_question` per question. |
+| `src/observability/tracing.py` | Best-effort Langfuse tracing: one `answer_question` trace with nested `hybrid_retrieval` (which sub-retriever found each chunk), `rerank` (scores) and `generation` (prompt, tokens) observations. Disabled when `LANGFUSE_*` keys are unset; a tracing failure is logged and never breaks the answer. |
+| `src/observability/metrics.py` | Appends one JSONL record per request (latency, token usage, cost, declined, error) and summarizes p50/p95 latency, average cost, citation coverage and failure rate. Unlike tracing, a real pipeline error is recorded *and re-raised*. |
+| `app.py` | Streamlit UI. Builds the vector store, hybrid retriever, and reranker model once via `st.cache_resource`, then calls `answer_question` per question. A "📊 Metrics" expander renders the metrics summary. |
+| `eval/build_golden_dataset.py` | Builds `eval/golden_dataset.json` (80 items, 10 categories) from the cached raw PokeAPI JSON, so reference answers never come from the system under test. Flavor-text and unanswerable items are hand-written. |
+| `eval/scoring.py` | Deterministic scoring: whole-token keyword matching, decline detection, retrieval hit@k, per-category aggregation, and the `check_gate` regression check. |
+| `eval/run_eval.py` | Runs the golden set through the real pipeline, adds RAGAS faithfulness / context recall / factual correctness (gpt-4o-mini judge), writes `eval/results/run_<ts>.json`, and with `--gate` exits non-zero when a metric falls below `eval/gate.json`. |
+| `.github/workflows/eval.yml` | PR quality gate: runs `run_eval.py --gate` with a real key (repo secret), caching the vector index and reranker. Separate from the fast, fully mocked `ci.yml`. |
 
 ## Data & secrets
 
@@ -114,8 +135,8 @@ flowchart TB
 
 ## Testing
 
-Every component that talks to a network or loads a model (PokeAPI, OpenAI embeddings, OpenAI chat model, the cross-encoder) accepts dependency injection, so `tests/` run entirely against mocks/fakes (`unittest.mock.MagicMock`, `FakeEmbeddings`, `FakeListChatModel`) — no real API keys, network access, or model downloads. BM25 needs none of this to begin with since it's a local statistical index. CI (`.github/workflows/ci.yml`) runs `ruff` + `pytest` with a dummy `OPENAI_API_KEY`.
+Every component that talks to a network or loads a model (PokeAPI, OpenAI embeddings, OpenAI chat model, the cross-encoder) accepts dependency injection, so `tests/` run entirely against mocks/fakes (`unittest.mock.MagicMock`, `FakeEmbeddings`, `FakeListChatModel`) — no real API keys, network access, or model downloads. BM25 needs none of this to begin with since it's a local statistical index. CI (`.github/workflows/ci.yml`) runs `ruff` + `pytest` with a dummy `OPENAI_API_KEY`. The only jobs that make real API calls are the eval runner and `eval.yml`, deliberately.
 
-## Not in Phase 2
+## Evaluation
 
-- Langfuse tracing, latency/cost metrics, RAGAS golden-dataset evaluation, CI quality gates on faithfulness — Phase 3.
+See `docs/phase3-decisions.md` for how the golden set was built, which metrics are used and why, the measured results, and how the CI gate floors were chosen.
