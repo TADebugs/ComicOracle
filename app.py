@@ -3,6 +3,8 @@ from pathlib import Path
 import streamlit as st
 from dotenv import load_dotenv
 
+from src.agent.agent import answer_with_agent
+from src.agent.stats_table import load_stats_rows
 from src.config import get_settings
 from src.generation.qa_chain import RETRIEVAL_K, answer_question
 from src.observability.metrics import compute_summary, load_metrics
@@ -36,6 +38,11 @@ def load_reranker_model():
 
 
 @st.cache_resource
+def load_cached_stats_rows():
+    return load_stats_rows(Path(get_settings().raw_data_dir))
+
+
+@st.cache_resource
 def load_langfuse_client():
     settings = get_settings()
     return get_langfuse_client(
@@ -50,19 +57,38 @@ vector_store = load_vector_store()
 retriever = load_hybrid_retriever(vector_store)
 reranker_model = load_reranker_model()
 langfuse_client = load_langfuse_client()
+agent_mode = st.sidebar.toggle(
+    "Agent mode (v2)",
+    help="The model picks its own tools: Pokédex search, or exact filters over a stats "
+    "table. Better at 'which Fire-types are fastest?' style questions; slower.",
+)
 question = st.text_input("Ask a question")
 
 if question:
     with st.spinner("Thinking..."):
-        result = answer_question(
-            vector_store,
-            question,
-            retriever=retriever,
-            reranker_model=reranker_model,
-            langfuse_client=langfuse_client,
-            metrics_log_path=metrics_log_path,
-        )
+        if agent_mode:
+            result = answer_with_agent(
+                vector_store,
+                question,
+                retriever=retriever,
+                reranker_model=reranker_model,
+                stats_rows=load_cached_stats_rows(),
+                langfuse_client=langfuse_client,
+                metrics_log_path=metrics_log_path,
+            )
+        else:
+            result = answer_question(
+                vector_store,
+                question,
+                retriever=retriever,
+                reranker_model=reranker_model,
+                langfuse_client=langfuse_client,
+                metrics_log_path=metrics_log_path,
+            )
     st.write(result["answer"])
+    if agent_mode:
+        tools_used = [call["name"] for call in result["tool_calls"]]
+        st.caption("Tools used: " + (", ".join(tools_used) if tools_used else "none"))
     if result["sources"]:
         st.subheader("Sources")
         for source in result["sources"]:
