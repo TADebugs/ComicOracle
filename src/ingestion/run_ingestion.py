@@ -4,7 +4,10 @@ from typing import Any
 
 from src.config import Settings, get_settings
 from src.ingestion.chunker import chunk_documents
-from src.ingestion.document_builder import build_character_documents, build_comic_documents
+from src.ingestion.document_builder import (
+    build_character_documents,
+    build_comic_documents,
+)
 from src.ingestion.pokemon_client import (
     PokemonClient,
     extract_evolution_chain_id,

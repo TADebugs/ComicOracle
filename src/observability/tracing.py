@@ -1,8 +1,11 @@
+import logging
 from typing import Any
 
 from langchain_core.documents import Document
 
 TRACE_NAME = "answer_question"
+
+logger = logging.getLogger(__name__)
 
 
 def get_langfuse_client(public_key: str | None, secret_key: str | None, host: str) -> Any | None:
@@ -65,5 +68,5 @@ def trace_qa_request(
                     usage_details=token_usage,
                 ):
                     pass
-    except Exception:  # noqa: BLE001 - tracing must never break the QA response
-        pass
+    except Exception:
+        logger.warning("Langfuse tracing failed; continuing without a trace", exc_info=True)

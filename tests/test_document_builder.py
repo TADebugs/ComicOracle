@@ -1,4 +1,7 @@
-from src.ingestion.document_builder import build_character_documents, build_comic_documents
+from src.ingestion.document_builder import (
+    build_character_documents,
+    build_comic_documents,
+)
 
 
 def _species(

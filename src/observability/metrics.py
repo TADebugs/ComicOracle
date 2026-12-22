@@ -55,7 +55,7 @@ def load_metrics(path: Path) -> list[dict[str, Any]]:
 def _percentile(sorted_values: list[float], p: float) -> float:
     if not sorted_values:
         return 0.0
-    index = min(len(sorted_values) - 1, int(round(p * (len(sorted_values) - 1))))
+    index = min(len(sorted_values) - 1, round(p * (len(sorted_values) - 1)))
     return sorted_values[index]
 
 

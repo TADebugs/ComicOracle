@@ -1,4 +1,5 @@
 import pytest
+from pydantic import ValidationError
 
 from src.config import Settings
 
@@ -23,5 +24,5 @@ def test_settings_only_requires_openai_key_no_marvel_keys_needed(monkeypatch):
 def test_settings_raises_when_openai_key_missing(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         Settings(_env_file=None)
