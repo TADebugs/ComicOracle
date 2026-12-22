@@ -16,6 +16,12 @@ Langfuse records one trace per question with a nested observation per stage:
 - `rerank`: the cross-encoder score of each kept chunk (the number the confidence gate uses)
 - `generation`: the exact prompt sent and its token usage
 
+Verified live on 2026-12-22: a real question produced one trace with all four nested
+observations, the question/answer, per-chunk retriever labels, rerank scores, the exact
+prompt, and token usage. The generation observation is tagged with the model, so Langfuse
+prices it itself. Its $0.000084 for 500 input + 15 output tokens matches the app's own
+`compute_cost_usd` exactly, an independent check of the cost metric.
+
 It is open source (self-hostable), has a free cloud tier, and its Python SDK wraps
 OpenTelemetry, so there's no proprietary agent. Tracing is **best-effort by design**: it's
 disabled when the `LANGFUSE_*` keys are unset, and any tracing exception is logged and

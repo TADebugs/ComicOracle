@@ -26,3 +26,19 @@ def test_settings_raises_when_openai_key_missing(monkeypatch):
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_langfuse_host_accepts_the_newer_langfuse_base_url_name(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.delenv("LANGFUSE_HOST", raising=False)
+    monkeypatch.setenv("LANGFUSE_BASE_URL", "https://us.cloud.langfuse.com")
+
+    assert Settings(_env_file=None).langfuse_host == "https://us.cloud.langfuse.com"
+
+
+def test_langfuse_host_still_accepts_langfuse_host(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.delenv("LANGFUSE_BASE_URL", raising=False)
+    monkeypatch.setenv("LANGFUSE_HOST", "https://self-hosted.example")
+
+    assert Settings(_env_file=None).langfuse_host == "https://self-hosted.example"

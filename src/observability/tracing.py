@@ -25,6 +25,7 @@ def trace_qa_request(
     answer: str,
     token_usage: dict[str, int] | None,
     low_confidence: bool,
+    model: str | None = None,
 ) -> None:
     """Best-effort tracing: never let an observability failure break the
     actual answer being returned to the user."""
@@ -66,6 +67,7 @@ def trace_qa_request(
                     input=prompt_text,
                     output=answer,
                     usage_details=token_usage,
+                    model=model,
                 ):
                     pass
     except Exception:

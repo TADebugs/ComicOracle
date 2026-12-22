@@ -77,3 +77,24 @@ def test_trace_qa_request_swallows_exceptions_from_langfuse_client():
     client.start_as_current_observation.side_effect = RuntimeError("network down")
 
     trace_qa_request(client, "q", [], [], "prompt", "answer", None, False)
+
+
+def test_trace_qa_request_tags_generation_with_model_so_langfuse_can_price_it():
+    client = MagicMock()
+    doc = Document(page_content="pikachu is electric", metadata={"name": "pikachu"})
+
+    trace_qa_request(
+        client,
+        question="What type is Pikachu?",
+        contributions=[],
+        reranked=[(doc, 7.2)],
+        prompt_text="prompt text",
+        answer="Electric.",
+        token_usage={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15},
+        low_confidence=False,
+        model="gpt-4o-mini",
+    )
+
+    generation_call = client.start_as_current_observation.call_args_list[-1]
+    assert generation_call.kwargs["name"] == "generation"
+    assert generation_call.kwargs["model"] == "gpt-4o-mini"

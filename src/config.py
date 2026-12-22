@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +14,12 @@ class Settings(BaseSettings):
     raw_data_dir: str = "data/raw"
     langfuse_public_key: str | None = None
     langfuse_secret_key: str | None = None
-    langfuse_host: str = "https://cloud.langfuse.com"
+    # Langfuse's setup screen now hands out LANGFUSE_BASE_URL; older docs say LANGFUSE_HOST.
+    # Accept both so a US-region or self-hosted URL is never silently ignored.
+    langfuse_host: str = Field(
+        default="https://cloud.langfuse.com",
+        validation_alias=AliasChoices("LANGFUSE_HOST", "LANGFUSE_BASE_URL"),
+    )
     metrics_log_path: str = "data/metrics/qa_metrics.jsonl"
 
 

@@ -22,6 +22,7 @@ from src.retrieval.reranker import rerank
 PROMPT_DIR = Path("prompts")
 PROMPT_VERSION = "v2"
 PROMPT_PATH = PROMPT_DIR / f"qa_prompt_{PROMPT_VERSION}.txt"
+GENERATION_MODEL = "gpt-4o-mini"
 RETRIEVAL_K = 15
 RERANK_K = 5
 DEFAULT_METRICS_LOG_PATH = Path("data/metrics/qa_metrics.jsonl")
@@ -118,7 +119,7 @@ def answer_question(
 
         chunks = [document for document, _score in reranked]
 
-        llm = llm or ChatOpenAI(model="gpt-4o-mini")
+        llm = llm or ChatOpenAI(model=GENERATION_MODEL)
         prompt_template = PromptTemplate.from_template(PROMPT_PATH.read_text())
         prompt_text = prompt_template.format(context=_format_context(chunks), question=question)
         chain = prompt_template | llm
@@ -141,7 +142,15 @@ def answer_question(
     cost_usd = compute_cost_usd(token_usage)
 
     trace_qa_request(
-        langfuse_client, question, contributions, reranked, prompt_text, answer, token_usage, False
+        langfuse_client,
+        question,
+        contributions,
+        reranked,
+        prompt_text,
+        answer,
+        token_usage,
+        False,
+        model=GENERATION_MODEL,
     )
     record_qa_metrics(
         metrics_log_path,

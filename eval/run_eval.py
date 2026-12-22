@@ -303,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         "duration_s": round(time.perf_counter() - started, 1),
         "config": {
             "dataset": str(args.dataset),
-            "generator_model": "gpt-4o-mini",
+            "generator_model": qa_chain.GENERATION_MODEL,
             "judge_model": None if args.no_ragas else args.judge_model,
             "prompt_version": qa_chain.PROMPT_VERSION,
             "retrieval_k": qa_chain.RETRIEVAL_K,
