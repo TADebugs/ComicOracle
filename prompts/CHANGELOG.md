@@ -3,6 +3,17 @@
 Tracks changes to `prompts/qa_prompt_*.txt`. The active version is set by
 `PROMPT_VERSION` in `src/generation/qa_chain.py`.
 
+## agent v1 (current, agent mode) — tool-calling agent
+
+**File:** `agent_prompt_v1.txt`. Loaded by `src/agent/agent.py` (`AGENT_PROMPT_VERSION`), only in
+agent mode; the classic pipeline still loads `qa_prompt_v2.txt`.
+
+- Describes the two tools and when to use each: `query_stats` for filters, superlatives,
+  comparisons and exact numbers; `search_pokedex` for descriptions and for working out which
+  Pokémon a question means.
+- Keeps v2's exact decline sentence, so the agent declines in the same voice as the classic
+  pipeline and the code guard (no tool returned data → that same sentence).
+
 ## v2 (current) — citation enforcement
 
 **File:** `qa_prompt_v2.txt`

@@ -98,3 +98,31 @@ def test_trace_qa_request_tags_generation_with_model_so_langfuse_can_price_it():
     generation_call = client.start_as_current_observation.call_args_list[-1]
     assert generation_call.kwargs["name"] == "generation"
     assert generation_call.kwargs["model"] == "gpt-4o-mini"
+
+
+def test_trace_agent_request_creates_span_per_tool_call():
+    from src.observability.tracing import AGENT_TRACE_NAME, trace_agent_request
+
+    client = MagicMock()
+    tool_calls = [
+        {"name": "query_stats", "args": {"type": "fire"}, "has_data": True},
+        {"name": "search_pokedex", "args": {"query": "charizard"}, "has_data": False},
+    ]
+    trace_agent_request(
+        client,
+        question="Which Fire-types are fast?",
+        tool_calls=tool_calls,
+        answer="Charizard [1].",
+        token_usage={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15},
+        model="gpt-4o-mini",
+    )
+    calls = client.start_as_current_observation.call_args_list
+    assert [c.kwargs["name"] for c in calls] == [AGENT_TRACE_NAME, "query_stats", "search_pokedex", "generation"]
+    assert [c.kwargs["as_type"] for c in calls[1:3]] == ["tool", "tool"]
+    assert calls[1].kwargs["input"] == {"type": "fire"}
+    assert calls[-1].kwargs["model"] == "gpt-4o-mini"
+    assert calls[-1].kwargs["usage_details"]["input_tokens"] == 10
+
+    broken = MagicMock()
+    broken.start_as_current_observation.side_effect = RuntimeError("network down")
+    trace_agent_request(broken, "q", tool_calls, "a", None, "gpt-4o-mini")  # must not raise
