@@ -2,6 +2,8 @@
 
 A Retrieval-Augmented Generation (RAG) application that answers questions about Pokémon, built as a learning project for production-grade RAG patterns.
 
+The [website](https://comicoracle.tanmaydesai.xyz) contains a separate static case study and interactive replay of recorded runs.
+
 > **Note:** Phase 1 originally targeted the Marvel Developer API, but that portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required). See `docs/architecture.md` for details.
 
 ## Phase 2 (completed): Production RAG
