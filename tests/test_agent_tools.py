@@ -129,7 +129,7 @@ def test_search_pokedex_all_below_threshold_returns_no_data():
     retriever = _RecordingRetriever([_doc("mew", "Mythical psychic."), _doc("abra", "Teleports.")])
     reranker = _RecordingReranker([-3.0, -5.0])
     result = search_pokedex(
-        "mewtwo", original_question="What is Mewtwo's base attack?", retriever=retriever, reranker_model=reranker
+        "mewtwo", original_question="What is Mewtwo's favorite color?", retriever=retriever, reranker_model=reranker
     )
     assert result["has_data"] is False
     assert result["contexts"] == []

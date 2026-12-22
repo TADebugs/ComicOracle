@@ -90,17 +90,18 @@ def test_agent_runs_query_stats_then_answers_with_contexts_from_rows(tmp_path):
 
 
 def test_agent_declines_when_no_tool_returned_data_without_final_model_answer(tmp_path):
-    # Mewtwo is not in the corpus: the search finds nothing above threshold, and the model then
-    # "answers" from memory. The code guard must return the decline, not the model's guess.
-    llm = ScriptedLLM([_call("search_pokedex", {"query": "mewtwo attack"}), _final("Mewtwo has 110 Attack.")])
-    result = _run(llm, tmp_path, question="What is Mewtwo's base Attack?")
+    # Mewtwo is in the corpus, but no source says its favorite color: the search (reranked
+    # against the user's question) finds nothing above threshold, and the model then "answers"
+    # from memory. The code guard must return the decline, not the model's guess.
+    llm = ScriptedLLM([_call("search_pokedex", {"query": "mewtwo"}), _final("Mewtwo's favorite color is purple.")])
+    result = _run(llm, tmp_path, question="What is Mewtwo's favorite color?")
     assert result["answer"] == LOW_CONFIDENCE_ANSWER
     assert result["contexts"] == [] and result["sources"] == []
     assert result["top_rerank_score"] == -9.0
     assert result["tool_calls"][0]["has_data"] is False
 
-    no_tools = ScriptedLLM([_final("Mewtwo has 110 Attack.")])
-    assert _run(no_tools, tmp_path, question="What is Mewtwo's base Attack?")["answer"] == LOW_CONFIDENCE_ANSWER
+    no_tools = ScriptedLLM([_final("Mewtwo's favorite color is purple.")])
+    assert _run(no_tools, tmp_path, question="What is Mewtwo's favorite color?")["answer"] == LOW_CONFIDENCE_ANSWER
 
 
 def test_agent_declines_after_max_model_calls(tmp_path):
