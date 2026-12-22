@@ -1,3 +1,5 @@
+from typing import Any
+
 from langchain_classic.retrievers import EnsembleRetriever
 from langchain_community.retrievers import BM25Retriever
 from langchain_core.documents import Document
@@ -32,3 +34,34 @@ def get_hybrid_retriever(
     return EnsembleRetriever(
         retrievers=[vector_retriever, bm25_retriever], weights=[VECTOR_WEIGHT, BM25_WEIGHT]
     )
+
+
+def describe_retrieval_contribution(
+    retriever: Any, query: str, candidates: list[Document]
+) -> list[dict[str, str]]:
+    """For each candidate document, label whether it came from the vector
+    sub-retriever, the BM25 sub-retriever, both, or neither - for tracing.
+    Falls back to 'unknown' when retriever isn't a two-retriever ensemble
+    (e.g. a directly-injected fake retriever in tests)."""
+    sub_retrievers = getattr(retriever, "retrievers", None)
+    if not sub_retrievers or len(sub_retrievers) != 2:
+        return [{"content": doc.page_content, "source": "unknown"} for doc in candidates]
+
+    vector_retriever, bm25_retriever = sub_retrievers
+    vector_contents = {doc.page_content for doc in vector_retriever.invoke(query)}
+    bm25_contents = {doc.page_content for doc in bm25_retriever.invoke(query)}
+
+    contributions = []
+    for doc in candidates:
+        in_vector = doc.page_content in vector_contents
+        in_bm25 = doc.page_content in bm25_contents
+        if in_vector and in_bm25:
+            source = "both"
+        elif in_vector:
+            source = "vector"
+        elif in_bm25:
+            source = "bm25"
+        else:
+            source = "neither"
+        contributions.append({"content": doc.page_content, "source": source})
+    return contributions

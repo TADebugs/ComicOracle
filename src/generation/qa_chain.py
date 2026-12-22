@@ -1,23 +1,31 @@
+import time
 from pathlib import Path
 from typing import Any
 
 from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
-from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.runnables import Runnable
 from langchain_core.vectorstores import VectorStore
 from langchain_openai import ChatOpenAI
 
-from src.retrieval.hybrid_retriever import get_hybrid_retriever, load_all_documents
+from src.observability.metrics import compute_cost_usd, record_qa_metrics
+from src.observability.tracing import trace_qa_request
+from src.retrieval.hybrid_retriever import (
+    describe_retrieval_contribution,
+    get_hybrid_retriever,
+    load_all_documents,
+)
 from src.retrieval.reranker import rerank
 
 PROMPT_DIR = Path("prompts")
 PROMPT_VERSION = "v2"
 PROMPT_PATH = PROMPT_DIR / f"qa_prompt_{PROMPT_VERSION}.txt"
+GENERATION_MODEL = "gpt-4o-mini"
 RETRIEVAL_K = 15
 RERANK_K = 5
+DEFAULT_METRICS_LOG_PATH = Path("data/metrics/qa_metrics.jsonl")
 
 # Empirically calibrated: real relevant queries against our corpus score roughly 2-8+ on
 # cross-encoder/ms-marco-MiniLM-L-6-v2, while clearly out-of-corpus queries score roughly
@@ -62,19 +70,100 @@ def answer_question(
     reranker_model: Any = None,
     retrieval_k: int = RETRIEVAL_K,
     rerank_k: int = RERANK_K,
+    langfuse_client: Any = None,
+    metrics_log_path: Path | None = None,
 ) -> dict[str, Any]:
-    retriever = retriever or _default_retriever(vector_store, retrieval_k)
-    candidates = retriever.invoke(question)
-    reranked = rerank(question, candidates, model=reranker_model, top_k=rerank_k)
+    metrics_log_path = metrics_log_path or DEFAULT_METRICS_LOG_PATH
+    start_time = time.perf_counter()
 
-    if not any(score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked):
-        return {"answer": LOW_CONFIDENCE_ANSWER, "sources": []}
+    try:
+        retriever = retriever or _default_retriever(vector_store, retrieval_k)
+        candidates = retriever.invoke(question)
+        reranked = rerank(question, candidates, model=reranker_model, top_k=rerank_k)
+        contributions = (
+            describe_retrieval_contribution(retriever, question, candidates)
+            if langfuse_client is not None
+            else []
+        )
 
-    chunks = [document for document, _score in reranked]
+        # Exposed in the return value so offline evaluation (RAGAS, hit@k) can see
+        # exactly what the generator saw and how confident the reranker was.
+        top_rerank_score = float(reranked[0][1]) if reranked else None
 
-    llm = llm or ChatOpenAI(model="gpt-4o-mini")
-    prompt = PromptTemplate.from_template(PROMPT_PATH.read_text())
-    chain = prompt | llm | StrOutputParser()
+        if not any(score >= RERANK_CONFIDENCE_THRESHOLD for _document, score in reranked):
+            trace_qa_request(
+                langfuse_client,
+                question,
+                contributions,
+                reranked,
+                "",
+                LOW_CONFIDENCE_ANSWER,
+                None,
+                True,
+            )
+            record_qa_metrics(
+                metrics_log_path,
+                question,
+                (time.perf_counter() - start_time) * 1000,
+                None,
+                None,
+                True,
+                False,
+            )
+            return {
+                "answer": LOW_CONFIDENCE_ANSWER,
+                "sources": [],
+                "contexts": [],
+                "top_rerank_score": top_rerank_score,
+            }
 
-    answer = chain.invoke({"context": _format_context(chunks), "question": question})
-    return {"answer": answer, "sources": _sources(chunks)}
+        chunks = [document for document, _score in reranked]
+
+        llm = llm or ChatOpenAI(model=GENERATION_MODEL)
+        prompt_template = PromptTemplate.from_template(PROMPT_PATH.read_text())
+        prompt_text = prompt_template.format(context=_format_context(chunks), question=question)
+        chain = prompt_template | llm
+
+        ai_message = chain.invoke({"context": _format_context(chunks), "question": question})
+    except Exception:
+        record_qa_metrics(
+            metrics_log_path,
+            question,
+            (time.perf_counter() - start_time) * 1000,
+            None,
+            None,
+            False,
+            True,
+        )
+        raise
+
+    answer = ai_message.content
+    token_usage = getattr(ai_message, "usage_metadata", None)
+    cost_usd = compute_cost_usd(token_usage)
+
+    trace_qa_request(
+        langfuse_client,
+        question,
+        contributions,
+        reranked,
+        prompt_text,
+        answer,
+        token_usage,
+        False,
+        model=GENERATION_MODEL,
+    )
+    record_qa_metrics(
+        metrics_log_path,
+        question,
+        (time.perf_counter() - start_time) * 1000,
+        token_usage,
+        cost_usd,
+        False,
+        False,
+    )
+    return {
+        "answer": answer,
+        "sources": _sources(chunks),
+        "contexts": [chunk.page_content for chunk in chunks],
+        "top_rerank_score": top_rerank_score,
+    }

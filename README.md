@@ -6,7 +6,29 @@ The [website](https://comicoracle.tanmaydesai.xyz) contains a separate static ca
 
 > **Note:** Phase 1 originally targeted the Marvel Developer API, but that portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required). See `docs/architecture.md` for details.
 
-## Phase 2 (current): Production RAG
+## Phase 3 (current): Observability + Evaluation
+
+**Results** on an 88-question golden set, two full runs (gpt-4o-mini as generator and judge; details in [`docs/phase3-decisions.md`](docs/phase3-decisions.md)):
+
+| Metric | Run 1 | Run 2 |
+|---|---|---|
+| Faithfulness (RAGAS) | 0.983 | 0.989 |
+| Factual correctness, F1 (RAGAS) | 0.921 | 0.936 |
+| Context recall (RAGAS) | 1.000 | 1.000 |
+| Retrieval hit@5 | 100% | 100% |
+| Declined all 10 unanswerable questions | 10/10 | 10/10 |
+| Wrongly declined answerable questions | 0/78 | 0/78 |
+| p50 / p95 latency | 1.5 / 2.2 s | 1.5 / 2.0 s |
+| Generation cost per answered question | $0.00012 | $0.00012 |
+
+- **Golden dataset** (`eval/golden_dataset.json`): 88 questions in 11 categories (types, stats, abilities, evolution, moves, matchups, two-Pokémon comparisons, Pokédex text, and 10 unanswerable ones, including real Pokémon that were never ingested). Reference answers are computed from the raw PokeAPI JSON, never from the system's own output.
+- **Evaluation** (`eval/run_eval.py`): runs every question through the real pipeline and scores it two ways. Deterministic checks: keyword accuracy, retrieval hit@k, decline accuracy, false-decline rate, latency and cost. RAGAS checks: faithfulness, context recall, factual correctness.
+- **CI quality gate** (`.github/workflows/eval.yml`): on PRs that touch `src/`, `prompts/` or `eval/`, runs the eval and fails the build if any metric drops below its floor in `eval/gate.json`. It builds the real index, caches it, and posts the numbers to the run summary.
+- **Langfuse tracing** (optional): one trace per question with nested `hybrid_retrieval` (which retriever found each chunk), `rerank` (scores) and `generation` (prompt, tokens) steps. It turns on when the `LANGFUSE_*` keys are set.
+- **Metrics dashboard:** every request logs latency, tokens, cost and decline/error status to `data/metrics/qa_metrics.jsonl`. The Streamlit "📊 Metrics" panel shows p50/p95 latency, cost per request, citation coverage and failure rate.
+- **Corpus expansion:** evolution chains, notable moves (ranked by power), type matchups, egg groups, habitat and generation.
+
+## Phase 2 (completed): Production RAG
 
 - Corpus covers Pokémon identity, Pokédex flavor text (one document per game version), types, abilities, base stats, height, and weight — pulled from PokeAPI's `/pokemon` and `/pokemon-species` endpoints
 - Hybrid retrieval: BM25 keyword search + ChromaDB vector search, combined via reciprocal rank fusion (`EnsembleRetriever`)
@@ -32,11 +54,11 @@ See `docs/phase2-decisions.md` for why hybrid retrieval, why this reranker model
    source venv/bin/activate
    pip install -r requirements.txt
    ```
-2. Copy `.env.example` to `.env` and fill in your OpenAI API key (PokeAPI needs no key):
+2. Copy `.env.example` to `.env` and fill in your OpenAI API key (PokeAPI needs no key; the `LANGFUSE_*` keys are optional):
    ```bash
    cp .env.example .env
    ```
-3. Build the vector index (fetches Pokémon data, chunks it, embeds it):
+3. Build the vector index (fetches Pokémon data, chunks it, embeds it; ~1 minute):
    ```bash
    python -m src.ingestion.run_ingestion
    ```
@@ -54,11 +76,26 @@ pytest tests -v
 
 All tests mock PokeAPI, OpenAI, and the reranker model, so they run without real API keys, network access, or model downloads.
 
+## Running the evaluation
+
+Needs a real `OPENAI_API_KEY` and a built index (setup step 3).
+
+```bash
+python -m eval.run_eval                         # full run with RAGAS scoring (~9 min)
+python -m eval.run_eval --no-ragas --limit 10   # quick check, no judge calls
+python -m eval.run_eval --gate eval/gate.json   # exit 1 if a metric is below its floor
+python -m eval.build_golden_dataset             # regenerate the golden set from data/raw
+```
+
+Results are written to `eval/results/run_<timestamp>.json` (every answer, retrieved chunk and score) and `eval/results/latest.json`. To enable the CI gate on GitHub, add an `OPENAI_API_KEY` repository secret. Without it, `eval.yml` skips with a warning.
+
 ## Project layout
 
 - `src/ingestion/` — PokeAPI client, document building, chunking, and the ingestion pipeline
 - `src/retrieval/` — vector store, hybrid (BM25 + vector) retriever, and cross-encoder reranker
 - `src/generation/` — the question-answering chain (retrieve → rerank → citation-enforcement gate → generate)
+- `src/observability/` — Langfuse tracing and the local metrics log
+- `eval/` — golden dataset, its builder, scoring, the eval runner, gate floors, and committed results
 - `prompts/` — versioned prompt templates + changelog
 - `data/raw/` — cached raw PokeAPI responses (gitignored, not committed)
 - `chroma_db/` — local vector store index (gitignored, regenerated by ingestion)
@@ -66,4 +103,6 @@ All tests mock PokeAPI, OpenAI, and the reranker model, so they run without real
 
 ## Roadmap
 
-- **Phase 3:** Langfuse tracing, latency/cost metrics, RAGAS golden-dataset evaluation, CI quality gate
+- Harder eval categories: multi-hop questions ("which of Bulbasaur's evolutions is heaviest?") and paraphrased questions that don't match the corpus's wording
+- Model dual-type matchups (immunities, 4× weaknesses) instead of per-type sentences
+- Meter RAGAS judge cost alongside generation cost

@@ -4,8 +4,19 @@ from typing import Any
 
 from src.config import Settings, get_settings
 from src.ingestion.chunker import chunk_documents
-from src.ingestion.document_builder import build_character_documents, build_comic_documents
-from src.ingestion.pokemon_client import PokemonClient
+from src.ingestion.document_builder import (
+    build_character_documents,
+    build_comic_documents,
+)
+from src.ingestion.pokemon_client import (
+    PokemonClient,
+    extract_evolution_chain_id,
+    extract_evolution_info,
+    extract_move_power,
+    extract_pokemon_moves,
+    extract_pokemon_types,
+    extract_type_matchups,
+)
 from src.retrieval.vector_store import get_vector_store
 
 
@@ -35,7 +46,43 @@ def run(
         pokemon_details_by_id[pokemon["id"]] = client.get_pokemon(pokemon["id"])
     (raw_dir / "pokemon_details.json").write_text(json.dumps(pokemon_details_by_id))
 
-    all_documents = build_character_documents(list(species_by_id.values()), pokemon_details_by_id)
+    evolution_chain_cache: dict[int, dict[str, Any]] = {}
+    evolution_by_id: dict[int, dict[str, Any]] = {}
+    for pokemon in pokemon_list:
+        chain_id = extract_evolution_chain_id(species_by_id[pokemon["id"]])
+        if chain_id is None:
+            evolution_by_id[pokemon["id"]] = {"evolves_from": None, "evolves_to": []}
+            continue
+        if chain_id not in evolution_chain_cache:
+            evolution_chain_cache[chain_id] = client.get_evolution_chain(chain_id)
+        evolution_by_id[pokemon["id"]] = extract_evolution_info(
+            evolution_chain_cache[chain_id], pokemon["name"]
+        )
+    (raw_dir / "evolution_chains.json").write_text(json.dumps(evolution_chain_cache))
+
+    type_effectiveness_by_type: dict[str, dict[str, list[str]]] = {}
+    for pokemon in pokemon_list:
+        for type_name in extract_pokemon_types(pokemon_details_by_id[pokemon["id"]]):
+            if type_name not in type_effectiveness_by_type:
+                type_data = client.get_type(type_name)
+                type_effectiveness_by_type[type_name] = extract_type_matchups(type_data)
+    (raw_dir / "type_effectiveness.json").write_text(json.dumps(type_effectiveness_by_type))
+
+    move_power_by_name: dict[str, int | None] = {}
+    for pokemon in pokemon_list:
+        for move_name in extract_pokemon_moves(pokemon_details_by_id[pokemon["id"]]):
+            if move_name not in move_power_by_name:
+                move_data = client.get_move(move_name)
+                move_power_by_name[move_name] = extract_move_power(move_data)
+    (raw_dir / "move_power.json").write_text(json.dumps(move_power_by_name))
+
+    all_documents = build_character_documents(
+        list(species_by_id.values()),
+        pokemon_details_by_id,
+        evolution_by_id,
+        type_effectiveness_by_type,
+        move_power_by_name,
+    )
     for pokemon in pokemon_list:
         all_documents.extend(
             build_comic_documents(

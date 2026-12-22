@@ -7,6 +7,7 @@ langchain-text-splitters
 chromadb
 rank_bm25
 sentence-transformers
+langfuse
 tiktoken
 python-dotenv
 pydantic-settings
@@ -14,3 +15,4 @@ requests
 streamlit
 pytest>=7.0
 ruff
+ragas>=0.4.4,<0.5  # metrics.collections API; pinned because it changes across minor versions

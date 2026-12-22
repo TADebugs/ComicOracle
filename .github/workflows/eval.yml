@@ -1,0 +1,81 @@
+name: RAG eval (quality gate)
+
+# Separate from ci.yml on purpose: ci.yml is fast, free and fully mocked; this job
+# makes real OpenAI calls (generation + RAGAS judge), so it only runs when code that
+# can change answer quality changes, and can be re-run by hand.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "prompts/**"
+      - "eval/**"
+      - "requirements.txt"
+      - ".github/workflows/eval.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Check for API key
+        id: key
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::warning::OPENAI_API_KEY secret is not set (or this is a fork PR); skipping the eval gate."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.present == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.present == 'true'
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.key.outputs.present == 'true'
+        run: pip install -r requirements.txt
+
+      # The index only changes when ingestion/embedding code changes, so cache it:
+      # PRs that only touch prompts/generation/eval skip ~1,000 PokeAPI calls.
+      - name: Cache vector index
+        id: index-cache
+        if: steps.key.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: chroma_db
+          key: chroma-${{ hashFiles('src/ingestion/**', 'src/retrieval/vector_store.py', 'src/config.py') }}
+
+      - name: Cache reranker model
+        if: steps.key.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-ms-marco-MiniLM-L-6-v2
+
+      - name: Build vector index
+        if: steps.key.outputs.present == 'true' && steps.index-cache.outputs.cache-hit != 'true'
+        run: python -m src.ingestion.run_ingestion
+
+      - name: Run eval with quality gate
+        if: steps.key.outputs.present == 'true'
+        run: python -m eval.run_eval --gate eval/gate.json --output-dir eval-results
+
+      - name: Upload eval results
+        if: always() && steps.key.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval-results/latest.json
