@@ -146,6 +146,30 @@ confidence gate depends on it), why filter questions are database queries, why t
 have fixed schemas, and how the decline guarantee survives the agent. README gets a v2
 section with the headline numbers.
 
+## Decisions settled after the builder check (builder's calls, marked as such)
+
+1. **Agent `contexts` and hit@k (call).** One context entry per search chunk and one per
+   stats row, never one blob per tool call. Search chunks are passed through verbatim
+   (they already start with `"<name>: "` or `"<name> (<version> Pokedex entry): "`).
+   Stats rows are formatted to start with `"<name>: "` too, so `scoring.retrieval_hit`
+   works unchanged and **a stats row counts as a hit**: it is the target Pokémon's data.
+2. **Decline guarantee in agent mode (call; protects the main anti-goal).** Three layers:
+   - `search_pokedex` reranks against the **user's original question** (passed in when the
+     tools are built), not the model's rewritten query, so the Phase 2 gate keeps its
+     meaning. The model's query still drives retrieval.
+   - **Code-level guard:** if no tool call in the loop returned any data (every search was
+     gated and every stats query was empty or invalid), the agent returns the decline
+     sentence without asking the model to answer.
+   - The agent prompt's decline instruction, as in Phase 2.
+3. **If the agent misses a classic floor on the 88 set (call).** Up to two prompt/tool
+   revisions, each a new versioned prompt (`agent_prompt_v2.txt`...) logged in the prompt
+   changelog. If it still misses, the regression is reported as-is, the agent ships
+   opt-in, and CI only gates what it actually passes. Floors are never lowered to make it
+   pass.
+4. **Who runs the paid eval runs (call).** The builder runs them, one at a time, never in
+   parallel. They're network-bound (OpenAI) with a small CPU reranker (~1–2 GB RAM). If
+   Tanmay reports the MLX session is training, heavy runs pause until it's done.
+
 ## Left to the builder
 
 - Exact hard-set questions (within the categories, constraints and sizes above).
