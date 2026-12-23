@@ -258,7 +258,43 @@ Pokédex entries (Skiploom, Aerodactyl…). The gate is off without the reranker
 generator still declined 87.5% of answerable questions, because the chunks were obviously
 unrelated.
 
-*Golden-set (88 questions) ablation results: running, to be added.*
+### v2 finding 2: on the original 88 questions, vector search alone matches the full pipeline
+
+Classic pipeline, the Phase 3 golden set, one run per mode (78 answerable, so one question is
+about 1.3 points of keyword accuracy):
+
+| retrieval | keyword acc. | hit@5 | answerable but declined | faithfulness | factual corr. | context recall | p50 latency |
+|---|---|---|---|---|---|---|---|
+| vector | 97.4% | 100% | 0% | 0.987 | 0.929 | 0.987 | 1340 ms |
+| bm25 | 1.3% | 11.5% | 97.4% | 0.833 | 0.013 | 0.051 | 952 ms |
+| hybrid | 94.9% | 98.7% | 2.6% | 0.975 | 0.894 | 0.962 | 1423 ms |
+| hybrid + rerank (production) | 97.4% | 100% | 0% | 0.991 | 0.924 | 1.000 | 1459 ms |
+
+All four modes declined all 10 unanswerable questions. All 8 ablation runs had 0 judge errors.
+
+What this says, plainly:
+- **Vector search alone ties the production pipeline on keyword accuracy and hit@5.** It
+  missed the same 2 questions (a moves question and a type-matchup question) that the
+  production pipeline missed in this run.
+- **Adding BM25 made it slightly worse, and the reranker cancelled that out.** Hybrid
+  without the reranker lost 2 more questions (a habitat question and a two-Pokémon
+  comparison) and wrongly declined 2 answerable ones. Hybrid + rerank is back level with
+  vector alone. On this corpus, BM25's contribution doesn't show up in these metrics.
+- **BM25 alone is unusable here.** It declined 97.4% of answerable questions and got 5% context
+  recall. My reading: Pokédex text repeats the same words ("Pokémon", "type", "base") in
+  almost every chunk, so keyword scores barely separate the right chunk from the wrong one.
+- **The reranker does earn one thing:** it's the only stage that produces a relevance score,
+  and that score is what the "decline when nothing relevant" gate runs on. Without it, the
+  unanswerable questions were still declined 10/10, but only by the prompt; there's no
+  second layer.
+- **Caveat:** one run per mode. These are 2-question differences, inside the noise I measured
+  in Phase 3 between two identical runs. The honest summary is "no measurable gain from BM25
+  on this data", not "BM25 hurts".
+
+**Why I'd still keep hybrid in an interview answer:** BM25 is insurance for exact strings
+that embeddings handle badly: rare names, move names, numbers. This golden set mostly asks
+about named Pokémon whose names embed well, so it doesn't exercise that case. A fair next
+test would be questions keyed on exact move or ability names.
 
 ### Agent, first contact with the real API (smoke test, not a scored run)
 
@@ -281,6 +317,10 @@ The full scored runs (both sets, twice each) come next.
 - **Right tool for the question type.** Filters and superlatives are database questions,
   not search questions. The agent's value isn't "it's an agent". It's that one of its tools
   checks all 200 rows instead of 5 chunks.
+- **Measure before you add complexity.** On my original 88 questions, vector search
+  alone tied the hybrid + rerank pipeline I had built in Phase 2. That doesn't make Phase 2
+  wrong, but it does mean the right answer to "why hybrid?" is "insurance for exact-match
+  queries; on this eval set it didn't move the numbers", not "because it's better".
 - **Building evals carefully.** The hard set was built to find a weakness, not to show a
   win. The two mistakes I caught (a wrong test, a near-leak of the eval into the prompt)
   are the kind that silently inflate results.
