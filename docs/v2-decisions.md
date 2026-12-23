@@ -176,8 +176,15 @@ version adds one more call. In absolute terms it's still about 2,300 questions p
   but the *rules* came from those failures, and the shipped configuration was chosen on the
   same questions. So the decline numbers (9/10 golden, 4/4 hard) come from questions that
   shaped the prompt; they are not a held-out result. 7 of the 8 hard-set declines (two runs) used zero
-  tool calls, which is that prompt text at work. A fair check needs a fresh set of
-  unanswerable questions written afterwards.
+  tool calls, which is that prompt text at work.
+  **Held-out check, run afterwards:** 10 new unanswerable questions
+  (`eval/golden_unanswerable_fresh.json`), committed before any run. They cover attributes the
+  data lacks about Pokémon in the corpus (favorite season, birthday, friends, popularity),
+  Pokémon outside #1–#200, and real-world facts. The shipped agent declined **10/10** in one
+  run, $0.0039 in total. Unlike the hard set, 7 of the 10 declines came *after* tool calls
+  that found nothing relevant, so the decline didn't just come from the prompt. It's one
+  run of 10 questions: evidence that the favorite-food miss isn't a broad pattern, not proof.
+  The Gardevoir question used all 5 model calls before declining ($0.0014, 3.6× the average).
 - **One run per classic configuration, two per agent configuration.** Several
   differences are one or two questions, and Phase 3 measured up to 8 questions moving by more than
   0.2 on judge scores between identical runs.

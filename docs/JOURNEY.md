@@ -511,6 +511,24 @@ Also fixed: any bad tool argument (not just the wrong type) now goes back to the
 instead of aborting the request or a paid eval run. Six minor findings are logged as
 deferred.
 
+### Held-out decline check: did I overfit?
+
+The review's tuning finding raised a question I could actually test. I wrote 10 new
+unanswerable questions and committed them *before* running anything, so git history shows
+I didn't pick them after seeing results. Three kinds: attributes the data doesn't have about
+Pokémon it does have ("What is Snorlax's birthday?"), Pokémon outside #1–#200 ("What type is
+Blaziken?"), and real-world facts ("Who designed Jigglypuff?").
+
+Result: **10/10 declined**, in 46 s, about $0.004, peak memory about 1 GB. 7 of the 10 searched first
+and declined because the evidence didn't answer the question. That's the strict answer
+step working, not just the prompt refusing early. One question ("Gardevoir's base stats") spent
+all 5 model calls hunting before declining, at 3.6× the average cost.
+
+What it means: the "Pikachu's favorite food" miss looks like one bad piece of evidence (a
+Pokédex line about Pikachu eating berries), not a general habit of answering what it
+can't. But 10 questions is a small sample, and the 10/10 design target is still missed on the
+original set.
+
 ### Story notes so far (for the final interview story)
 
 - **I used my own eval harness to question my own earlier decisions.** Phase 2 added
