@@ -27,16 +27,30 @@ COLUMNS = [
 Key = tuple[str, str, str]
 
 
-def collect_runs(results_dir: Path) -> dict[Key, list[dict[str, Any]]]:
+def _current_agent_prompt() -> str:
+    from src.agent.agent import AGENT_PROMPT_VERSION
+
+    return f"agent_{AGENT_PROMPT_VERSION}"
+
+
+def collect_runs(
+    results_dir: Path, current_agent_prompt: str | None = None
+) -> dict[Key, list[dict[str, Any]]]:
     """Group v2-era result files by (pipeline, retrieval_mode, dataset stem). Phase 3 files
-    predate the pipeline field and are skipped; latest.json is a copy, so it's skipped too."""
+    predate the pipeline field and are skipped; latest.json is a copy, so it's skipped too.
+    Agent runs made with an older prompt get their own key ("agent@agent_v1") so they are
+    reported, never averaged in with the current prompt."""
+    current_agent_prompt = current_agent_prompt or _current_agent_prompt()
     runs: dict[Key, list[dict[str, Any]]] = defaultdict(list)
     for path in sorted(results_dir.glob("run_*.json")):
         data = json.loads(path.read_text())
         config = data.get("config") or {}
         if "pipeline" not in config:
             continue
-        key = (config["pipeline"], config["retrieval_mode"], Path(config["dataset"]).stem)
+        pipeline = config["pipeline"]
+        if pipeline == "agent" and config.get("prompt_version", current_agent_prompt) != current_agent_prompt:
+            pipeline = f"agent@{config['prompt_version']}"
+        key = (pipeline, config["retrieval_mode"], Path(config["dataset"]).stem)
         runs[key].append(data)
     return dict(runs)
 
@@ -85,10 +99,12 @@ def _pipeline_table(runs: dict[Key, list], dataset: str) -> list[str]:
         + " | p50 latency | cost / question | avg tool calls |"
     )
     lines = [head, "|" + "---|" * (len(COLUMNS) + 5)]
-    for label, key in (
-        ("classic (hybrid + rerank)", ("classic", "hybrid_rerank", dataset)),
-        ("agent (v2)", ("agent", "hybrid_rerank", dataset)),
-    ):
+    older_agents = sorted(k[0] for k in runs if k[0].startswith("agent@") and k[2] == dataset)
+    rows = [("classic (hybrid + rerank)", ("classic", "hybrid_rerank", dataset))]
+    rows += [(f"agent, prompt {name.split('@', 1)[1]} (superseded)", (name, "hybrid_rerank", dataset))
+             for name in older_agents]  # fmt: skip
+    rows.append(("agent (current prompt)", ("agent", "hybrid_rerank", dataset)))
+    for label, key in rows:
         group = runs.get(key)
         if not group:
             continue

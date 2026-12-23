@@ -46,3 +46,17 @@ def test_write_into_replaces_only_the_generated_block(tmp_path):
     doc.write_text(f"intro\n{BEGIN}\nold\n{END}\noutro\n")
     write_into(doc, "new table")
     assert doc.read_text() == f"intro\n{BEGIN}\nnew table\n{END}\noutro\n"
+
+
+def test_agent_runs_with_an_older_prompt_are_kept_apart(tmp_path):
+    for run_id, version, keyword in (("1", "agent_v1", 0.5), ("2", "agent_v2", 0.9), ("3", "agent_v2", 0.8)):
+        _result(tmp_path, run_id, "agent", "hybrid_rerank", "golden_hard", keyword, tools=1.0)
+        path = tmp_path / f"run_{run_id}_agent_hybrid_rerank_golden_hard.json"
+        data = json.loads(path.read_text())
+        data["config"]["prompt_version"] = version
+        path.write_text(json.dumps(data))
+    runs = collect_runs(tmp_path, current_agent_prompt="agent_v2")
+    assert len(runs[("agent", "hybrid_rerank", "golden_hard")]) == 2
+    assert len(runs[("agent@agent_v1", "hybrid_rerank", "golden_hard")]) == 1
+    text = render_tables(runs)
+    assert "agent, prompt agent_v1" in text and "50.0%" in text
