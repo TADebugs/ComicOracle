@@ -89,7 +89,7 @@ numbers are real runs (gpt-4o-mini generator and judge); tables are generated fr
 | Hard set: factual correctness | 0.32 | **0.80** |
 | Hard set filter questions | 0% | 83% |
 | Original 88 Qs: keyword accuracy | 97.4% | 96.8% |
-| Original 88 Qs: unanswerable declined | 10/10 | 9/10 (gate floor: 9) |
+| Original 88 Qs: unanswerable declined | 10/10 | 9/10: passes the CI floor (9), **misses the design target of 10/10** |
 | p50 latency | 1.5 s | 3.4 s |
 | Cost per question | $0.00012 | $0.00044 |
 
@@ -99,7 +99,9 @@ numbers are real runs (gpt-4o-mini generator and judge); tables are generated fr
   questions, because the answer is spread across many Pokémon and retrieval hands over 5 chunks.
 - **Agent mode:** gpt-4o-mini gathers evidence with `search_pokedex` and `query_stats`
   (exact filters over all 200 rows), then the classic strict prompt writes the answer.
-  It's opt-in in the app, gated in CI on both question sets, and the limitations are in the write-up.
+  It's opt-in in the app and gated in CI on both question sets. Known gaps (all in the write-up):
+  it answers one unanswerable golden question ("Pikachu's favorite food") in every run, and
+  its prompt rules came from eval failures, so its decline numbers aren't a held-out result.
 
 ## Phase 3: Observability + Evaluation
 
