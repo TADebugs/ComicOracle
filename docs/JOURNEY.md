@@ -304,6 +304,48 @@ Pokémon, 3/3. Classic RAG got 0/6 filter questions. p50 latency 4.5 s and about
 per question, against 1.4 s and $0.00015 for classic: roughly 3× slower and 2× the cost.
 The full scored runs (both sets, twice each) come next.
 
+### v2 finding 3: what the agent costs, and why
+
+Measured on the 88-question golden set (classic: the production run; agent: the first of
+its two runs). Agent token counts are what the OpenAI API reported for each request. Classic
+counts are the recorded prompts re-counted with tiktoken, and they match its metered cost
+($0.000117 per question).
+
+| | model calls per question | input tokens | output tokens | cost per question |
+|---|---|---|---|---|
+| classic (hybrid + rerank) | 1 | ~643 | ~25–35 | $0.000117 |
+| agent | usually 2 (more for multi-step) | 1,982 avg (median 1,868, max 4,812) | 56 | $0.000331 avg (max $0.000784) |
+
+So the agent costs **about 2.8× more per question**, almost all of it in *input* tokens.
+The answers are no longer.
+
+Where the classic prompt's ~643 tokens go: about 100 for the instructions and question, and about 520
+for the 5 retrieved chunks. **Most of what it pays for is evidence.**
+
+Where the agent's ~1,980 go:
+- **Fixed instructions, resent on every call:** the system prompt (269 tokens) plus the two
+  tool definitions (about 630 tokens counted as JSON; OpenAI's internal format differs
+  slightly). That's about 900 tokens per call.
+- **Call 1 picks the tool.** The model reads the instructions and the question and replies
+  "call `query_stats(...)`". Classic has no equivalent step.
+- **Call 2 writes the answer.** It resends the instructions plus the whole conversation so
+  far: the question, the tool request, and the tool's results.
+
+Two calls × about 900 fixed tokens is about 1,800 of the 1,980. **About 90% of what the agent
+pays for is instructions, not evidence.** A three-call multi-step question pays the
+instructions three times.
+
+What that suggests:
+- **The cheapest lever is trimming the tool descriptions and system prompt,** since that text
+  is paid on every call. Cutting the duplication between the two is a cheap next step.
+- **Route easy questions to classic.** Only filter, "highest/lowest" and multi-step questions
+  need the agent. Classic answered 97% of the golden set alone.
+- **Prompt caching probably doesn't help yet.** As I understand it, OpenAI discounts a repeated
+  prompt opening only above a minimum length (about 1,024 tokens), and the fixed opening
+  here is about 900. To verify, not assume.
+- **In absolute terms it's still cheap:** about 3,000 agent questions per dollar. For a public demo,
+  the risk is abuse volume, not per-question price (see `docs/demo-plan.md`).
+
 ### Story notes so far (for the final interview story)
 
 - **I used my own eval harness to question my own earlier decisions.** Phase 2 added
@@ -321,6 +363,9 @@ The full scored runs (both sets, twice each) come next.
   alone tied the hybrid + rerank pipeline I had built in Phase 2. That doesn't make Phase 2
   wrong, but it does mean the right answer to "why hybrid?" is "insurance for exact-match
   queries; on this eval set it didn't move the numbers", not "because it's better".
+- **Know where the tokens go.** The agent's 2.8× cost isn't "agents are expensive"; it's
+  instructions being resent on every call (about 90% of its input). That points at a specific fix
+  (shorter tool definitions, route easy questions to classic) instead of a vague one.
 - **Building evals carefully.** The hard set was built to find a weakness, not to show a
   win. The two mistakes I caught (a wrong test, a near-leak of the eval into the prompt)
   are the kind that silently inflate results.
