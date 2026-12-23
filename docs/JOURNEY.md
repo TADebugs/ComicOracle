@@ -246,13 +246,13 @@ were high (2.7 to 5.6, well above the 0.0 cut-off). The reranker measures *relev
 the chunks were relevant. It can't measure *completeness*: whether the 5 chunks contain the
 whole answer. That's the gap a structured tool fills.
 
-**Why the reranker hurt here:** it reorders candidates by how well each chunk matches the
+**Why the reranker hurt here (my reading, not measured yet):** it reorders candidates by how well each chunk matches the
 question's wording, which works for "tell me about X" questions. For "which Fire-types…",
 the best-matching chunks are ones that talk about fire and speed. Those aren't the
 Pokémon with the right stats, so it pushes some of them out of the top 5 (hit@5 drops from
 37.5% to 29.2%).
 
-**Why BM25 alone collapses:** keyword matching on "Generation I Fire-type Pokémon base
+**Why BM25 alone collapses (my reading of the retrieved chunks):** keyword matching on "Generation I Fire-type Pokémon base
 Speed" matches common words found in almost every chunk, so it retrieves near-random
 Pokédex entries (Skiploom, Aerodactyl…). The gate is off without the reranker, but the
 generator still declined 87.5% of answerable questions, because the chunks were obviously
