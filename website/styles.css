@@ -256,3 +256,18 @@
 .verdict-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;border-bottom:2px dashed #c9cfdb;font:600 18px Fredoka,sans-serif;color:#273350}
 .verdict-note{margin:0;padding:18px 24px;font:400 15px/1.6 'DM Sans',sans-serif;color:#3d4b66}
 .battle-score .score-card-note{margin:6px 0 0;font:500 14px/1.5 'DM Sans',sans-serif;color:#3d4b66}
+
+/* Evolution battle */
+.score-line{margin:10px 0 0;font:600 15px Fredoka,sans-serif;color:#273350}
+.expected-card{margin-top:18px;background:#fff9e9;border:2px dashed #273350;border-radius:12px;padding:14px 18px}
+.expected-card p{margin:6px 0 0;font:500 16px/1.5 'DM Sans',sans-serif;color:#273350}
+.moves{margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.move{background:#fff;border:3px solid #273350;border-radius:14px;padding:14px 16px;box-shadow:4px 5px 0 #273350}
+.move strong{display:block;margin-top:4px;font:500 18px 'DM Mono',monospace;color:#273350}
+.move p{margin:4px 0 0;font:400 14px/1.45 'DM Sans',sans-serif;color:#3d4b66}
+.move.learned{background:#fff3c4}
+.move.learned .card-label{color:#c8343c}
+.fighter.evolving img{animation:evolve-flash 1.6s ease-in-out both}
+@keyframes evolve-flash{0%{filter:brightness(1)}20%{filter:brightness(4) saturate(0)}35%{filter:brightness(1)}50%{filter:brightness(4) saturate(0)}65%{filter:brightness(1)}80%{filter:brightness(4) saturate(0)}100%{filter:brightness(1) drop-shadow(2px 3px 0 #27335044)}}
+@media(max-width:560px){.moves{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.fighter.evolving img{animation:none}}
