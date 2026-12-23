@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f7f4">
-  <meta name="description" content="Follow a recorded ComicOracle question through retrieval, reranking, and the answer gate.">
+  <meta name="description" content="Battle a recorded ComicOracle question: watch classic RAG and the agent answer it, then see who got it right.">
   <title>Trace explorer · ComicOracle</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -24,13 +24,13 @@
   </header>
   <main class="workspace">
     <aside class="rail" aria-label="Trace controls">
-      <div class="rail-intro"><div class="eyebrow">INTERACTIVE WALKTHROUGH <span id="rail-count">01 / 04</span></div><h1>Follow the <br>evidence.</h1><p>Choose a real test question, then step through the decisions behind its answer.</p></div>
-      <div class="question-picker"><div class="question-label"><span class="question-number">01</span> PICK YOUR QUESTION</div><div class="question-menu"><button type="button" id="question-trigger" class="question-trigger" aria-expanded="false" aria-controls="question-options"><span id="question-trigger-text">Choose your question…</span><span class="question-chevron" aria-hidden="true">⌄</span></button><div id="question-options" class="question-options" hidden></div></div><p id="question-help">Choose a question to start the battle. You can change it anytime.</p></div>
+      <div class="rail-intro"><div class="eyebrow">INTERACTIVE WALKTHROUGH <span id="rail-count">01 / 04</span></div><h1>Follow the <br>evidence.</h1><p>Pick a real question from the evaluation runs, then watch both pipelines take it on.</p></div>
+      <div class="question-picker"><div class="question-label"><span class="question-number">01</span> PICK YOUR QUESTION</div><div class="question-menu"><button type="button" id="question-trigger" class="question-trigger" aria-expanded="false" aria-controls="question-options"><span id="question-trigger-text">Choose your question…</span><span class="question-chevron" aria-hidden="true">⌄</span></button><div id="question-options" class="question-options" hidden></div></div><p id="question-help">Ten recorded questions, including three the agent gets wrong. You can switch anytime.</p></div>
       <nav class="step-nav" aria-label="Trace steps">
         <button class="step-button" data-step="0" type="button"><span class="step-number">01</span><span>Question</span><span class="step-marker" aria-hidden="true"></span></button>
-        <button class="step-button" data-step="1" type="button"><span class="step-number">02</span><span>Retrieve</span><span class="step-marker" aria-hidden="true"></span></button>
-        <button class="step-button" data-step="2" type="button"><span class="step-number">03</span><span>Rerank</span><span class="step-marker" aria-hidden="true"></span></button>
-        <button class="step-button" data-step="3" type="button"><span class="step-number">04</span><span>Decision</span><span class="step-marker" aria-hidden="true"></span></button>
+        <button class="step-button" data-step="1" type="button"><span class="step-number">02</span><span>Classic RAG</span><span class="step-marker" aria-hidden="true"></span></button>
+        <button class="step-button" data-step="2" type="button"><span class="step-number">03</span><span>Agent</span><span class="step-marker" aria-hidden="true"></span></button>
+        <button class="step-button" data-step="3" type="button"><span class="step-number">04</span><span>Verdict</span><span class="step-marker" aria-hidden="true"></span></button>
       </nav>
       <div class="rail-footer"><span class="tiny-square"></span> STATIC REPLAY <span class="footer-sep">·</span> NO API KEY OR BACKEND</div>
     </aside>
@@ -43,10 +43,10 @@
         <button type="button" id="change-partner" class="change-partner">Change partner</button>
       </div>
       <div class="progress" aria-label="Walkthrough progress"><span id="progress-fill"></span></div>
-      <div class="experience-bottom"><button id="previous" class="previous" type="button">← Previous</button><div class="source-note">Scores and behavior from <a href="https://github.com/TADebugs/ComicOracle/blob/main/docs/phase2-decisions.md" target="_blank" rel="noopener noreferrer">project notes ↗</a></div><button id="next" class="next" type="button">Explore retrieval <span aria-hidden="true">→</span></button></div>
+      <div class="experience-bottom"><button id="previous" class="previous" type="button">← Previous</button><div class="source-note">Answers from the <a href="./replay.html">recorded eval runs</a></div><button id="next" class="next" type="button">Watch classic RAG <span aria-hidden="true">→</span></button></div>
       <div id="scene" class="scene" aria-live="polite"></div>
     </section>
   </main>
-  <footer class="bottom-note"><span>Guided replay of documented behavior. No fabricated retrieval results or generated answers.</span><a href="https://github.com/TADebugs/ComicOracle/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Architecture ↗</a></footer>
+  <footer class="bottom-note"><span>Replay of recorded evaluation runs. Every answer and score is copied from the result files.</span><a href="https://github.com/TADebugs/ComicOracle/blob/main/docs/architecture.md" target="_blank" rel="noopener noreferrer">Architecture ↗</a></footer>
 </body>
 </html>

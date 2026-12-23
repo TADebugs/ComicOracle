@@ -2,7 +2,9 @@
 
 A Retrieval-Augmented Generation (RAG) application that answers questions about Pokémon, built as a learning project for production-grade RAG patterns.
 
-The [website](https://comicoracle.tanmaydesai.xyz) contains a separate static case study and interactive replay of recorded runs.
+The [website](https://comicoracle.tanmaydesai.xyz) is a static case study with the v1/v2 map, a battle game, and an
+[eval replay](https://comicoracle.tanmaydesai.xyz/replay.html) that shows 10 recorded questions answered by classic RAG and the agent
+side by side. It makes no API calls.
 
 > **Note:** Phase 1 originally targeted the Marvel Developer API, but that portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required). See `docs/architecture.md` for details.
 
@@ -77,7 +79,7 @@ fallback. Every answer has to come from the Pokédex data and cite it. If the to
 nothing, it declines. Details: [`docs/architecture.md`](docs/architecture.md),
 [`docs/v2-decisions.md`](docs/v2-decisions.md).
 
-## v2: retrieval ablation + agent mode (branch `v2-agentic-rag`)
+## v2: retrieval ablation + agent mode
 
 Using the Phase 3 eval harness to question earlier decisions, then fix what it found. All
 numbers are real runs (gpt-4o-mini generator and judge); tables are generated from
