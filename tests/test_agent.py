@@ -182,3 +182,24 @@ def test_final_answer_comes_from_strict_answer_call_over_gathered_evidence(tmp_p
     assert result["answer"] == "I don't have enough information to answer that."
     record = json.loads((tmp_path / "metrics.jsonl").read_text().splitlines()[-1])
     assert record["declined"] is True
+
+
+class ExplodingRetriever:
+    def invoke(self, query):
+        return query.lower()  # AttributeError when the model sends query=None
+
+
+def test_tool_argument_errors_of_any_kind_go_back_to_the_model_not_up_the_stack(tmp_path):
+    llm = ScriptedLLM(
+        [
+            _call("search_pokedex", {"query": None}, call_id="bad"),
+            _call("query_stats", {"type": "fire", "sort_by": "speed", "limit": 1}, call_id="good"),
+            _final("draft"),
+            _final("Charizard [1]."),
+        ]
+    )
+    result = _run(llm, tmp_path, retriever=ExplodingRetriever())
+    assert result["answer"] == "Charizard [1]."
+    assert result["tool_calls"][0]["has_data"] is False
+    error = next(m.content for m in llm.calls[1] if isinstance(m, ToolMessage))
+    assert error.startswith("Error:") and "search_pokedex" in error

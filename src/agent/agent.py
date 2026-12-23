@@ -120,8 +120,9 @@ def _run_tool(
                 **args, original_question=question, retriever=retriever, reranker_model=reranker_model
             )
         message = f"unknown tool '{name}'; use search_pokedex or query_stats"
-    except TypeError as exc:
-        # Wrong or missing arguments: tell the model what went wrong so it can retry.
+    except (TypeError, ValueError, AttributeError) as exc:
+        # Wrong, missing or null arguments: tell the model what went wrong so it can retry,
+        # instead of failing the whole request (or a whole eval run).
         message = f"bad arguments for {name}: {exc}"
     return {"text": f"Error: {message}", "contexts": [], "sources": [], "has_data": False,
             "error": message, "top_score": None}  # fmt: skip

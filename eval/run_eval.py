@@ -145,6 +145,20 @@ def generate_answers(
     return rows
 
 
+def attach_request_metrics(rows: list[dict[str, Any]], records: list[dict[str, Any]]) -> None:
+    """Copy each question's latency, token usage and cost from the metrics log onto its row,
+    so cost and token claims can be traced to a committed result file. Every question writes
+    exactly one metrics record, in order; if the counts differ, attach nothing rather than
+    mis-pairing them."""
+    if len(rows) != len(records):
+        print(f"warning: {len(records)} metrics records for {len(rows)} rows; not attaching")
+        return
+    for row, record in zip(rows, records, strict=True):
+        row["latency_ms"] = record.get("latency_ms")
+        row["token_usage"] = record.get("token_usage")
+        row["cost_usd"] = record.get("cost_usd")
+
+
 async def _score_row(row: dict[str, Any], metrics: dict[str, Any], semaphore) -> None:
     """Which RAGAS metrics apply depends on the row:
     - unanswerable: none (decline accuracy covers it; there are no claims to judge)
@@ -344,8 +358,10 @@ def main(argv: list[str] | None = None) -> int:
     if langfuse_client is not None:
         langfuse_client.flush()
 
+    records = load_metrics(metrics_log_path)
+    attach_request_metrics(rows, records)
     summary = summarize(rows)
-    perf = compute_summary(load_metrics(metrics_log_path))
+    perf = compute_summary(records)
     metrics_log_path.unlink(missing_ok=True)  # folded into the results file below
 
     output = {

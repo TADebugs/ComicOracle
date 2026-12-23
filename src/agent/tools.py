@@ -91,6 +91,9 @@ def query_stats(
     limit: int = 10,
 ) -> ToolResult:
     """Filter, sort and limit the stats table. Every row checked, not a top-k sample."""
+    if isinstance(descending, str):
+        # Models sometimes send JSON strings; bool("false") would be True.
+        descending = descending.strip().lower() not in ("false", "0", "no")
     try:
         limit = int(limit)
     except (TypeError, ValueError):

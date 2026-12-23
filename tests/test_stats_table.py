@@ -71,3 +71,13 @@ def test_format_row_starts_with_name_prefix_for_hit_scoring():
     assert text.startswith("charmeleon: ")
     assert "Fire" in text and "Generation I" in text
     assert "Speed 80" in text and "1.1m" in text and "19.0kg" in text
+
+
+def test_try_load_stats_rows_returns_none_when_raw_cache_is_missing(tmp_path):
+    # A deployment built from chroma_db alone has no data/raw; the app must disable agent
+    # mode instead of crashing with a traceback.
+    from src.agent.stats_table import try_load_stats_rows
+
+    assert try_load_stats_rows(tmp_path / "missing") is None
+    (tmp_path / "empty").mkdir()
+    assert try_load_stats_rows(tmp_path / "empty") is None

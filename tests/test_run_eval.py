@@ -138,3 +138,22 @@ def test_generate_answers_agent_pipeline_calls_answer_with_agent(monkeypatch, tm
     assert rows[0]["keyword_hit"] is True and rows[0]["retrieval_hit"] is True
     assert len(rows[0]["tool_calls"]) == 2
     assert summarize(rows)["overall"]["avg_tool_calls"] == 2.0
+
+
+def test_attach_request_metrics_copies_tokens_cost_and_latency_onto_rows():
+    from eval.run_eval import attach_request_metrics
+
+    rows = [{"id": "a"}, {"id": "b"}]
+    records = [
+        {"latency_ms": 10.0, "token_usage": {"input_tokens": 5, "output_tokens": 1, "total_tokens": 6},
+         "cost_usd": 0.1, "declined": False},
+        {"latency_ms": 20.0, "token_usage": None, "cost_usd": None, "declined": True},
+    ]
+    attach_request_metrics(rows, records)
+    assert rows[0]["token_usage"]["input_tokens"] == 5 and rows[0]["cost_usd"] == 0.1
+    assert rows[0]["latency_ms"] == 10.0
+    assert rows[1]["token_usage"] is None and rows[1]["latency_ms"] == 20.0
+
+    mismatched = [{"id": "a"}]
+    attach_request_metrics(mismatched, records)  # one record per question or nothing
+    assert "token_usage" not in mismatched[0]

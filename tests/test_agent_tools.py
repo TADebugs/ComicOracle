@@ -152,3 +152,11 @@ def test_query_stats_header_says_whether_the_list_is_complete():
     assert complete["text"].splitlines()[0] == "2 Pokémon matched; all 2 are listed."
     partial = query_stats(ROWS, type="fire", sort_by="speed", limit=1)
     assert partial["text"].splitlines()[0] == "5 Pokémon matched; showing the first 1."
+
+
+def test_query_stats_reads_string_booleans_for_descending():
+    # Models sometimes send JSON strings; bool("false") would be True and silently flip the sort.
+    lowest = query_stats(ROWS, type="fire", sort_by="speed", descending="false", limit=1)
+    assert _names(lowest) in (["charmander"], ["cyndaquil"])
+    highest = query_stats(ROWS, type="fire", sort_by="speed", descending="true", limit=1)
+    assert _names(highest) == ["charizard"]

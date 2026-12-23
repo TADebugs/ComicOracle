@@ -1,10 +1,11 @@
+import logging
 from pathlib import Path
 
 import streamlit as st
 from dotenv import load_dotenv
 
 from src.agent.agent import answer_with_agent
-from src.agent.stats_table import load_stats_rows
+from src.agent.stats_table import try_load_stats_rows
 from src.config import get_settings
 from src.generation.qa_chain import RETRIEVAL_K, answer_question
 from src.observability.metrics import compute_summary, load_metrics
@@ -39,7 +40,7 @@ def load_reranker_model():
 
 @st.cache_resource
 def load_cached_stats_rows():
-    return load_stats_rows(Path(get_settings().raw_data_dir))
+    return try_load_stats_rows(Path(get_settings().raw_data_dir))
 
 
 @st.cache_resource
@@ -57,34 +58,45 @@ vector_store = load_vector_store()
 retriever = load_hybrid_retriever(vector_store)
 reranker_model = load_reranker_model()
 langfuse_client = load_langfuse_client()
+stats_rows = load_cached_stats_rows()
 agent_mode = st.sidebar.toggle(
     "Agent mode (v2)",
+    disabled=stats_rows is None,
     help="The model picks its own tools: Pokédex search, or exact filters over a stats "
-    "table. Better at 'which Fire-types are fastest?' style questions; slower.",
+    "table. Better at 'which Fire-types are fastest?' style questions; slower."
+    if stats_rows is not None
+    else "Unavailable: the raw PokeAPI cache (data/raw) isn't present. Run ingestion to enable it.",
 )
 question = st.text_input("Ask a question")
 
 if question:
     with st.spinner("Thinking..."):
-        if agent_mode:
-            result = answer_with_agent(
-                vector_store,
-                question,
-                retriever=retriever,
-                reranker_model=reranker_model,
-                stats_rows=load_cached_stats_rows(),
-                langfuse_client=langfuse_client,
-                metrics_log_path=metrics_log_path,
-            )
-        else:
-            result = answer_question(
-                vector_store,
-                question,
-                retriever=retriever,
-                reranker_model=reranker_model,
-                langfuse_client=langfuse_client,
-                metrics_log_path=metrics_log_path,
-            )
+        try:
+            if agent_mode:
+                result = answer_with_agent(
+                    vector_store,
+                    question,
+                    retriever=retriever,
+                    reranker_model=reranker_model,
+                    stats_rows=stats_rows,
+                    langfuse_client=langfuse_client,
+                    metrics_log_path=metrics_log_path,
+                )
+            else:
+                result = answer_question(
+                    vector_store,
+                    question,
+                    retriever=retriever,
+                    reranker_model=reranker_model,
+                    langfuse_client=langfuse_client,
+                    metrics_log_path=metrics_log_path,
+                )
+        except Exception:  # UI boundary: log it, show a plain message
+            # The pipeline has already recorded the failure in the metrics log; the full
+            # traceback goes to the server log, and the visitor sees a plain message.
+            logging.getLogger(__name__).exception("answering failed")
+            st.error("Something went wrong answering that. Please try again in a moment.")
+            st.stop()
     st.write(result["answer"])
     if agent_mode:
         tools_used = [call["name"] for call in result["tool_calls"]]

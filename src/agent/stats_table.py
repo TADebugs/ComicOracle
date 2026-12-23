@@ -103,3 +103,14 @@ def load_stats_rows(raw_dir: Path = Path("data/raw")) -> list[dict[str, Any]]:
     from eval.build_golden_dataset import _load_raw
 
     return build_stats_rows(_load_raw(raw_dir))
+
+
+def try_load_stats_rows(raw_dir: Path = Path("data/raw")) -> list[dict[str, Any]] | None:
+    """The stats table, or None when the raw PokeAPI cache isn't there (for example a
+    deployment that ships only the vector index). Callers turn agent mode off instead of
+    crashing."""
+    try:
+        rows = load_stats_rows(raw_dir)
+    except (FileNotFoundError, ValueError, KeyError):
+        return None
+    return rows or None
