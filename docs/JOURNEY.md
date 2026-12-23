@@ -349,7 +349,50 @@ Each rule was checked against the eval's wording. For example, the search-query 
 uses "habitat" and "moves", not "weakness" or "abilities", because two hard questions are
 reworded versions of exactly those.
 
-*Prompt v2 runs (both sets, twice each): running, results to be added.*
+### v2 finding 5: prompt v2 holds the gains, but the decline floor is a coin flip
+
+Prompt v2, two runs per set, all with 0 judge errors (mean, with the range across the two runs):
+
+| | keyword acc. | decline acc. | faithfulness | factual corr. | p50 | cost / question | avg tool calls |
+|---|---|---|---|---|---|---|---|
+| golden: classic | 97.4% | 100% | 0.991 | 0.924 | 1459 ms | $0.000117 | – |
+| golden: agent v2 | **100%** (both runs) | **85%** (90% / 80%) | 0.987 | 0.934 | 2535 ms | $0.000350 | 1.18 |
+| hard: classic | 20.8% | 100% | 0.774 | 0.323 | 1426 ms | $0.000146 | – |
+| hard: agent v2 | **89.6%** (87.5–91.7) | **100%** (both runs) | 0.777 | **0.782** | 2369 ms | $0.000312 | 0.89 |
+
+Hard set by category, keyword accuracy, classic → agent v2: **filter 0% → 100%,
+superlative 33% → 100%, multi-step 0% → 92%,** reworded 50% → 67%. Unanswerable questions
+were declined 4/4 by both.
+
+What changed from v1:
+- The "data covers #1–#200" rule fixed the hard-set decline miss (4/4 in both runs).
+- Golden keyword accuracy reached 100%, with no wrongly declined answerable questions.
+- **The golden decline floor (0.9) passed in run 1 and failed in run 2.** The same two
+  questions are the problem: Pikachu's "favorite food" (answered with the roasting-berries
+  line in both runs) and "who is similar to Pikachu" (answered "its evolution line" in run 2).
+  The category has 10 questions, so one answer swings it 10 points. **That's run-to-run
+  randomness on a single question, deciding pass or fail.**
+
+Two new findings from the misses:
+- **The decline safeguard has a cost.** `search_pokedex` reranks against the user's
+  original question so the agent can't rephrase its way past the relevance gate. For
+  "What's Pikachu's kryptonite?" the agent searched correctly ("Pikachu weakness"), but
+  the cross-encoder doesn't know "kryptonite" means weakness. Every result scored below the cut-off, so it
+  declined. The protection that stops the agent rephrasing past the gate also blocks a
+  legitimate rephrase.
+- **The agent can misread its own table.** For "fastest in Chikorita's line" (run 2) it fetched
+  all three rows correctly, then said Bayleef (Speed 60) instead of Meganium (80). It
+  didn't ask the tool to sort. Exact data doesn't help if the model does the comparison in
+  its head.
+
+**Why classic doesn't have the "favorite food" problem** (my reading): classic writes its
+answer with a short, strict prompt over the evidence alone, and declined both Pikachu questions
+in every run. The agent writes its final answer in the same conversation as all its tool
+instructions, where that one strict rule is diluted.
+
+*Next: one revision left under the design's rule. Option on the table: let the agent gather
+evidence, then write the final answer with a separate call using classic's proven strict
+prompt. Pending the decision.*
 
 ### v2 finding 3: what the agent costs, and why
 
@@ -420,6 +463,9 @@ What that suggests:
 - **I leaked my own eval into the prompt, and caught it.** An example in the tool
   description matched a test question almost word for word. I disclosed it, fixed it, and
   re-ran instead of keeping the flattering number.
+- **Small categories make gates flaky.** With 10 unanswerable questions, one answer is
+  10 points, so the same system passed and failed the same floor on two runs. The fix is
+  in the system (or more test questions), not in lowering the floor.
 - **Building evals carefully.** The hard set was built to find a weakness, not to show a
   win. The two mistakes I caught (a wrong test, a near-leak of the eval into the prompt)
   are the kind that silently inflate results.
