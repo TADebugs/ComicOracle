@@ -385,14 +385,36 @@ Two new findings from the misses:
   didn't ask the tool to sort. Exact data doesn't help if the model does the comparison in
   its head.
 
-**Why classic doesn't have the "favorite food" problem** (my reading): classic writes its
+**Why classic doesn't have the "favorite food" problem** (my reading at the time; disproved below): classic writes its
 answer with a short, strict prompt over the evidence alone, and declined both Pikachu questions
 in every run. The agent writes its final answer in the same conversation as all its tool
 instructions, where that one strict rule is diluted.
 
-*Next: one revision left under the design's rule. Option on the table: let the agent gather
-evidence, then write the final answer with a separate call using classic's proven strict
-prompt. Pending the decision.*
+### Revision 2: gather, then answer with the strict prompt (and a hypothesis that failed)
+
+Chosen for the last revision: the agent loop only *gathers* evidence. Once it stops calling
+tools, its own draft is thrown away, and a separate call with the classic pipeline's strict
+QA prompt writes the answer from the evidence alone.
+
+A real-API smoke test (each failure case run twice) taught two things before the full runs:
+- **The bare evidence wasn't enough.** Given only the stats rows, the strict prompt *refused*
+  "fastest in Chikorita's line" (all three speeds were right there), and listed 4 of the 5
+  Fire-types. It couldn't tell a complete list from a sample. The fix was to show the answer
+  call what each tool was asked and how many rows matched ("5 Pokémon matched; all 5 are
+  listed"), not just the rows.
+- **My explanation for the "favorite food" miss was wrong.** I had guessed that the strict
+  rule was being diluted by the agent's long conversation. But the strict prompt alone, on
+  the agent's evidence, still answered "hard berries" 2/2. The real difference is *evidence*:
+  the agent's targeted search ("Pikachu food") surfaces the berry line, which classic's
+  retrieval never put in front of the model. Shown that line, gpt-4o-mini reads "eats
+  roasted berries" as "favorite food". The JOURNEY entry above keeps the wrong guess,
+  labeled as a guess, and this one corrects it.
+- **Cost goes up, not down.** I expected the separate answer call to be cheaper because it
+  drops the tool instructions. But the agent still makes its "I'm done" call first, so the
+  answer call is an *extra* call: about $0.0005 per question in the smoke test, against $0.00035.
+
+*Full runs (both sets, twice each) with revision 2: running. This is the last revision
+under the design's rule; whatever they show gets reported as it is.*
 
 ### v2 finding 3: what the agent costs, and why
 
@@ -466,6 +488,10 @@ What that suggests:
 - **Small categories make gates flaky.** With 10 unanswerable questions, one answer is
   10 points, so the same system passed and failed the same floor on two runs. The fix is
   in the system (or more test questions), not in lowering the floor.
+- **Test the hypothesis, not just the fix.** I was sure the agent's long conversation was
+  diluting the strict rule. A 10-question smoke test showed the strict prompt makes the
+  same mistake on the agent's evidence; the cause was *what evidence the agent finds*. A
+  ~$0.005 check saved a wrong story from going into the write-up.
 - **Building evals carefully.** The hard set was built to find a weakness, not to show a
   win. The two mistakes I caught (a wrong test, a near-leak of the eval into the prompt)
   are the kind that silently inflate results.
