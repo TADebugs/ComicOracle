@@ -1,4 +1,4 @@
-# ComicOracle Architecture — Phase 3 (Observability + Evaluation)
+# ComicOracle Architecture — v2 (classic RAG + agent mode)
 
 > **Data source note:** Phase 1 originally targeted the Marvel Developer API. That portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required, no signup).
 
@@ -47,6 +47,35 @@ User question ──▶ Streamlit UI (app.py)
              │              {"answer": ..., "sources": [...]}
              └──────────────────────────┘
 ```
+### Agent mode (v2, opt-in)
+
+The classic pipeline above runs on every question by default. With the sidebar's
+**Agent mode (v2)** toggle on, `answer_with_agent` runs instead:
+
+```
+User question ──▶ gpt-4o-mini with two tools bound (agent_prompt_v1.txt)
+                        │  picks a tool, reads the result, may call again
+                        │  (at most MAX_MODEL_CALLS = 5 model calls)
+        ┌───────────────┴────────────────┐
+        ▼                                ▼
+  search_pokedex(query)            query_stats(type, generation, min_stat,
+  hybrid retrieval with the        max_stat, sort_by, evolution_family_of, …)
+  model's query, reranked          exact filter / sort over a 200-row table
+  against the USER's question      built from data/raw (src/agent/stats_table.py)
+  (same 0.0 confidence gate)       rows formatted "<name>: Fire-type, Speed 100, …"
+        └───────────────┬────────────────┘
+                        ▼
+        results numbered [1..n] across all calls, fed back to the model
+                        │
+        ┌───────────────┴──────────────────────────────┐
+        ▼                                              ▼
+  no tool returned data, or the              agent's own draft is discarded;
+  model hit 5 calls → decline sentence        a separate call with qa_prompt_v2
+  (code guard, no answer call)                answers from the evidence blocks
+                                              (each tool's query, match count,
+                                              numbered rows), citing [n]
+```
+
 ## Flowchart
 ```mermaid
 flowchart TB
@@ -78,11 +107,21 @@ flowchart TB
     L --> M["✅ Answer + Citations"]
     K --> M
 
+    E -. "agent mode (v2)" .-> AG["🧠 gpt-4o-mini agent<br/>≤ 5 model calls"]
+    AG --> T1["search_pokedex<br/>hybrid + rerank vs. user question"]
+    AG --> T2["query_stats<br/>exact filters over 200-row table"]
+    D -.-> T1
+    T1 --> AG
+    T2 --> AG
+    AG --> GUARD{"Any tool<br/>returned data?"}
+    GUARD -->|"no"| K
+    GUARD -->|"yes"| M
     M -.-> O["📈 Langfuse trace<br/>(retrieval · rerank · generation)"]
     M -.-> P["📊 Metrics JSONL<br/>p50/p95 · cost · coverage"]
 
     subgraph EVAL["Offline evaluation (eval/)"]
-        G1[("🥇 Golden set<br/>80 Q, from raw PokeAPI")] --> R1["run_eval.py<br/>real pipeline"]
+        G1[("🥇 Golden set<br/>88 Q, from raw PokeAPI")] --> R1["run_eval.py<br/>--pipeline classic|agent<br/>--retrieval-mode"]
+        G2[("🧗 Hard set<br/>28 Q: filter · superlative ·<br/>multi-hop · paraphrase")] --> R1
         R1 --> R2["Deterministic: keyword ·<br/>decline · hit@k"]
         R1 --> R3["RAGAS judge: faithfulness ·<br/>context recall · factual corr."]
         R2 --> GATE{"CI gate<br/>eval/gate.json"}
@@ -100,9 +139,10 @@ flowchart TB
     class T,S,AB,FT,EV field
     class B,C process
     class D,F,G,H,I retrieval
-    class J decision
+    class J,GUARD decision
+    class AG,T1,T2 retrieval
     class K,L,M output
-    class O,P,G1,R1,R2,R3 process
+    class O,P,G1,G2,R1,R2,R3 process
     class GATE decision
 ```
 ## Components
@@ -121,11 +161,18 @@ flowchart TB
 | `prompts/qa_prompt_v1.txt`, `qa_prompt_v2.txt`, `CHANGELOG.md` | Versioned prompt templates. `PROMPT_VERSION` in `qa_chain.py` selects the active one; the changelog documents what changed between versions and why. |
 | `src/observability/tracing.py` | Best-effort Langfuse tracing: one `answer_question` trace with nested `hybrid_retrieval` (which sub-retriever found each chunk), `rerank` (scores) and `generation` (prompt, tokens) observations. Disabled when `LANGFUSE_*` keys are unset; a tracing failure is logged and never breaks the answer. |
 | `src/observability/metrics.py` | Appends one JSONL record per request (latency, token usage, cost, declined, error) and summarizes p50/p95 latency, average cost, citation coverage and failure rate. Unlike tracing, a real pipeline error is recorded *and re-raised*. |
-| `app.py` | Streamlit UI. Builds the vector store, hybrid retriever, and reranker model once via `st.cache_resource`, then calls `answer_question` per question. A "📊 Metrics" expander renders the metrics summary. |
-| `eval/build_golden_dataset.py` | Builds `eval/golden_dataset.json` (80 items, 10 categories) from the cached raw PokeAPI JSON, so reference answers never come from the system under test. Flavor-text and unanswerable items are hand-written. |
+| `src/retrieval/modes.py` | The four ablation configurations (`vector`, `bm25`, `hybrid`, `hybrid_rerank`): `build_retriever(mode, …)` and `uses_reranker(mode)`. Only `hybrid_rerank` is the production pipeline. |
+| `src/agent/stats_table.py` | Builds one row per Pokémon from `data/raw` (types, generation, six base stats, height, weight, habitat, egg groups, evolution family) and formats each as `"<name>: …"` so a row counts as a retrieved context in eval. |
+| `src/agent/tools.py` | `query_stats` (validated filter / sort / limit over the rows; bad arguments come back as an error the model can read, not an exception) and `search_pokedex` (hybrid retrieval + rerank scored against the user's original question). `TOOL_SCHEMAS` are the OpenAI function schemas; `original_question` is never exposed to the model. |
+| `src/agent/agent.py` | `answer_with_agent`: the tool-calling loop (≤ 5 model calls) that gathers evidence, global [n] numbering of tool results, the no-data / max-calls decline guard, then a separate answer call with the classic strict prompt (`qa_prompt_v2`) over the evidence, summed token usage for metrics and cost, and one Langfuse trace per request (`trace_agent_request`: a span per tool call). |
+| `prompts/agent_prompt_v1.txt`, `agent_prompt_v2.txt` | The agent's gathering prompt (v2 active): when to use each tool, Generation I scoping, the data's coverage (#1–#200), answer only what the results state. The final answer is written with `qa_prompt_v2.txt`. |
+| `app.py` | Streamlit UI. Builds the vector store, hybrid retriever, reranker model and stats table once via `st.cache_resource`, then calls `answer_question` per question, or `answer_with_agent` when the sidebar's **Agent mode (v2)** toggle is on (with a "Tools used: …" caption). A "📊 Metrics" expander renders the metrics summary. |
+| `eval/build_hard_dataset.py` | Builds `eval/golden_hard.json` (28 items: filter, superlative, multi-hop, paraphrase, unanswerable) from the same raw cache: questions one retrieval of 5 chunks can't answer. |
+| `eval/v2_report.py` | Generates every results table in `docs/v2-decisions.md` from `eval/results/`, so no number there is typed by hand. |
+| `eval/build_golden_dataset.py` | Builds `eval/golden_dataset.json` (88 items, 11 categories) from the cached raw PokeAPI JSON, so reference answers never come from the system under test. Flavor-text and unanswerable items are hand-written. |
 | `eval/scoring.py` | Deterministic scoring: whole-token keyword matching, decline detection, retrieval hit@k, per-category aggregation, and the `check_gate` regression check. |
 | `eval/run_eval.py` | Runs the golden set through the real pipeline, adds RAGAS faithfulness / context recall / factual correctness (gpt-4o-mini judge), writes `eval/results/run_<ts>.json`, and with `--gate` exits non-zero when a metric falls below `eval/gate.json`. |
-| `.github/workflows/eval.yml` | PR quality gate: runs `run_eval.py --gate` with a real key (repo secret), caching the vector index and reranker. Separate from the fast, fully mocked `ci.yml`. |
+| `.github/workflows/eval.yml` | PR quality gate with a real key (repo secret): classic on the golden set against `eval/gate.json`, then the agent on the golden set (same floors) and on the hard set (`eval/gate_agent_hard.json`). Caches the vector index, raw PokeAPI data and reranker. Separate from the fast, fully mocked `ci.yml`. |
 
 ## Data & secrets
 
@@ -139,4 +186,4 @@ Every component that talks to a network or loads a model (PokeAPI, OpenAI embedd
 
 ## Evaluation
 
-See `docs/phase3-decisions.md` for how the golden set was built, which metrics are used and why, the measured results, and how the CI gate floors were chosen.
+See `docs/phase3-decisions.md` for how the golden set was built, which metrics are used and why, the measured results, and how the CI gate floors were chosen. See `docs/v2-decisions.md` for the retrieval ablation, the classic-vs-agent comparison, and the hard set.

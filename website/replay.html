@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ee5359">
+  <meta name="description" content="Ten recorded evaluation questions, answered by ComicOracle's classic RAG pipeline and its agent, side by side.">
+  <title>Eval replay | ComicOracle</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./replay.css">
+  <script type="module" src="./replay.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="./" class="brand"><span class="brand-ball" aria-hidden="true"></span>ComicOracle</a>
+    <nav aria-label="Site">
+      <a href="./">Case study</a>
+      <a href="./battle.html">Battle lab</a>
+      <a href="https://github.com/TADebugs/ComicOracle" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <h1 id="page-title">Same question,<br>two pipelines.</h1>
+        <p>Ten questions from ComicOracle's recorded evaluation runs. Pick one to see what the classic RAG pipeline and the agent each found, and what they answered.</p>
+        <p class="fine">Every answer, passage, tool call and score is copied from the result files. Nothing on this page calls a model, so it's free to explore.</p>
+      </div>
+      <figure class="scoreboard" aria-labelledby="scoreboard-title">
+        <figcaption id="scoreboard-title">Across the full runs the questions come from</figcaption>
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col" class="col-classic">Classic</th><th scope="col" class="col-agent">Agent</th></tr></thead>
+          <tbody id="scoreboard-body"><tr><td colspan="3">Loading the recorded runs…</td></tr></tbody>
+        </table>
+      </figure>
+    </section>
+
+    <section class="explorer" aria-label="Question replay">
+      <aside class="rail">
+        <h2 class="rail-title">Pick a question</h2>
+        <div id="question-list" class="question-list"></div>
+      </aside>
+
+      <article class="stage" id="stage" aria-live="polite">
+        <div class="question-card">
+          <p class="question-meta" id="question-meta"></p>
+          <h2 id="question-text" class="question-text">Loading…</h2>
+          <p class="expected"><span>Expected</span> <span id="expected-text"></span></p>
+        </div>
+
+        <div class="duel">
+          <section class="lane lane-classic" aria-labelledby="classic-title">
+            <header class="lane-head"><h3 id="classic-title">Classic RAG</h3><p>Search, rerank to 5 passages, answer</p></header>
+            <div class="lane-body" id="classic-lane"></div>
+          </section>
+          <section class="lane lane-agent" aria-labelledby="agent-title">
+            <header class="lane-head"><h3 id="agent-title">Agent</h3><p>Pick tools, gather evidence, answer</p></header>
+            <div class="lane-body" id="agent-lane"></div>
+          </section>
+        </div>
+
+        <div class="note">
+          <h3>What this shows</h3>
+          <p id="note-text"></p>
+        </div>
+
+        <nav class="pager" aria-label="Question navigation">
+          <button type="button" id="prev">Previous question</button>
+          <span id="position" class="position"></span>
+          <button type="button" id="next">Next question</button>
+        </nav>
+      </article>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p id="sources-text">Recorded with gpt-4o-mini. Scores are from a gpt-4o-mini judge (RAGAS).</p>
+    <p><a href="https://github.com/TADebugs/ComicOracle/blob/main/docs/v2-decisions.md" target="_blank" rel="noopener noreferrer">Read the full write-up</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,92 @@
+[
+  {
+    "id": "u001",
+    "category": "unanswerable",
+    "question": "What is Bulbasaur's favorite season?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u002",
+    "category": "unanswerable",
+    "question": "Which Pokémon does Gengar get along with best?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u003",
+    "category": "unanswerable",
+    "question": "What is Snorlax's birthday?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u004",
+    "category": "unanswerable",
+    "question": "Which Pokémon is the most popular among fans?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u005",
+    "category": "unanswerable",
+    "question": "What type is Blaziken?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u006",
+    "category": "unanswerable",
+    "question": "What does Ralts evolve into?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u007",
+    "category": "unanswerable",
+    "question": "What are Gardevoir's base stats?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u008",
+    "category": "unanswerable",
+    "question": "How much does a Charizard trading card sell for?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u009",
+    "category": "unanswerable",
+    "question": "Who designed Jigglypuff?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  },
+  {
+    "id": "u010",
+    "category": "unanswerable",
+    "question": "In which anime episode does Psyduck first appear?",
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": [],
+    "target_pokemon": null
+  }
+]

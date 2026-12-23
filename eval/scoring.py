@@ -78,6 +78,10 @@ def _summarize_group(rows: list[dict[str, Any]]) -> dict[str, Any]:
     }
     for metric in LLM_METRICS:
         summary[metric] = _mean_or_none([r.get(metric) for r in rows])
+    # Agent runs only: how many tools the agent called per question (cost and latency driver).
+    tool_counts = [len(r["tool_calls"]) for r in rows if "tool_calls" in r]
+    if tool_counts:
+        summary["avg_tool_calls"] = sum(tool_counts) / len(tool_counts)
     return summary
 
 

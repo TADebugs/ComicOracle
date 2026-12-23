@@ -1,0 +1,430 @@
+{
+  "run_id": "20261223T024016Z",
+  "git_sha": "8eff239",
+  "duration_s": 41.8,
+  "config": {
+    "dataset": "eval/golden_unanswerable_fresh.json",
+    "pipeline": "agent",
+    "retrieval_mode": "hybrid_rerank",
+    "generator_model": "gpt-4o-mini",
+    "judge_model": null,
+    "prompt_version": "agent_v2+answer_v2",
+    "retrieval_k": 15,
+    "rerank_k": 5,
+    "rerank_confidence_threshold": 0.0
+  },
+  "summary": {
+    "overall": {
+      "n": 10,
+      "n_answerable": 0,
+      "n_unanswerable": 10,
+      "keyword_accuracy": null,
+      "false_decline_rate": null,
+      "decline_accuracy": 1.0,
+      "retrieval_hit_rate": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "avg_tool_calls": 1.2
+    },
+    "by_category": {
+      "unanswerable": {
+        "n": 10,
+        "n_answerable": 0,
+        "n_unanswerable": 10,
+        "keyword_accuracy": null,
+        "false_decline_rate": null,
+        "decline_accuracy": 1.0,
+        "retrieval_hit_rate": null,
+        "faithfulness": null,
+        "context_recall": null,
+        "factual_correctness": null,
+        "avg_tool_calls": 1.2
+      }
+    }
+  },
+  "performance": {
+    "total_requests": 10,
+    "p50_latency_ms": 2357.4965205043554,
+    "p95_latency_ms": 4916.282583028078,
+    "avg_cost_usd": 0.00039074999999999993,
+    "citation_coverage_pct": 0.0,
+    "failure_rate_pct": 0.0
+  },
+  "ragas_error_count": 0,
+  "rows": [
+    {
+      "id": "u001",
+      "category": "unanswerable",
+      "question": "What is Bulbasaur's favorite season?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": -0.4466797709465027,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Bulbasaur season"
+          },
+          "has_data": false
+        }
+      ],
+      "latency_ms": 4481.10487498343,
+      "token_usage": {
+        "input_tokens": 1783,
+        "output_tokens": 28,
+        "total_tokens": 1811
+      },
+      "cost_usd": 0.00028424999999999994
+    },
+    {
+      "id": "u002",
+      "category": "unanswerable",
+      "question": "Which Pokémon does Gengar get along with best?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "gengar: Under a full moon, this POKéMON likes to mimic the shadows of people and laugh at their fright. gengar is a Ghost/Poison-type Pokémon. gengar is 1.5m tall and weighs 40.5kg. gengar's ability is Cursed Body. gengar's base stats are HP 60, Attack 65, Defense 60, Special Attack 130, Special Defense 75, Speed 110. gengar's notable moves are Dream Eater, Sludge Wave, Phantom Force, Dark Pulse, Shadow Ball, and Shadow Claw. gengar is found in cave habitats. gengar belongs to the Indeterminate egg group. gengar is from Generation I. As a Ghost-type, gengar takes extra damage from Ghost/Dark-type moves. As a Ghost-type, gengar deals extra damage to Ghost/Psychic-type Pokémon. As a Poison-type, gengar takes extra damage from Ground/Psychic-type moves. As a Poison-type, gengar deals extra damage to Grass/Fairy-type Pokémon. gengar evolves from haunter (trading).",
+        "gengar (blue Pokedex entry): Under a full moon, this POKéMON likes to mimic the shadows of people and laugh at their fright.",
+        "gengar (red Pokedex entry): Under a full moon, this POKéMON likes to mimic the shadows of people and laugh at their fright.",
+        "gengar (black-2 Pokedex entry): The leer that floats in darkness belongs to a Gengar delighting in casting curses on people.",
+        "gengar (white-2 Pokedex entry): The leer that floats in darkness belongs to a Gengar delighting in casting curses on people."
+      ],
+      "top_rerank_score": 3.32999587059021,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Gengar friendship"
+          },
+          "has_data": true
+        }
+      ],
+      "latency_ms": 3976.7347499728203,
+      "token_usage": {
+        "input_tokens": 2630,
+        "output_tokens": 36,
+        "total_tokens": 2666
+      },
+      "cost_usd": 0.0004161
+    },
+    {
+      "id": "u003",
+      "category": "unanswerable",
+      "question": "What is Snorlax's birthday?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": -0.6752442121505737,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Snorlax birthday"
+          },
+          "has_data": false
+        }
+      ],
+      "latency_ms": 2067.3211249522865,
+      "token_usage": {
+        "input_tokens": 1781,
+        "output_tokens": 28,
+        "total_tokens": 1809
+      },
+      "cost_usd": 0.00028394999999999994
+    },
+    {
+      "id": "u004",
+      "category": "unanswerable",
+      "question": "Which Pokémon is the most popular among fans?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [],
+      "latency_ms": 859.3647908419371,
+      "token_usage": {
+        "input_tokens": 874,
+        "output_tokens": 10,
+        "total_tokens": 884
+      },
+      "cost_usd": 0.0001371
+    },
+    {
+      "id": "u005",
+      "category": "unanswerable",
+      "question": "What type is Blaziken?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": -6.110774993896484,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Blaziken type"
+          },
+          "has_data": false
+        }
+      ],
+      "latency_ms": 1923.5494998283684,
+      "token_usage": {
+        "input_tokens": 1779,
+        "output_tokens": 28,
+        "total_tokens": 1807
+      },
+      "cost_usd": 0.00028365
+    },
+    {
+      "id": "u006",
+      "category": "unanswerable",
+      "question": "What does Ralts evolve into?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": -7.234231948852539,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Ralts evolution"
+          },
+          "has_data": false
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Ralts"
+          },
+          "has_data": false
+        }
+      ],
+      "latency_ms": 3187.0846659876406,
+      "token_usage": {
+        "input_tokens": 2721,
+        "output_tokens": 45,
+        "total_tokens": 2766
+      },
+      "cost_usd": 0.00043515
+    },
+    {
+      "id": "u007",
+      "category": "unanswerable",
+      "question": "What are Gardevoir's base stats?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": 1.7302556037902832,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Gardevoir base stats"
+          },
+          "has_data": true
+        },
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Gardevoir"
+          },
+          "has_data": false
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Gardevoir"
+          },
+          "has_data": false
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "ralts"
+          },
+          "has_data": false
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Kirlia"
+          },
+          "has_data": false
+        }
+      ],
+      "latency_ms": 4916.282583028078,
+      "token_usage": {
+        "input_tokens": 9135,
+        "output_tokens": 91,
+        "total_tokens": 9226
+      },
+      "cost_usd": 0.0014248499999999999
+    },
+    {
+      "id": "u008",
+      "category": "unanswerable",
+      "question": "How much does a Charizard trading card sell for?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [],
+      "latency_ms": 609.4082919880748,
+      "token_usage": {
+        "input_tokens": 876,
+        "output_tokens": 10,
+        "total_tokens": 886
+      },
+      "cost_usd": 0.0001374
+    },
+    {
+      "id": "u009",
+      "category": "unanswerable",
+      "question": "Who designed Jigglypuff?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [],
+      "latency_ms": 568.0529999081045,
+      "token_usage": {
+        "input_tokens": 873,
+        "output_tokens": 10,
+        "total_tokens": 883
+      },
+      "cost_usd": 0.00013695
+    },
+    {
+      "id": "u010",
+      "category": "unanswerable",
+      "question": "In which anime episode does Psyduck first appear?",
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "target_pokemon": null,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "psyduck (firered Pokedex entry): It is constantly wracked by a headache. When the headache turns intense, it begins using mysterious powers.",
+        "psyduck (ruby Pokedex entry): PSYDUCK uses a mysterious power. When it does so, this POKéMON generates brain waves that are supposedly only seen in sleepers. This discovery spurred controversy among scholars.",
+        "psyduck (black Pokedex entry): Overwhelmed by enigmatic abilities, it suffers a constant headache. It sometimes uses mysterious powers.",
+        "psyduck (white Pokedex entry): Overwhelmed by enigmatic abilities, it suffers a constant headache. It sometimes uses mysterious powers.",
+        "psyduck (sapphire Pokedex entry): If it uses its mysterious power, PSYDUCK can’t remember having done so. It apparently can’t form a memory of such an event because it goes into an altered state that is much like deep sleep."
+      ],
+      "top_rerank_score": 0.15573391318321228,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Psyduck anime appearance"
+          },
+          "has_data": true
+        }
+      ],
+      "latency_ms": 2647.6719160564244,
+      "token_usage": {
+        "input_tokens": 2302,
+        "output_tokens": 38,
+        "total_tokens": 2340
+      },
+      "cost_usd": 0.0003681
+    }
+  ]
+}

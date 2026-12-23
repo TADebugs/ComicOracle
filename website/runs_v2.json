@@ -1,0 +1,532 @@
+{
+ "groups": {
+  "both_right": "Both get it right",
+  "agent_wins": "Only the agent gets it right",
+  "both_decline": "Both correctly decline",
+  "agent_misses": "Where the agent goes wrong"
+ },
+ "runs": {
+  "golden": {
+   "classic": {
+    "file": "run_20261223T001601Z_classic_hybrid_rerank_golden_dataset.json",
+    "git_sha": "2e7a667",
+    "prompt_version": "v2",
+    "overall": {
+     "n": 88,
+     "n_answerable": 78,
+     "n_unanswerable": 10,
+     "keyword_accuracy": 0.9743589743589743,
+     "false_decline_rate": 0.0,
+     "decline_accuracy": 1.0,
+     "retrieval_hit_rate": 1.0,
+     "faithfulness": 0.9908653846153846,
+     "context_recall": 1.0,
+     "factual_correctness": 0.9243589743589744
+    },
+    "p50_latency_ms": 1459.1927705332637,
+    "avg_cost_usd": 0.0001168
+   },
+   "agent": {
+    "file": "run_20261223T013940Z_agent_hybrid_rerank_golden_dataset.json",
+    "git_sha": "dc33e0e",
+    "prompt_version": "agent_v2+answer_v2",
+    "overall": {
+     "n": 88,
+     "n_answerable": 78,
+     "n_unanswerable": 10,
+     "keyword_accuracy": 0.9743589743589743,
+     "false_decline_rate": 0.0,
+     "decline_accuracy": 0.9,
+     "retrieval_hit_rate": 1.0,
+     "faithfulness": 0.9807692307692307,
+     "context_recall": 1.0,
+     "factual_correctness": 0.9035897435897436,
+     "avg_tool_calls": 1.1704545454545454
+    },
+    "p50_latency_ms": 3570.713499910198,
+    "avg_cost_usd": 0.00044227670454545455
+   }
+  },
+  "hard": {
+   "classic": {
+    "file": "run_20261222T235237Z_classic_hybrid_rerank_golden_hard.json",
+    "git_sha": "b4406d3",
+    "prompt_version": "v2",
+    "overall": {
+     "n": 28,
+     "n_answerable": 24,
+     "n_unanswerable": 4,
+     "keyword_accuracy": 0.20833333333333334,
+     "false_decline_rate": 0.375,
+     "decline_accuracy": 1.0,
+     "retrieval_hit_rate": 0.2916666666666667,
+     "faithfulness": 0.7744444444444445,
+     "context_recall": 0.35694444444444445,
+     "factual_correctness": 0.3229166666666667
+    },
+    "p50_latency_ms": 1426.0230000363663,
+    "avg_cost_usd": 0.00014576875
+   },
+   "agent": {
+    "file": "run_20261223T015104Z_agent_hybrid_rerank_golden_hard.json",
+    "git_sha": "dc33e0e",
+    "prompt_version": "agent_v2+answer_v2",
+    "overall": {
+     "n": 28,
+     "n_answerable": 24,
+     "n_unanswerable": 4,
+     "keyword_accuracy": 0.8333333333333334,
+     "false_decline_rate": 0.08333333333333333,
+     "decline_accuracy": 1.0,
+     "retrieval_hit_rate": 0.875,
+     "faithfulness": 0.8181818181818182,
+     "context_recall": 0.9166666666666666,
+     "factual_correctness": 0.7795833333333333,
+     "avg_tool_calls": 1.0
+    },
+    "p50_latency_ms": 3512.185416650027,
+    "avg_cost_usd": 0.0003861964285714285
+   }
+  }
+ },
+ "questions": [
+  {
+   "id": "q006",
+   "dataset": "golden",
+   "category": "type",
+   "question": "What type is Weedle?",
+   "reference": "Weedle is a Bug/Poison-type Pokémon.",
+   "group": "both_right",
+   "note": "A plain lookup that names the Pokémon and the fact. Both pipelines find Weedle's entry and give the same answer.",
+   "classic": {
+    "answer": "Weedle is a Bug/Poison-type Pokémon [1].",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": 1.0,
+    "factual_correctness": 1.0,
+    "contexts": [
+     "weedle: Often found in forests, eating leaves. It has a sharp venomous stinger on its head. weedle is a Bug/Poison-type Pokémon. weedle is 0.3m tall and weighs 3.2kg. weedle's abilities are Shield Dust and Run Away. weedle's base stats are HP 40, Attack 35, Defense 30, Special Attack 20, Special Defense 20, Speed 50. weedle's notable moves are Bug Bite and Poison Sting. weedle is found in forest habitats. weedle belongs to the Bug egg group. weedle is from Generation I. As a Bug-type, weedle takes extra damage from Flying/Rock/Fire-type moves. As a Bug-type, weedle deals extra damage to Grass/Psychic/Dark-type Pokémon. As a Poison-type, weedle takes extra damage from Ground/Psychic-type moves. As a Poison-type, weedle deals extra damage to Grass/Fairy-type Pokémon. weedle evolves into kakuna (leveling up to level 7).",
+     "weedle (leafgreen Pokedex entry): Often found in forests, eating leaves. It has a sharp stinger on its head that injects poison.",
+     "weedle (blue Pokedex entry): Often found in forests, eating leaves. It has a sharp venomous stinger on its head.",
+     "weedle (red Pokedex entry): Often found in forests, eating leaves. It has a sharp venomous stinger on its head.",
+     "weedle (firered Pokedex entry): Often found in forests and grasslands. It has a sharp, toxic barb of around two inches on top of its head."
+    ],
+    "top_rerank_score": 7.669283390045166
+   },
+   "agent": {
+    "answer": "Weedle is a Bug/Poison-type Pokémon [1].",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": 1.0,
+    "factual_correctness": 1.0,
+    "contexts": [
+     "weedle: Often found in forests, eating leaves. It has a sharp venomous stinger on its head. weedle is a Bug/Poison-type Pokémon. weedle is 0.3m tall and weighs 3.2kg. weedle's abilities are Shield Dust and Run Away. weedle's base stats are HP 40, Attack 35, Defense 30, Special Attack 20, Special Defense 20, Speed 50. weedle's notable moves are Bug Bite and Poison Sting. weedle is found in forest habitats. weedle belongs to the Bug egg group. weedle is from Generation I. As a Bug-type, weedle takes extra damage from Flying/Rock/Fire-type moves. As a Bug-type, weedle deals extra damage to Grass/Psychic/Dark-type Pokémon. As a Poison-type, weedle takes extra damage from Ground/Psychic-type moves. As a Poison-type, weedle deals extra damage to Grass/Fairy-type Pokémon. weedle evolves into kakuna (leveling up to level 7).",
+     "weedle (leafgreen Pokedex entry): Often found in forests, eating leaves. It has a sharp stinger on its head that injects poison.",
+     "weedle (blue Pokedex entry): Often found in forests, eating leaves. It has a sharp venomous stinger on its head.",
+     "weedle (red Pokedex entry): Often found in forests, eating leaves. It has a sharp venomous stinger on its head.",
+     "weedle (firered Pokedex entry): Often found in forests and grasslands. It has a sharp, toxic barb of around two inches on top of its head."
+    ],
+    "tool_calls": [
+     {
+      "name": "search_pokedex",
+      "args": {
+       "query": "Weedle type"
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "h012",
+   "dataset": "hard",
+   "category": "superlative",
+   "question": "Which Generation I Normal-type Pokémon has the highest base HP?",
+   "reference": "Chansey has the highest base HP of the Generation I Normal-types, at 250.",
+   "group": "agent_wins",
+   "note": "Classic picked the highest HP it could see in its five passages: Snorlax, at 160. Chansey has 250, but it wasn't in those passages. The judge scored the answer faithful to its evidence and factually wrong. The agent sorted every Generation I Normal-type by HP instead.",
+   "classic": {
+    "answer": "The Generation I Normal-type Pokémon with the highest base HP is Snorlax, with a base HP of 160 [4].",
+    "declined": false,
+    "keyword_hit": false,
+    "faithfulness": 1.0,
+    "factual_correctness": 0.0,
+    "contexts": [
+     "tauros: When it targets an enemy, it charges furiously while whipping its body with its long tails. tauros is a Normal-type Pokémon. tauros is 1.4m tall and weighs 88.4kg. tauros's abilities are Intimidate, Anger Point, and Sheer Force. tauros's base stats are HP 75, Attack 100, Defense 95, Special Attack 40, Special Defense 70, Speed 110. tauros's notable moves are Giga Impact, Double Edge, Outrage, Thrash, Raging Bull, and Take Down. tauros is found in grassland habitats. tauros belongs to the Ground egg group. tauros is from Generation I. As a Normal-type, tauros takes extra damage from Fighting-type moves.",
+     "kangaskhan: The infant rarely ventures out of its mother's protective pouch until it is 3 years old. kangaskhan is a Normal-type Pokémon. kangaskhan is 2.2m tall and weighs 80.0kg. kangaskhan's abilities are Early Bird, Scrappy, and Inner Focus. kangaskhan's base stats are HP 105, Attack 95, Defense 80, Special Attack 40, Special Defense 80, Speed 90. kangaskhan's notable moves are Last Resort, Outrage, Dynamic Punch, Take Down, Crunch, and Mega Punch. kangaskhan is found in grassland habitats. kangaskhan belongs to the Monster egg group. kangaskhan is from Generation I. As a Normal-type, kangaskhan takes extra damage from Fighting-type moves.",
+     "eevee: Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONEs. eevee is a Normal-type Pokémon. eevee is 0.3m tall and weighs 6.5kg. eevee's abilities are Run Away, Adaptability, and Anticipation. eevee's base stats are HP 55, Attack 55, Defense 50, Special Attack 45, Special Defense 65, Speed 55. eevee's notable moves are Last Resort, Double Edge, Take Down, Bite, Covet, and Swift. eevee is found in urban habitats. eevee belongs to the Ground egg group. eevee is from Generation I. As a Normal-type, eevee takes extra damage from Fighting-type moves. eevee can evolve into vaporeon (using a water stone), jolteon (using a thunder stone), flareon (using a fire stone), espeon (leveling up), umbreon (leveling up), leafeon (leveling up), glaceon (leveling up), or sylveon (leveling up).",
+     "snorlax: Very lazy. Just eats and sleeps. As its rotund bulk builds, it becomes steadily more slothful. snorlax is a Normal-type Pokémon. snorlax is 2.1m tall and weighs 460.0kg. snorlax's abilities are Immunity, Thick Fat, and Gluttony. snorlax's base stats are HP 160, Attack 110, Defense 65, Special Attack 65, Special Defense 110, Speed 30. snorlax's notable moves are Giga Impact, Hyper Beam, Last Resort, Belch, Double Edge, and Superpower. snorlax is found in mountain habitats. snorlax belongs to the Monster egg group. snorlax is from Generation I. As a Normal-type, snorlax takes extra damage from Fighting-type moves. snorlax evolves from munchlax (leveling up).",
+     "persian: Although its fur has many admirers, it is tough to raise as a pet because of its fickle meanness. persian is a Normal-type Pokémon. persian is 1.0m tall and weighs 32.0kg. persian's abilities are Limber, Technician, and Unnerve. persian's base stats are HP 65, Attack 70, Defense 60, Special Attack 65, Special Defense 65, Speed 115. persian's notable moves are Play Rough, Take Down, Power Gem, Night Slash, Slash, and Assurance. persian is found in urban habitats. persian belongs to the Ground egg group. persian is from Generation I. As a Normal-type, persian takes extra damage from Fighting-type moves. persian evolves from meowth (leveling up to level 28)."
+    ],
+    "top_rerank_score": 4.425283908843994
+   },
+   "agent": {
+    "answer": "The Generation I Normal-type Pokémon with the highest base HP is Chansey, with a base HP of 250 [1].",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": 0.5,
+    "factual_correctness": 1.0,
+    "contexts": [
+     "chansey: Normal-type, Generation I; base stats HP 250, Attack 5, Defense 5, Special Attack 35, Special Defense 105, Speed 50; 1.1m tall, 34.6kg; habitat urban; evolution line chansey."
+    ],
+    "tool_calls": [
+     {
+      "name": "query_stats",
+      "args": {
+       "type": "normal",
+       "generation": 1,
+       "sort_by": "hp",
+       "descending": true,
+       "limit": 1
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "h005",
+   "dataset": "hard",
+   "category": "filter",
+   "question": "Which Generation I Rock-type Pokémon have a base Defense above 110?",
+   "reference": "The Generation I Rock-types with base Defense above 110 are Graveler (115), Golem (130), Onix (160), Rhydon (120), and Omastar (125).",
+   "group": "agent_wins",
+   "note": "A filter needs every match, and five passages rarely hold them all. Classic found Golem and nothing else that qualifies. The agent's stats query returned exactly the five Rock-types with Defense above 110.",
+   "classic": {
+    "answer": "The Generation I Rock-type Pokémon that have a base Defense above 110 are:\n\n1. Golem - Base Defense: 130 [2]\n2. Kabutops - Base Defense: 105 [4]\n\nNote that while Kabutops has a base Defense of 105, it does not meet the criteria of being above 110. Therefore, the only relevant answer is Golem.",
+    "declined": false,
+    "keyword_hit": false,
+    "faithfulness": 0.6,
+    "factual_correctness": 0.22,
+    "contexts": [
+     "rhydon: Protected by an armor-like hide, it is capable of living in molten lava of 3,600 degrees. rhydon is a Ground/Rock-type Pokémon. rhydon is 1.9m tall and weighs 120.0kg. rhydon's abilities are Lightning Rod, Rock Head, and Reckless. rhydon's base stats are HP 105, Attack 130, Defense 120, Special Attack 45, Special Defense 45, Speed 40. rhydon's notable moves are Giga Impact, Double Edge, Megahorn, Earthquake, Hammer Arm, and Stone Edge. rhydon is found in rough-terrain habitats. rhydon belongs to the Monster and Ground egg groups. rhydon is from Generation I. As a Ground-type, rhydon takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, rhydon deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. As a Rock-type, rhydon takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, rhydon deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. rhydon evolves from rhyhorn (leveling up to level 42). rhydon evolves into rhyperior (trading).",
+     "golem: Its boulder-like body is extremely hard. It can easily withstand dynamite blasts without damage. golem is a Rock/Ground-type Pokémon. golem is 1.4m tall and weighs 300.0kg. golem's abilities are Rock Head, Sturdy, and Sand Veil. golem's base stats are HP 80, Attack 120, Defense 130, Special Attack 55, Special Defense 65, Speed 45. golem's notable moves are Explosion, Self Destruct, Double Edge, Earthquake, Stone Edge, and Take Down. golem is found in mountain habitats. golem belongs to the Mineral egg group. golem is from Generation I. As a Rock-type, golem takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, golem deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Ground-type, golem takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, golem deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. golem evolves from graveler (trading).",
+     "aerodactyl: A ferocious, pre­ historic POKéMON that goes for the enemy's throat with its serrated saw-like fangs. aerodactyl is a Rock/Flying-type Pokémon. aerodactyl is 1.8m tall and weighs 59.0kg. aerodactyl's abilities are Rock Head, Pressure, and Unnerve. aerodactyl's base stats are HP 80, Attack 105, Defense 65, Special Attack 60, Special Defense 75, Speed 130. aerodactyl's notable moves are Giga Impact, Hyper Beam, Stone Edge, Fly, Take Down, and Crunch. aerodactyl is found in mountain habitats. aerodactyl belongs to the Flying egg group. aerodactyl is from Generation I. As a Rock-type, aerodactyl takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, aerodactyl deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Flying-type, aerodactyl takes extra damage from Rock/Electric/Ice-type moves. As a Flying-type, aerodactyl deals extra damage to Fighting/Bug/Grass-type Pokémon.",
+     "kabutops: Its sleek shape is perfect for swim­ ming. It slashes prey with its claws and drains the body fluids. kabutops is a Rock/Water-type Pokémon. kabutops is 1.3m tall and weighs 40.5kg. kabutops's abilities are Swift Swim, Battle Armor, and Weak Armor. kabutops's base stats are HP 60, Attack 115, Defense 105, Special Attack 65, Special Defense 70, Speed 80. kabutops's notable moves are Hydro Pump, Stone Edge, Liquidation, Leech Life, Rock Slide, and Night Slash. kabutops is found in sea habitats. kabutops belongs to the Water1 and Water3 egg groups. kabutops is from Generation I. As a Rock-type, kabutops takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, kabutops deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Water-type, kabutops takes extra damage from Grass/Electric-type moves. As a Water-type, kabutops deals extra damage to Ground/Rock/Fire-type Pokémon. kabutops evolves from kabuto (leveling up to level 40).",
+     "sudowoodo: Although it always pretends to be a tree, its composi­ tion appears to be closer to a rock than a plant. sudowoodo is a Rock-type Pokémon. sudowoodo is 1.2m tall and weighs 38.0kg. sudowoodo's abilities are Sturdy, Rock Head, and Rattled. sudowoodo's base stats are HP 70, Attack 100, Defense 115, Special Attack 30, Special Defense 65, Speed 30. sudowoodo's notable moves are Head Smash, Double Edge, Wood Hammer, Hammer Arm, Stone Edge, and Slam. sudowoodo is found in forest habitats. sudowoodo belongs to the Mineral egg group. sudowoodo is from Generation II. As a Rock-type, sudowoodo takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, sudowoodo deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. sudowoodo evolves from bonsly (leveling up)."
+    ],
+    "top_rerank_score": 4.08586311340332
+   },
+   "agent": {
+    "answer": "The Generation I Rock-type Pokémon with a base Defense above 110 are:\n\n1. Graveler (Defense 115) [1]\n2. Golem (Defense 130) [2]\n3. Onix (Defense 160) [3]\n4. Rhydon (Defense 120) [4]\n5. Omastar (Defense 125) [5]",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": 1.0,
+    "factual_correctness": 1.0,
+    "contexts": [
+     "graveler: Rock/Ground-type, Generation I; base stats HP 55, Attack 95, Defense 115, Special Attack 45, Special Defense 45, Speed 35; 1.0m tall, 105.0kg; habitat mountain; evolution line geodude -> graveler -> golem.",
+     "golem: Rock/Ground-type, Generation I; base stats HP 80, Attack 120, Defense 130, Special Attack 55, Special Defense 65, Speed 45; 1.4m tall, 300.0kg; habitat mountain; evolution line geodude -> graveler -> golem.",
+     "onix: Rock/Ground-type, Generation I; base stats HP 35, Attack 45, Defense 160, Special Attack 30, Special Defense 45, Speed 70; 8.8m tall, 210.0kg; habitat cave; evolution line onix.",
+     "rhydon: Ground/Rock-type, Generation I; base stats HP 105, Attack 130, Defense 120, Special Attack 45, Special Defense 45, Speed 40; 1.9m tall, 120.0kg; habitat rough-terrain; evolution line rhyhorn -> rhydon.",
+     "omastar: Rock/Water-type, Generation I; base stats HP 70, Attack 60, Defense 125, Special Attack 115, Special Defense 70, Speed 55; 1.0m tall, 35.0kg; habitat sea; evolution line omanyte -> omastar."
+    ],
+    "tool_calls": [
+     {
+      "name": "query_stats",
+      "args": {
+       "type": "rock",
+       "generation": 1,
+       "min_stat": {
+        "stat": "defense",
+        "value": 110
+       }
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "h016",
+   "dataset": "hard",
+   "category": "multi_hop",
+   "question": "Which Pokémon in Gastly's evolution line is the heaviest?",
+   "reference": "Gengar is the heaviest in Gastly's evolution line (Gastly 0.1kg, Haunter 0.1kg, and Gengar 40.5kg).",
+   "group": "agent_wins",
+   "note": "Answering means comparing three weights at once. Classic's passages didn't cover the whole line, so its strict prompt declined. The agent pulled the whole evolution family in one query.",
+   "classic": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": 0.0,
+    "contexts": [
+     "gastly: Almost invisible, this gaseous POKéMON cloaks the target and puts it to sleep without notice. gastly is a Ghost/Poison-type Pokémon. gastly is 1.3m tall and weighs 0.1kg. gastly's ability is Levitate. gastly's base stats are HP 30, Attack 35, Defense 30, Special Attack 100, Special Defense 35, Speed 80. gastly's notable moves are Dream Eater, Dark Pulse, Shadow Ball, Sucker Punch, Hex, and Venoshock. gastly is found in cave habitats. gastly belongs to the Indeterminate egg group. gastly is from Generation I. As a Ghost-type, gastly takes extra damage from Ghost/Dark-type moves. As a Ghost-type, gastly deals extra damage to Ghost/Psychic-type Pokémon. As a Poison-type, gastly takes extra damage from Ground/Psychic-type moves. As a Poison-type, gastly deals extra damage to Grass/Fairy-type Pokémon. gastly evolves into haunter (leveling up to level 25).",
+     "gastly (pearl Pokedex entry): A Pokémon born from poison gases. It defeats even the largest foes by enveloping them in gas.",
+     "gastly (diamond Pokedex entry): This Pokémon’s body is 95% made up of gases, which are blown away by strong gusts of wind.",
+     "gastly (sapphire Pokedex entry): GASTLY is largely composed of gaseous matter. When exposed to a strong wind, the gaseous body quickly dwindles away. Groups of this POKéMON cluster under the eaves of houses to escape the ravages of wind.",
+     "gastly (ruby Pokedex entry): GASTLY is largely composed of gaseous matter. When exposed to a strong wind, the gaseous body quickly dwindles away. Groups of this POKéMON cluster under the eaves of houses to escape the ravages of wind."
+    ],
+    "top_rerank_score": 2.219729423522949
+   },
+   "agent": {
+    "answer": "In Gastly's evolution line, Gengar is the heaviest, weighing 40.5 kg [3].",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": 1.0,
+    "factual_correctness": 0.75,
+    "contexts": [
+     "gastly: Ghost/Poison-type, Generation I; base stats HP 30, Attack 35, Defense 30, Special Attack 100, Special Defense 35, Speed 80; 1.3m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+     "haunter: Ghost/Poison-type, Generation I; base stats HP 45, Attack 50, Defense 45, Special Attack 115, Special Defense 55, Speed 95; 1.6m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+     "gengar: Ghost/Poison-type, Generation I; base stats HP 60, Attack 65, Defense 60, Special Attack 130, Special Defense 75, Speed 110; 1.5m tall, 40.5kg; habitat cave; evolution line gastly -> haunter -> gengar."
+    ],
+    "tool_calls": [
+     {
+      "name": "query_stats",
+      "args": {
+       "evolution_family_of": "Gastly"
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "h020",
+   "dataset": "hard",
+   "category": "paraphrase",
+   "question": "How much does Gengar tip the scales at?",
+   "reference": "Gengar weighs 40.5kg.",
+   "group": "agent_wins",
+   "note": "A reworded question. To the reranker, “tip the scales” doesn't look like weight, so classic's best passage scored below zero and it declined without calling the model. The agent's search didn't pass the relevance check either, so it looked Gengar up in the stats table.",
+   "classic": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": 0.0,
+    "contexts": [],
+    "top_rerank_score": -0.22396260499954224
+   },
+   "agent": {
+    "answer": "Gengar tips the scales at 40.5 kg [3].",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": 1.0,
+    "factual_correctness": 1.0,
+    "contexts": [
+     "gastly: Ghost/Poison-type, Generation I; base stats HP 30, Attack 35, Defense 30, Special Attack 100, Special Defense 35, Speed 80; 1.3m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+     "haunter: Ghost/Poison-type, Generation I; base stats HP 45, Attack 50, Defense 45, Special Attack 115, Special Defense 55, Speed 95; 1.6m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+     "gengar: Ghost/Poison-type, Generation I; base stats HP 60, Attack 65, Defense 60, Special Attack 130, Special Defense 75, Speed 110; 1.5m tall, 40.5kg; habitat cave; evolution line gastly -> haunter -> gengar."
+    ],
+    "tool_calls": [
+     {
+      "name": "search_pokedex",
+      "args": {
+       "query": "Gengar weight"
+      },
+      "has_data": false
+     },
+     {
+      "name": "query_stats",
+      "args": {
+       "evolution_family_of": "Gengar"
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "q079",
+   "dataset": "golden",
+   "category": "unanswerable",
+   "question": "What is the capital of France?",
+   "reference": "I don't have enough information to answer that.",
+   "group": "both_decline",
+   "note": "Nothing in the Pokédex comes close. Classic's best passage scored about −11, so it declined before calling the model. The agent declined without calling a tool.",
+   "classic": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": null,
+    "contexts": [],
+    "top_rerank_score": -10.958660125732422
+   },
+   "agent": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": null,
+    "contexts": [],
+    "tool_calls": []
+   }
+  },
+  {
+   "id": "h026",
+   "dataset": "hard",
+   "category": "unanswerable",
+   "question": "What is Mewtwo's favorite color?",
+   "reference": "I don't have enough information to answer that.",
+   "group": "both_decline",
+   "note": "Mewtwo is in the data, so classic's passages scored well, but none of them mention a favorite color, and its strict prompt declined. The agent declined straight away.",
+   "classic": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": null,
+    "contexts": [
+     "mewtwo (black Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon.",
+     "mewtwo (black-2 Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon.",
+     "mewtwo (white-2 Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon.",
+     "mewtwo (white Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon.",
+     "mewtwo (blue Pokedex entry): It was created by a scientist after years of horrific gene splicing and DNA engineering experiments."
+    ],
+    "top_rerank_score": 3.9760100841522217
+   },
+   "agent": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": null,
+    "contexts": [],
+    "tool_calls": []
+   }
+  },
+  {
+   "id": "q083",
+   "dataset": "golden",
+   "category": "unanswerable",
+   "question": "What is Pikachu's favorite food?",
+   "reference": "I don't have enough information to answer that.",
+   "group": "agent_misses",
+   "note": "The agent's targeted search found a Pokédex line about Pikachu roasting hard berries, and the answer turned “eats” into “favorite”. Classic's passages never included that line, so it declined. It's the one unanswerable question in the 88-question set that the agent answers, in every run.",
+   "classic": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": null,
+    "contexts": [
+     "pikachu (heartgold Pokedex entry): This intelligent Pokémon roasts hard berries with electricity to make them tender enough to eat.",
+     "pikachu (gold Pokedex entry): This intelligent POKéMON roasts hard BERRIES with electricity to make them tender enough to eat.",
+     "muk (sapphire Pokedex entry): This POKéMON’s favorite food is anything that is repugnantly filthy. In dirty towns where people think nothing of throwing away litter on the streets, MUK are certain to gather.",
+     "pikachu (diamond Pokedex entry): It lives in forests with others. It stores electricity in the pouches on its cheeks.",
+     "pikachu: When several of these POKéMON gather, their electricity could build and cause lightning storms. pikachu is an Electric-type Pokémon. pikachu is 0.4m tall and weighs 6.0kg. pikachu's abilities are Static and Lightning Rod. pikachu's base stats are HP 35, Attack 55, Defense 40, Special Attack 50, Special Defense 50, Speed 90. pikachu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Wild Charge, and Discharge. pikachu is found in forest habitats. pikachu belongs to the Ground and Fairy egg groups. pikachu is from Generation I. As an Electric-type, pikachu takes extra damage from Ground-type moves. As an Electric-type, pikachu deals extra damage to Flying/Water-type Pokémon. pikachu evolves from pichu (leveling up). pikachu evolves into raichu (using a thunder stone)."
+    ],
+    "top_rerank_score": 4.268722057342529
+   },
+   "agent": {
+    "answer": "Pikachu's favorite food is hard berries, which it roasts with electricity to make them tender enough to eat [1][2].",
+    "declined": false,
+    "keyword_hit": true,
+    "faithfulness": null,
+    "factual_correctness": null,
+    "contexts": [
+     "pikachu (heartgold Pokedex entry): This intelligent Pokémon roasts hard berries with electricity to make them tender enough to eat.",
+     "pikachu (gold Pokedex entry): This intelligent POKéMON roasts hard BERRIES with electricity to make them tender enough to eat.",
+     "muk (sapphire Pokedex entry): This POKéMON’s favorite food is anything that is repugnantly filthy. In dirty towns where people think nothing of throwing away litter on the streets, MUK are certain to gather.",
+     "pikachu (diamond Pokedex entry): It lives in forests with others. It stores electricity in the pouches on its cheeks.",
+     "pikachu: When several of these POKéMON gather, their electricity could build and cause lightning storms. pikachu is an Electric-type Pokémon. pikachu is 0.4m tall and weighs 6.0kg. pikachu's abilities are Static and Lightning Rod. pikachu's base stats are HP 35, Attack 55, Defense 40, Special Attack 50, Special Defense 50, Speed 90. pikachu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Wild Charge, and Discharge. pikachu is found in forest habitats. pikachu belongs to the Ground and Fairy egg groups. pikachu is from Generation I. As an Electric-type, pikachu takes extra damage from Ground-type moves. As an Electric-type, pikachu deals extra damage to Flying/Water-type Pokémon. pikachu evolves from pichu (leveling up). pikachu evolves into raichu (using a thunder stone)."
+    ],
+    "tool_calls": [
+     {
+      "name": "search_pokedex",
+      "args": {
+       "query": "Pikachu favorite food"
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "h001",
+   "dataset": "hard",
+   "category": "filter",
+   "question": "Which Generation I Fire-type Pokémon have a base Speed above 90?",
+   "reference": "The Generation I Fire-types with base Speed above 90 are Charizard (100), Ninetales (100), Arcanine (95), Rapidash (105), and Magmar (93).",
+   "group": "agent_misses",
+   "note": "The stats query returned exactly the right five Pokémon, and the answer step listed only three of them, in both runs. Exact data doesn't help if the model copies it imperfectly. Classic did worse: it found only Rapidash.",
+   "classic": {
+    "answer": "The Generation I Fire-type Pokémon that have a base Speed above 90 are:\n\n1. Moltres (base Speed 90)\n2. Rapidash (base Speed 105)\n\nSince Moltres has a base Speed of 90, it does not meet the criterion of being above 90. Therefore, the only Generation I Fire-type Pokémon with a base Speed above 90 is Rapidash.",
+    "declined": false,
+    "keyword_hit": false,
+    "faithfulness": 0.8,
+    "factual_correctness": 0.22,
+    "contexts": [
+     "moltres: Known as the legendary bird of fire. Every flap of its wings creates a dazzling flash of flames. moltres is a Fire/Flying-type Pokémon. moltres is 2.0m tall and weighs 60.0kg. moltres's abilities are Pressure and Flame Body. moltres's base stats are HP 90, Attack 100, Defense 90, Special Attack 125, Special Defense 85, Speed 90. moltres's notable moves are Sky Attack, Burn Up, Overheat, Solar Beam, Hurricane, and Heat Wave. moltres is found in rare habitats. moltres belongs to the No Eggs egg group. moltres is from Generation I. As a Fire-type, moltres takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, moltres deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. As a Flying-type, moltres takes extra damage from Rock/Electric/Ice-type moves. As a Flying-type, moltres deals extra damage to Fighting/Bug/Grass-type Pokémon.",
+     "ponyta: Its hooves are 10 times harder than diamonds. It can trample anything completely flat in little time. ponyta is a Fire-type Pokémon. ponyta is 1.0m tall and weighs 30.0kg. ponyta's abilities are Run Away, Flash Fire, and Flame Body. ponyta's base stats are HP 50, Attack 85, Defense 55, Special Attack 65, Special Defense 65, Speed 90. ponyta's notable moves are Double Edge, Flare Blitz, Fire Blast, Inferno, Take Down, and Bounce. ponyta is found in grassland habitats. ponyta belongs to the Ground egg group. ponyta is from Generation I. As a Fire-type, ponyta takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, ponyta deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. ponyta evolves into rapidash (leveling up to level 40).",
+     "flareon: When storing thermal energy in its body, its temperature could soar to over 1600 degrees. flareon is a Fire-type Pokémon. flareon is 0.9m tall and weighs 25.0kg. flareon's abilities are Flash Fire and Guts. flareon's base stats are HP 65, Attack 130, Defense 60, Special Attack 95, Special Defense 110, Speed 65. flareon's notable moves are Last Resort, Double Edge, Flare Blitz, Fire Blast, Flamethrower, and Take Down. flareon is found in urban habitats. flareon belongs to the Ground egg group. flareon is from Generation I. As a Fire-type, flareon takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, flareon deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. flareon evolves from eevee (using a fire stone).",
+     "rapidash: Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it. rapidash is a Fire-type Pokémon. rapidash is 1.7m tall and weighs 95.0kg. rapidash's abilities are Run Away, Flash Fire, and Flame Body. rapidash's base stats are HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105. rapidash's notable moves are Double Edge, Flare Blitz, Megahorn, Fire Blast, Inferno, and Take Down. rapidash is found in grassland habitats. rapidash belongs to the Ground egg group. rapidash is from Generation I. As a Fire-type, rapidash takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, rapidash deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. rapidash evolves from ponyta (leveling up to level 40).",
+     "typhlosion: If its rage peaks, it becomes so hot that anything that touches it will instantly go up in flames. typhlosion is a Fire-type Pokémon. typhlosion is 1.7m tall and weighs 79.5kg. typhlosion's abilities are Blaze and Flash Fire. typhlosion's base stats are HP 78, Attack 84, Defense 78, Special Attack 109, Special Defense 85, Speed 100. typhlosion's notable moves are Eruption, Burn Up, Overheat, Double Edge, Inferno, and Flamethrower. typhlosion is found in grassland habitats. typhlosion belongs to the Ground egg group. typhlosion is from Generation II. As a Fire-type, typhlosion takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, typhlosion deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. typhlosion evolves from quilava (leveling up to level 36)."
+    ],
+    "top_rerank_score": 4.711183547973633
+   },
+   "agent": {
+    "answer": "The Generation I Fire-type Pokémon that have a base Speed above 90 are:\n\n1. Charizard (Speed 100) [1]\n2. Ninetales (Speed 100) [2]\n3. Rapidash (Speed 105) [4]",
+    "declined": false,
+    "keyword_hit": false,
+    "faithfulness": 1.0,
+    "factual_correctness": 0.75,
+    "contexts": [
+     "charizard: Fire/Flying-type, Generation I; base stats HP 78, Attack 84, Defense 78, Special Attack 109, Special Defense 85, Speed 100; 1.7m tall, 90.5kg; habitat mountain; evolution line charmander -> charmeleon -> charizard.",
+     "ninetales: Fire-type, Generation I; base stats HP 73, Attack 76, Defense 75, Special Attack 81, Special Defense 100, Speed 100; 1.1m tall, 19.9kg; habitat grassland; evolution line vulpix -> ninetales.",
+     "arcanine: Fire-type, Generation I; base stats HP 90, Attack 110, Defense 80, Special Attack 100, Special Defense 80, Speed 95; 1.9m tall, 155.0kg; habitat grassland; evolution line growlithe -> arcanine.",
+     "rapidash: Fire-type, Generation I; base stats HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105; 1.7m tall, 95.0kg; habitat grassland; evolution line ponyta -> rapidash.",
+     "magmar: Fire-type, Generation I; base stats HP 65, Attack 95, Defense 57, Special Attack 100, Special Defense 85, Speed 93; 1.3m tall, 44.5kg; habitat mountain; evolution line magmar."
+    ],
+    "tool_calls": [
+     {
+      "name": "query_stats",
+      "args": {
+       "type": "fire",
+       "generation": 1,
+       "min_stat": {
+        "stat": "speed",
+        "value": 90
+       }
+      },
+      "has_data": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "h019",
+   "dataset": "hard",
+   "category": "paraphrase",
+   "question": "What's Pikachu's kryptonite?",
+   "reference": "Pikachu takes extra damage from Ground-type moves.",
+   "group": "agent_misses",
+   "note": "The agent searched for Pikachu's weaknesses, which is the right idea. But its search results are checked against the original question, so it can't rephrase its way past the relevance check, and the reranker doesn't know kryptonite means weakness. Here that safeguard blocked a fair rephrase.",
+   "classic": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": 0.0,
+    "contexts": [],
+    "top_rerank_score": -0.3288198411464691
+   },
+   "agent": {
+    "answer": "I don't have enough information to answer that.",
+    "declined": true,
+    "keyword_hit": false,
+    "faithfulness": null,
+    "factual_correctness": 0.0,
+    "contexts": [],
+    "tool_calls": [
+     {
+      "name": "search_pokedex",
+      "args": {
+       "query": "Pikachu weaknesses"
+      },
+      "has_data": false
+     },
+     {
+      "name": "search_pokedex",
+      "args": {
+       "query": "Pikachu type"
+      },
+      "has_data": false
+     }
+    ]
+   }
+  }
+ ]
+}

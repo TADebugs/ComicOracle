@@ -72,3 +72,48 @@ def trace_qa_request(
                     pass
     except Exception:
         logger.warning("Langfuse tracing failed; continuing without a trace", exc_info=True)
+
+
+AGENT_TRACE_NAME = "answer_with_agent"
+
+
+def trace_agent_request(
+    langfuse_client: Any,
+    question: str,
+    tool_calls: list[dict[str, Any]],
+    answer: str,
+    token_usage: dict[str, int] | None,
+    model: str | None = None,
+) -> None:
+    """One root span per agent request, one tool span per tool call, one generation span
+    carrying the summed token usage. Best-effort, like trace_qa_request."""
+    if langfuse_client is None:
+        return
+
+    try:
+        with langfuse_client.start_as_current_observation(
+            name=AGENT_TRACE_NAME,
+            as_type="agent",
+            input={"question": question},
+            output={"answer": answer},
+            metadata={"tool_call_count": len(tool_calls)},
+        ):
+            for call in tool_calls:
+                with langfuse_client.start_as_current_observation(
+                    name=call["name"],
+                    as_type="tool",
+                    input=call["args"],
+                    output={"has_data": call["has_data"]},
+                ):
+                    pass
+            with langfuse_client.start_as_current_observation(
+                name="generation",
+                as_type="generation",
+                input={"question": question},
+                output=answer,
+                usage_details=token_usage,
+                model=model,
+            ):
+                pass
+    except Exception:
+        logger.warning("Langfuse tracing failed; continuing without a trace", exc_info=True)

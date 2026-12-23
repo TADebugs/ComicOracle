@@ -1,0 +1,935 @@
+{
+  "run_id": "20261222T235018Z",
+  "git_sha": "02a3840",
+  "duration_s": 136.3,
+  "config": {
+    "dataset": "eval/golden_hard.json",
+    "pipeline": "classic",
+    "retrieval_mode": "hybrid",
+    "generator_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "prompt_version": "v2",
+    "retrieval_k": 15,
+    "rerank_k": 5,
+    "rerank_confidence_threshold": 0.0
+  },
+  "summary": {
+    "overall": {
+      "n": 28,
+      "n_answerable": 24,
+      "n_unanswerable": 4,
+      "keyword_accuracy": 0.2916666666666667,
+      "false_decline_rate": 0.375,
+      "decline_accuracy": 1.0,
+      "retrieval_hit_rate": 0.375,
+      "faithfulness": 0.8266666666666667,
+      "context_recall": 0.4097222222222222,
+      "factual_correctness": 0.38125
+    },
+    "by_category": {
+      "filter": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.0,
+        "false_decline_rate": 0.3333333333333333,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.0,
+        "faithfulness": 0.95,
+        "context_recall": 0.1388888888888889,
+        "factual_correctness": 0.36833333333333335
+      },
+      "superlative": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.3333333333333333,
+        "false_decline_rate": 0.3333333333333333,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.3333333333333333,
+        "faithfulness": 0.5,
+        "context_recall": 0.3333333333333333,
+        "factual_correctness": 0.3333333333333333
+      },
+      "multi_hop": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.16666666666666666,
+        "false_decline_rate": 0.6666666666666666,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.16666666666666666,
+        "faithfulness": 0.8,
+        "context_recall": 0.3333333333333333,
+        "factual_correctness": 0.21166666666666667
+      },
+      "paraphrase": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.6666666666666666,
+        "false_decline_rate": 0.16666666666666666,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 0.8333333333333334,
+        "factual_correctness": 0.6116666666666667
+      },
+      "unanswerable": {
+        "n": 4,
+        "n_answerable": 0,
+        "n_unanswerable": 4,
+        "keyword_accuracy": null,
+        "false_decline_rate": null,
+        "decline_accuracy": 1.0,
+        "retrieval_hit_rate": null,
+        "faithfulness": null,
+        "context_recall": null,
+        "factual_correctness": null
+      }
+    }
+  },
+  "performance": {
+    "total_requests": 28,
+    "p50_latency_ms": 1322.5679374299943,
+    "p95_latency_ms": 2241.0200419835746,
+    "avg_cost_usd": 0.00012207857142857142,
+    "citation_coverage_pct": 100.0,
+    "failure_rate_pct": 0.0
+  },
+  "ragas_error_count": 0,
+  "rows": [
+    {
+      "id": "h001",
+      "category": "filter",
+      "question": "Which Generation I Fire-type Pokémon have a base Speed above 90?",
+      "target_pokemon": [
+        "charizard",
+        "ninetales",
+        "arcanine",
+        "rapidash",
+        "magmar"
+      ],
+      "reference": "The Generation I Fire-types with base Speed above 90 are Charizard (100), Ninetales (100), Arcanine (95), Rapidash (105), and Magmar (93).",
+      "expected_keywords": [
+        "Charizard",
+        "Ninetales",
+        "Arcanine",
+        "Rapidash",
+        "Magmar"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Fire-type Pokémon with a base Speed above 90 are:\n\n1. Ninetales: Base Speed 100 [1].\n2. Rapidash: Base Speed 105 [3].",
+      "contexts": [
+        "ninetales: Very smart and very vengeful. Grabbing one of its many tails could result in a 1000-year curse. ninetales is a Fire-type Pokémon. ninetales is 1.1m tall and weighs 19.9kg. ninetales's abilities are Flash Fire and Drought. ninetales's base stats are HP 73, Attack 76, Defense 75, Special Attack 81, Special Defense 100, Speed 100. ninetales's notable moves are Fire Blast, Inferno, Flamethrower, Extrasensory, Hex, and Flame Wheel. ninetales is found in grassland habitats. ninetales belongs to the Ground egg group. ninetales is from Generation I. As a Fire-type, ninetales takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, ninetales deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. ninetales evolves from vulpix (using a fire stone).",
+        "flareon: When storing thermal energy in its body, its temperature could soar to over 1600 degrees. flareon is a Fire-type Pokémon. flareon is 0.9m tall and weighs 25.0kg. flareon's abilities are Flash Fire and Guts. flareon's base stats are HP 65, Attack 130, Defense 60, Special Attack 95, Special Defense 110, Speed 65. flareon's notable moves are Last Resort, Double Edge, Flare Blitz, Fire Blast, Flamethrower, and Take Down. flareon is found in urban habitats. flareon belongs to the Ground egg group. flareon is from Generation I. As a Fire-type, flareon takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, flareon deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. flareon evolves from eevee (using a fire stone).",
+        "rapidash: Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it. rapidash is a Fire-type Pokémon. rapidash is 1.7m tall and weighs 95.0kg. rapidash's abilities are Run Away, Flash Fire, and Flame Body. rapidash's base stats are HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105. rapidash's notable moves are Double Edge, Flare Blitz, Megahorn, Fire Blast, Inferno, and Take Down. rapidash is found in grassland habitats. rapidash belongs to the Ground egg group. rapidash is from Generation I. As a Fire-type, rapidash takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, rapidash deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. rapidash evolves from ponyta (leveling up to level 40).",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "rapidash (soulsilver Pokedex entry): With incredible acceleration, it reaches its top speed of 150 mph after running just 10 steps."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 1.0,
+      "context_recall": 0.3333333333333333,
+      "factual_correctness": 0.57,
+      "ragas_errors": []
+    },
+    {
+      "id": "h002",
+      "category": "filter",
+      "question": "Which Generation I Electric-type Pokémon have a base Special Attack above 100?",
+      "target_pokemon": [
+        "magneton",
+        "jolteon",
+        "zapdos"
+      ],
+      "reference": "The Generation I Electric-types with base Special Attack above 100 are Magneton (120), Jolteon (110), and Zapdos (125).",
+      "expected_keywords": [
+        "Magneton",
+        "Jolteon",
+        "Zapdos"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "electrode: It stores electric energy under very high pressure. It often explodes with little or no provocation. electrode is an Electric-type Pokémon. electrode is 1.2m tall and weighs 66.6kg. electrode's abilities are Soundproof, Static, and Aftermath. electrode's base stats are HP 60, Attack 50, Defense 70, Special Attack 80, Special Defense 80, Speed 150. electrode's notable moves are Explosion, Self Destruct, Thunderbolt, Discharge, Spark, and Swift. electrode is found in urban habitats. electrode belongs to the Mineral egg group. electrode is from Generation I. As an Electric-type, electrode takes extra damage from Ground-type moves. As an Electric-type, electrode deals extra damage to Flying/Water-type Pokémon. electrode evolves from voltorb (leveling up to level 30).",
+        "jolteon: It accumulates negative ions in the atmosphere to blast out 10000- volt lightning bolts. jolteon is an Electric-type Pokémon. jolteon is 0.8m tall and weighs 24.5kg. jolteon's abilities are Volt Absorb and Quick Feet. jolteon's base stats are HP 65, Attack 65, Defense 60, Special Attack 110, Special Defense 95, Speed 130. jolteon's notable moves are Last Resort, Double Edge, Thunder, Take Down, Thunderbolt, and Discharge. jolteon is found in urban habitats. jolteon belongs to the Ground egg group. jolteon is from Generation I. As an Electric-type, jolteon takes extra damage from Ground-type moves. As an Electric-type, jolteon deals extra damage to Flying/Water-type Pokémon. jolteon evolves from eevee (using a thunder stone).",
+        "pikachu: When several of these POKéMON gather, their electricity could build and cause lightning storms. pikachu is an Electric-type Pokémon. pikachu is 0.4m tall and weighs 6.0kg. pikachu's abilities are Static and Lightning Rod. pikachu's base stats are HP 35, Attack 55, Defense 40, Special Attack 50, Special Defense 50, Speed 90. pikachu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Wild Charge, and Discharge. pikachu is found in forest habitats. pikachu belongs to the Ground and Fairy egg groups. pikachu is from Generation I. As an Electric-type, pikachu takes extra damage from Ground-type moves. As an Electric-type, pikachu deals extra damage to Flying/Water-type Pokémon. pikachu evolves from pichu (leveling up). pikachu evolves into raichu (using a thunder stone).",
+        "voltorb: Usually found in power plants. Easily mistaken for a POKé BALL, they have zapped many people. voltorb is an Electric-type Pokémon. voltorb is 0.5m tall and weighs 10.4kg. voltorb's abilities are Soundproof, Static, and Aftermath. voltorb's base stats are HP 40, Attack 30, Defense 50, Special Attack 55, Special Defense 55, Speed 100. voltorb's notable moves are Explosion, Self Destruct, Thunderbolt, Discharge, Spark, and Swift. voltorb is found in urban habitats. voltorb belongs to the Mineral egg group. voltorb is from Generation I. As an Electric-type, voltorb takes extra damage from Ground-type moves. As an Electric-type, voltorb deals extra damage to Flying/Water-type Pokémon. voltorb evolves into electrode (leveling up to level 30).",
+        "pichu: It is not yet skilled at storing electricity. It may send out a jolt if amused or startled. pichu is an Electric-type Pokémon. pichu is 0.3m tall and weighs 2.0kg. pichu's abilities are Static and Lightning Rod. pichu's base stats are HP 20, Attack 40, Defense 15, Special Attack 35, Special Defense 35, Speed 60. pichu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Spark, and Swift. pichu is found in forest habitats. pichu belongs to the No Eggs egg group. pichu is from Generation II. As an Electric-type, pichu takes extra damage from Ground-type moves. As an Electric-type, pichu deals extra damage to Flying/Water-type Pokémon. pichu evolves into pikachu (leveling up)."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h003",
+      "category": "filter",
+      "question": "Which Generation I Grass-type Pokémon have a base Attack above 90?",
+      "target_pokemon": [
+        "parasect",
+        "victreebel",
+        "exeggutor"
+      ],
+      "reference": "The Generation I Grass-types with base Attack above 90 are Parasect (95), Victreebel (105), and Exeggutor (95).",
+      "expected_keywords": [
+        "Parasect",
+        "Victreebel",
+        "Exeggutor"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "meganium: The aroma that rises from its petals contains a substance that calms aggressive feelings. meganium is a Grass-type Pokémon. meganium is 1.8m tall and weighs 100.5kg. meganium's abilities are Overgrow and Leaf Guard. meganium's base stats are HP 80, Attack 82, Defense 100, Special Attack 83, Special Defense 100, Speed 80. meganium's notable moves are Leaf Storm, Petal Dance, Solar Beam, Leaf Blade, Petal Blizzard, and Body Slam. meganium is found in grassland habitats. meganium belongs to the Monster and Plant egg groups. meganium is from Generation II. As a Grass-type, meganium takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, meganium deals extra damage to Ground/Rock/Water-type Pokémon. meganium evolves from bayleef (leveling up to level 32).",
+        "bulbasaur: A strange seed was planted on its back at birth. The plant sprouts and grows with this POKéMON. bulbasaur is a Grass/Poison-type Pokémon. bulbasaur is 0.7m tall and weighs 6.9kg. bulbasaur's abilities are Overgrow and Chlorophyll. bulbasaur's base stats are HP 45, Attack 49, Defense 49, Special Attack 65, Special Defense 65, Speed 45. bulbasaur's notable moves are Double Edge, Power Whip, Solar Beam, Sludge Wave, Take Down, and Seed Bomb. bulbasaur is found in grassland habitats. bulbasaur belongs to the Monster and Plant egg groups. bulbasaur is from Generation I. As a Grass-type, bulbasaur takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, bulbasaur deals extra damage to Ground/Rock/Water-type Pokémon. As a Poison-type, bulbasaur takes extra damage from Ground/Psychic-type moves. As a Poison-type, bulbasaur deals extra damage to Grass/Fairy-type Pokémon. bulbasaur evolves into ivysaur (leveling up to level 16).",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "ivysaur: When the bulb on its back grows large, it appears to lose the ability to stand on its hind legs. ivysaur is a Grass/Poison-type Pokémon. ivysaur is 1.0m tall and weighs 13.0kg. ivysaur's abilities are Overgrow and Chlorophyll. ivysaur's base stats are HP 60, Attack 62, Defense 63, Special Attack 80, Special Defense 80, Speed 60. ivysaur's notable moves are Double Edge, Power Whip, Solar Beam, Sludge Wave, Take Down, and Seed Bomb. ivysaur is found in grassland habitats. ivysaur belongs to the Monster and Plant egg groups. ivysaur is from Generation I. As a Grass-type, ivysaur takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, ivysaur deals extra damage to Ground/Rock/Water-type Pokémon. As a Poison-type, ivysaur takes extra damage from Ground/Psychic-type moves. As a Poison-type, ivysaur deals extra damage to Grass/Fairy-type Pokémon. ivysaur evolves from bulbasaur (leveling up to level 16). ivysaur evolves into venusaur (leveling up to level 32).",
+        "bellossom: BELLOSSOM gather at times and appear to dance. They say that the dance is a ritual to summon the sun. bellossom is a Grass-type Pokémon. bellossom is 0.4m tall and weighs 5.8kg. bellossom's abilities are Chlorophyll and Healer. bellossom's base stats are HP 75, Attack 80, Defense 95, Special Attack 90, Special Defense 100, Speed 50. bellossom's notable moves are Leaf Storm, Petal Dance, Solar Beam, Moonblast, Leaf Blade, and Petal Blizzard. bellossom is found in grassland habitats. bellossom belongs to the Plant egg group. bellossom is from Generation II. As a Grass-type, bellossom takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, bellossom deals extra damage to Ground/Rock/Water-type Pokémon. bellossom evolves from gloom (using a sun stone)."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h004",
+      "category": "filter",
+      "question": "Which Generation I Psychic-type Pokémon have a base Speed above 100?",
+      "target_pokemon": [
+        "kadabra",
+        "alakazam",
+        "starmie",
+        "mewtwo"
+      ],
+      "reference": "The Generation I Psychic-types with base Speed above 100 are Kadabra (105), Alakazam (120), Starmie (115), and Mewtwo (130).",
+      "expected_keywords": [
+        "Kadabra",
+        "Alakazam",
+        "Starmie",
+        "Mewtwo"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Psychic-type Pokémon with a base Speed above 100 are:\n\n1. Mewtwo (base Speed 130) [2].\n2. Alakazam (base Speed 120) [3].",
+      "contexts": [
+        "mew: So rare that it is still said to be a mirage by many experts. Only a few people have seen it worldwide. mew is a Psychic-type Pokémon. mew is 0.4m tall and weighs 4.0kg. mew's ability is Synchronize. mew's base stats are HP 100, Attack 100, Defense 100, Special Attack 100, Special Defense 100, Speed 100. mew's notable moves are Psychic, Aura Sphere, Mega Punch, Ancient Power, Swift, and Confusion. mew is found in rare habitats. mew belongs to the No Eggs egg group. mew is from Generation I. As a Psychic-type, mew takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, mew deals extra damage to Fighting/Poison-type Pokémon.",
+        "mewtwo: It was created by a scientist after years of horrific gene splicing and DNA engineering experiments. mewtwo is a Psychic-type Pokémon. mewtwo is 2.0m tall and weighs 122.0kg. mewtwo's abilities are Pressure and Unnerve. mewtwo's base stats are HP 106, Attack 110, Defense 90, Special Attack 154, Special Defense 90, Speed 130. mewtwo's notable moves are Future Sight, Psystrike, Psychic, Aura Sphere, Psycho Cut, and Psybeam. mewtwo is found in rare habitats. mewtwo belongs to the No Eggs egg group. mewtwo is from Generation I. As a Psychic-type, mewtwo takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, mewtwo deals extra damage to Fighting/Poison-type Pokémon.",
+        "alakazam: Its brain can out­ perform a super­ computer. Its intelligence quotient is said to be 5,000. alakazam is a Psychic-type Pokémon. alakazam is 1.5m tall and weighs 48.0kg. alakazam's abilities are Synchronize, Inner Focus, and Magic Guard. alakazam's base stats are HP 55, Attack 50, Defense 45, Special Attack 135, Special Defense 95, Speed 120. alakazam's notable moves are Future Sight, Psychic, Psyshock, Zen Headbutt, Psycho Cut, and Psybeam. alakazam is found in urban habitats. alakazam belongs to the Humanshape egg group. alakazam is from Generation I. As a Psychic-type, alakazam takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, alakazam deals extra damage to Fighting/Poison-type Pokémon. alakazam evolves from kadabra (trading).",
+        "espeon: It uses the fine hair that covers its body to sense air currents and predict its ene­ my's actions. espeon is a Psychic-type Pokémon. espeon is 0.9m tall and weighs 26.5kg. espeon's abilities are Synchronize and Magic Bounce. espeon's base stats are HP 65, Attack 65, Defense 60, Special Attack 130, Special Defense 95, Speed 110. espeon's notable moves are Last Resort, Double Edge, Future Sight, Psychic, Take Down, and Psybeam. espeon is found in urban habitats. espeon belongs to the Ground egg group. espeon is from Generation II. As a Psychic-type, espeon takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, espeon deals extra damage to Fighting/Poison-type Pokémon. espeon evolves from eevee (leveling up).",
+        "rapidash (soulsilver Pokedex entry): With incredible acceleration, it reaches its top speed of 150 mph after running just 10 steps."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 1.0,
+      "context_recall": 0.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": []
+    },
+    {
+      "id": "h005",
+      "category": "filter",
+      "question": "Which Generation I Rock-type Pokémon have a base Defense above 110?",
+      "target_pokemon": [
+        "graveler",
+        "golem",
+        "onix",
+        "rhydon",
+        "omastar"
+      ],
+      "reference": "The Generation I Rock-types with base Defense above 110 are Graveler (115), Golem (130), Onix (160), Rhydon (120), and Omastar (125).",
+      "expected_keywords": [
+        "Graveler",
+        "Golem",
+        "Onix",
+        "Rhydon",
+        "Omastar"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Rock-type Pokémon with a base Defense above 110 are:\n\n1. Rhydon (base Defense 120) [2].\n2. Geodude (base Defense 100) does not qualify.\n\nTherefore, the only one that fits the criteria is Rhydon.",
+      "contexts": [
+        "sudowoodo: Although it always pretends to be a tree, its composi­ tion appears to be closer to a rock than a plant. sudowoodo is a Rock-type Pokémon. sudowoodo is 1.2m tall and weighs 38.0kg. sudowoodo's abilities are Sturdy, Rock Head, and Rattled. sudowoodo's base stats are HP 70, Attack 100, Defense 115, Special Attack 30, Special Defense 65, Speed 30. sudowoodo's notable moves are Head Smash, Double Edge, Wood Hammer, Hammer Arm, Stone Edge, and Slam. sudowoodo is found in forest habitats. sudowoodo belongs to the Mineral egg group. sudowoodo is from Generation II. As a Rock-type, sudowoodo takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, sudowoodo deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. sudowoodo evolves from bonsly (leveling up).",
+        "rhydon: Protected by an armor-like hide, it is capable of living in molten lava of 3,600 degrees. rhydon is a Ground/Rock-type Pokémon. rhydon is 1.9m tall and weighs 120.0kg. rhydon's abilities are Lightning Rod, Rock Head, and Reckless. rhydon's base stats are HP 105, Attack 130, Defense 120, Special Attack 45, Special Defense 45, Speed 40. rhydon's notable moves are Giga Impact, Double Edge, Megahorn, Earthquake, Hammer Arm, and Stone Edge. rhydon is found in rough-terrain habitats. rhydon belongs to the Monster and Ground egg groups. rhydon is from Generation I. As a Ground-type, rhydon takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, rhydon deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. As a Rock-type, rhydon takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, rhydon deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. rhydon evolves from rhyhorn (leveling up to level 42). rhydon evolves into rhyperior (trading).",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "geodude: Found in fields and mountains. Mistaking them for boulders, people often step or trip on them. geodude is a Rock/Ground-type Pokémon. geodude is 0.4m tall and weighs 20.0kg. geodude's abilities are Rock Head, Sturdy, and Sand Veil. geodude's base stats are HP 40, Attack 80, Defense 100, Special Attack 30, Special Defense 30, Speed 20. geodude's notable moves are Explosion, Self Destruct, Double Edge, Earthquake, Stone Edge, and Take Down. geodude is found in mountain habitats. geodude belongs to the Mineral egg group. geodude is from Generation I. As a Rock-type, geodude takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, geodude deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Ground-type, geodude takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, geodude deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. geodude evolves into graveler (leveling up to level 25).",
+        "rhyhorn: Its massive bones are 1000 times harder than human bones. It can easily knock a trailer flying. rhyhorn is a Ground/Rock-type Pokémon. rhyhorn is 1.0m tall and weighs 115.0kg. rhyhorn's abilities are Lightning Rod, Rock Head, and Reckless. rhyhorn's base stats are HP 80, Attack 85, Defense 95, Special Attack 30, Special Defense 30, Speed 25. rhyhorn's notable moves are Giga Impact, Double Edge, Megahorn, Earthquake, Stone Edge, and High Horsepower. rhyhorn is found in rough-terrain habitats. rhyhorn belongs to the Monster and Ground egg groups. rhyhorn is from Generation I. As a Ground-type, rhyhorn takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, rhyhorn deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. As a Rock-type, rhyhorn takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, rhyhorn deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. rhyhorn evolves into rhydon (leveling up to level 42)."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 0.8,
+      "context_recall": 0.0,
+      "factual_correctness": 0.22,
+      "ragas_errors": []
+    },
+    {
+      "id": "h006",
+      "category": "filter",
+      "question": "Which Generation I Poison-type Pokémon have a base Attack above 100?",
+      "target_pokemon": [
+        "nidoking",
+        "victreebel",
+        "muk"
+      ],
+      "reference": "The Generation I Poison-types with base Attack above 100 are Nidoking (102), Victreebel (105), and Muk (105).",
+      "expected_keywords": [
+        "Nidoking",
+        "Victreebel",
+        "Muk"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Poison-type Pokémon with a base Attack above 100 is muk, which has a base Attack of 105 [1].",
+      "contexts": [
+        "muk: Thickly covered with a filthy, vile sludge. It is so toxic, even its footprints contain poison. muk is a Poison-type Pokémon. muk is 1.2m tall and weighs 30.0kg. muk's abilities are Stench, Sticky Hold, and Poison Touch. muk's base stats are HP 105, Attack 105, Defense 75, Special Attack 65, Special Defense 100, Speed 50. muk's notable moves are Belch, Gunk Shot, Moonblast, Sludge Wave, Sludge Bomb, and Mud Bomb. muk is found in urban habitats. muk belongs to the Indeterminate egg group. muk is from Generation I. As a Poison-type, muk takes extra damage from Ground/Psychic-type moves. As a Poison-type, muk deals extra damage to Grass/Fairy-type Pokémon. muk evolves from grimer (leveling up to level 38).",
+        "weezing: Where two kinds of poison gases meet, 2 KOFFINGs can fuse into a WEEZING over many years. weezing is a Poison-type Pokémon. weezing is 1.2m tall and weighs 9.5kg. weezing's abilities are Levitate, Neutralizing Gas, and Stench. weezing's base stats are HP 65, Attack 90, Defense 120, Special Attack 85, Special Defense 70, Speed 60. weezing's notable moves are Explosion, Self Destruct, Belch, Heat Wave, Sludge Bomb, and Psybeam. weezing is found in urban habitats. weezing belongs to the Indeterminate egg group. weezing is from Generation I. As a Poison-type, weezing takes extra damage from Ground/Psychic-type moves. As a Poison-type, weezing deals extra damage to Grass/Fairy-type Pokémon. weezing evolves from koffing (leveling up to level 35).",
+        "nidoran-f: Although small, its venomous barbs render this POKéMON dangerous. The female has smaller horns. nidoran-f is a Poison-type Pokémon. nidoran-f is 0.4m tall and weighs 7.0kg. nidoran-f's abilities are Poison Point, Rivalry, and Hustle. nidoran-f's base stats are HP 55, Attack 47, Defense 52, Special Attack 40, Special Defense 40, Speed 41. nidoran-f's notable moves are Earth Power, Crunch, Bite, Poison Fang, Scratch, and Tackle. nidoran-f is found in grassland habitats. nidoran-f belongs to the Monster and Ground egg groups. nidoran-f is from Generation I. As a Poison-type, nidoran-f takes extra damage from Ground/Psychic-type moves. As a Poison-type, nidoran-f deals extra damage to Grass/Fairy-type Pokémon. nidoran-f evolves into nidorina (leveling up to level 16).",
+        "arbok: It is rumored that the ferocious warning markings on its belly differ from area to area. arbok is a Poison-type Pokémon. arbok is 3.5m tall and weighs 65.0kg. arbok's abilities are Intimidate, Shed Skin, and Unnerve. arbok's base stats are HP 60, Attack 95, Defense 69, Special Attack 65, Special Defense 79, Speed 80. arbok's notable moves are Belch, Gunk Shot, Sludge Bomb, Crunch, Leech Life, and Poison Jab. arbok is found in grassland habitats. arbok belongs to the Ground and Dragon egg groups. arbok is from Generation I. As a Poison-type, arbok takes extra damage from Ground/Psychic-type moves. As a Poison-type, arbok deals extra damage to Grass/Fairy-type Pokémon. arbok evolves from ekans (leveling up to level 22).",
+        "nidorina: The female's horn develops slowly. Prefers physical attacks such as clawing and biting. nidorina is a Poison-type Pokémon. nidorina is 0.8m tall and weighs 20.0kg. nidorina's abilities are Poison Point, Rivalry, and Hustle. nidorina's base stats are HP 70, Attack 62, Defense 67, Special Attack 55, Special Defense 55, Speed 56. nidorina's notable moves are Earth Power, Crunch, Bite, Poison Fang, Scratch, and Tackle. nidorina is found in grassland habitats. nidorina belongs to the No Eggs egg group. nidorina is from Generation I. As a Poison-type, nidorina takes extra damage from Ground/Psychic-type moves. As a Poison-type, nidorina deals extra damage to Grass/Fairy-type Pokémon. nidorina evolves from nidoran-f (leveling up to level 16). nidorina evolves into nidoqueen (using a moon stone)."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 1.0,
+      "context_recall": 0.5,
+      "factual_correctness": 0.75,
+      "ragas_errors": []
+    },
+    {
+      "id": "h007",
+      "category": "superlative",
+      "question": "Which Generation I Water-type Pokémon has the highest base Attack?",
+      "target_pokemon": "kingler",
+      "reference": "Kingler has the highest base Attack of the Generation I Water-types, at 130.",
+      "expected_keywords": [
+        "Kingler",
+        "130"
+      ],
+      "should_decline": false,
+      "answer": "Kingler has the highest base Attack among Generation I Water-type Pokémon, with a base Attack of 130 [1].",
+      "contexts": [
+        "kingler: The large pincer has 10000 hp of crushing power. However, its huge size makes it unwieldy to use. kingler is a Water-type Pokémon. kingler is 1.3m tall and weighs 60.0kg. kingler's abilities are Hyper Cutter, Shell Armor, and Sheer Force. kingler's base stats are HP 55, Attack 130, Defense 115, Special Attack 50, Special Defense 50, Speed 75. kingler's notable moves are Crabhammer, Hammer Arm, Slam, Razor Shell, Brine, and Bubble Beam. kingler is found in waters-edge habitats. kingler belongs to the Water3 egg group. kingler is from Generation I. As a Water-type, kingler takes extra damage from Grass/Electric-type moves. As a Water-type, kingler deals extra damage to Ground/Rock/Fire-type Pokémon. kingler evolves from krabby (leveling up to level 28).",
+        "magikarp: In the distant past, it was somewhat stronger than the horribly weak descendants that exist today. magikarp is a Water-type Pokémon. magikarp is 0.9m tall and weighs 10.0kg. magikarp's abilities are Swift Swim and Rattled. magikarp's base stats are HP 20, Attack 10, Defense 55, Special Attack 15, Special Defense 20, Speed 80. magikarp's notable move is Tackle. magikarp is found in waters-edge habitats. magikarp belongs to the Water2 and Dragon egg groups. magikarp is from Generation I. As a Water-type, magikarp takes extra damage from Grass/Electric-type moves. As a Water-type, magikarp deals extra damage to Ground/Rock/Fire-type Pokémon. magikarp evolves into gyarados (leveling up to level 20).",
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "blastoise: A brutal POKéMON with pressurized water jets on its shell. They are used for high speed tackles. blastoise is a Water-type Pokémon. blastoise is 1.6m tall and weighs 85.5kg. blastoise's abilities are Torrent and Rain Dish. blastoise's base stats are HP 79, Attack 83, Defense 100, Special Attack 85, Special Defense 105, Speed 78. blastoise's notable moves are Skull Bash, Wave Crash, Hydro Pump, Aqua Tail, Liquidation, and Flash Cannon. blastoise is found in waters-edge habitats. blastoise belongs to the Monster and Water1 egg groups. blastoise is from Generation I. As a Water-type, blastoise takes extra damage from Grass/Electric-type moves. As a Water-type, blastoise deals extra damage to Ground/Rock/Fire-type Pokémon. blastoise evolves from wartortle (leveling up to level 36).",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h008",
+      "category": "superlative",
+      "question": "Which Generation I Fire-type Pokémon has the highest base Special Attack?",
+      "target_pokemon": "moltres",
+      "reference": "Moltres has the highest base Special Attack of the Generation I Fire-types, at 125.",
+      "expected_keywords": [
+        "Moltres",
+        "125"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "rapidash: Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it. rapidash is a Fire-type Pokémon. rapidash is 1.7m tall and weighs 95.0kg. rapidash's abilities are Run Away, Flash Fire, and Flame Body. rapidash's base stats are HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105. rapidash's notable moves are Double Edge, Flare Blitz, Megahorn, Fire Blast, Inferno, and Take Down. rapidash is found in grassland habitats. rapidash belongs to the Ground egg group. rapidash is from Generation I. As a Fire-type, rapidash takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, rapidash deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. rapidash evolves from ponyta (leveling up to level 40).",
+        "typhlosion: If its rage peaks, it becomes so hot that anything that touches it will instantly go up in flames. typhlosion is a Fire-type Pokémon. typhlosion is 1.7m tall and weighs 79.5kg. typhlosion's abilities are Blaze and Flash Fire. typhlosion's base stats are HP 78, Attack 84, Defense 78, Special Attack 109, Special Defense 85, Speed 100. typhlosion's notable moves are Eruption, Burn Up, Overheat, Double Edge, Inferno, and Flamethrower. typhlosion is found in grassland habitats. typhlosion belongs to the Ground egg group. typhlosion is from Generation II. As a Fire-type, typhlosion takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, typhlosion deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. typhlosion evolves from quilava (leveling up to level 36).",
+        "arcanine: A POKéMON that has been admired since the past for its beauty. It runs agilely as if on wings. arcanine is a Fire-type Pokémon. arcanine is 1.9m tall and weighs 155.0kg. arcanine's abilities are Intimidate, Flash Fire, and Justified. arcanine's base stats are HP 90, Attack 110, Defense 80, Special Attack 100, Special Defense 80, Speed 95. arcanine's notable moves are Burn Up, Double Edge, Flare Blitz, Flamethrower, Play Rough, and Take Down. arcanine is found in grassland habitats. arcanine belongs to the Ground egg group. arcanine is from Generation I. As a Fire-type, arcanine takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, arcanine deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. arcanine evolves from growlithe (using a fire stone).",
+        "ninetales: Very smart and very vengeful. Grabbing one of its many tails could result in a 1000-year curse. ninetales is a Fire-type Pokémon. ninetales is 1.1m tall and weighs 19.9kg. ninetales's abilities are Flash Fire and Drought. ninetales's base stats are HP 73, Attack 76, Defense 75, Special Attack 81, Special Defense 100, Speed 100. ninetales's notable moves are Fire Blast, Inferno, Flamethrower, Extrasensory, Hex, and Flame Wheel. ninetales is found in grassland habitats. ninetales belongs to the Ground egg group. ninetales is from Generation I. As a Fire-type, ninetales takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, ninetales deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. ninetales evolves from vulpix (using a fire stone).",
+        "flareon: When storing thermal energy in its body, its temperature could soar to over 1600 degrees. flareon is a Fire-type Pokémon. flareon is 0.9m tall and weighs 25.0kg. flareon's abilities are Flash Fire and Guts. flareon's base stats are HP 65, Attack 130, Defense 60, Special Attack 95, Special Defense 110, Speed 65. flareon's notable moves are Last Resort, Double Edge, Flare Blitz, Fire Blast, Flamethrower, and Take Down. flareon is found in urban habitats. flareon belongs to the Ground egg group. flareon is from Generation I. As a Fire-type, flareon takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, flareon deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. flareon evolves from eevee (using a fire stone)."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h009",
+      "category": "superlative",
+      "question": "Which Generation I Grass-type Pokémon has the highest base Speed?",
+      "target_pokemon": "venusaur",
+      "reference": "Venusaur has the highest base Speed of the Generation I Grass-types, at 80.",
+      "expected_keywords": [
+        "Venusaur",
+        "80"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "rapidash: Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it. rapidash is a Fire-type Pokémon. rapidash is 1.7m tall and weighs 95.0kg. rapidash's abilities are Run Away, Flash Fire, and Flame Body. rapidash's base stats are HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105. rapidash's notable moves are Double Edge, Flare Blitz, Megahorn, Fire Blast, Inferno, and Take Down. rapidash is found in grassland habitats. rapidash belongs to the Ground egg group. rapidash is from Generation I. As a Fire-type, rapidash takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, rapidash deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. rapidash evolves from ponyta (leveling up to level 40).",
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "rapidash (soulsilver Pokedex entry): With incredible acceleration, it reaches its top speed of 150 mph after running just 10 steps.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "rapidash (leafgreen Pokedex entry): Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h010",
+      "category": "superlative",
+      "question": "Which Generation I Electric-type Pokémon has the highest base HP?",
+      "target_pokemon": "zapdos",
+      "reference": "Zapdos has the highest base HP of the Generation I Electric-types, at 90.",
+      "expected_keywords": [
+        "Zapdos",
+        "90"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Electric-type Pokémon with the highest base HP is Electrode, with a base HP of 60 [1].",
+      "contexts": [
+        "electrode: It stores electric energy under very high pressure. It often explodes with little or no provocation. electrode is an Electric-type Pokémon. electrode is 1.2m tall and weighs 66.6kg. electrode's abilities are Soundproof, Static, and Aftermath. electrode's base stats are HP 60, Attack 50, Defense 70, Special Attack 80, Special Defense 80, Speed 150. electrode's notable moves are Explosion, Self Destruct, Thunderbolt, Discharge, Spark, and Swift. electrode is found in urban habitats. electrode belongs to the Mineral egg group. electrode is from Generation I. As an Electric-type, electrode takes extra damage from Ground-type moves. As an Electric-type, electrode deals extra damage to Flying/Water-type Pokémon. electrode evolves from voltorb (leveling up to level 30).",
+        "jolteon: It accumulates negative ions in the atmosphere to blast out 10000- volt lightning bolts. jolteon is an Electric-type Pokémon. jolteon is 0.8m tall and weighs 24.5kg. jolteon's abilities are Volt Absorb and Quick Feet. jolteon's base stats are HP 65, Attack 65, Defense 60, Special Attack 110, Special Defense 95, Speed 130. jolteon's notable moves are Last Resort, Double Edge, Thunder, Take Down, Thunderbolt, and Discharge. jolteon is found in urban habitats. jolteon belongs to the Ground egg group. jolteon is from Generation I. As an Electric-type, jolteon takes extra damage from Ground-type moves. As an Electric-type, jolteon deals extra damage to Flying/Water-type Pokémon. jolteon evolves from eevee (using a thunder stone).",
+        "pichu: It is not yet skilled at storing electricity. It may send out a jolt if amused or startled. pichu is an Electric-type Pokémon. pichu is 0.3m tall and weighs 2.0kg. pichu's abilities are Static and Lightning Rod. pichu's base stats are HP 20, Attack 40, Defense 15, Special Attack 35, Special Defense 35, Speed 60. pichu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Spark, and Swift. pichu is found in forest habitats. pichu belongs to the No Eggs egg group. pichu is from Generation II. As an Electric-type, pichu takes extra damage from Ground-type moves. As an Electric-type, pichu deals extra damage to Flying/Water-type Pokémon. pichu evolves into pikachu (leveling up).",
+        "voltorb: Usually found in power plants. Easily mistaken for a POKé BALL, they have zapped many people. voltorb is an Electric-type Pokémon. voltorb is 0.5m tall and weighs 10.4kg. voltorb's abilities are Soundproof, Static, and Aftermath. voltorb's base stats are HP 40, Attack 30, Defense 50, Special Attack 55, Special Defense 55, Speed 100. voltorb's notable moves are Explosion, Self Destruct, Thunderbolt, Discharge, Spark, and Swift. voltorb is found in urban habitats. voltorb belongs to the Mineral egg group. voltorb is from Generation I. As an Electric-type, voltorb takes extra damage from Ground-type moves. As an Electric-type, voltorb deals extra damage to Flying/Water-type Pokémon. voltorb evolves into electrode (leveling up to level 30).",
+        "raichu: Its long tail serves as a ground to protect itself from its own high voltage power. raichu is an Electric-type Pokémon. raichu is 0.8m tall and weighs 30.0kg. raichu's abilities are Static and Lightning Rod. raichu's base stats are HP 60, Attack 90, Defense 55, Special Attack 90, Special Defense 80, Speed 110. raichu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Discharge, and Slam. raichu is found in forest habitats. raichu belongs to the Ground and Fairy egg groups. raichu is from Generation I. As an Electric-type, raichu takes extra damage from Ground-type moves. As an Electric-type, raichu deals extra damage to Flying/Water-type Pokémon. raichu evolves from pikachu (using a thunder stone)."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 0.5,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h011",
+      "category": "superlative",
+      "question": "Which Generation I Bug-type Pokémon has the highest base Attack?",
+      "target_pokemon": "pinsir",
+      "reference": "Pinsir has the highest base Attack of the Generation I Bug-types, at 125.",
+      "expected_keywords": [
+        "Pinsir",
+        "125"
+      ],
+      "should_decline": false,
+      "answer": "Pinsir has the highest base Attack among Generation I Bug-type Pokémon, with a base Attack of 125 [3].",
+      "contexts": [
+        "caterpie: Its short feet are tipped with suction pads that enable it to tirelessly climb slopes and walls. caterpie is a Bug-type Pokémon. caterpie is 0.3m tall and weighs 2.9kg. caterpie's abilities are Shield Dust and Run Away. caterpie's base stats are HP 45, Attack 30, Defense 35, Special Attack 20, Special Defense 20, Speed 45. caterpie's notable moves are Bug Bite and Tackle. caterpie is found in forest habitats. caterpie belongs to the Bug egg group. caterpie is from Generation I. As a Bug-type, caterpie takes extra damage from Flying/Rock/Fire-type moves. As a Bug-type, caterpie deals extra damage to Grass/Psychic/Dark-type Pokémon. caterpie evolves into metapod (leveling up to level 7).",
+        "metapod: This POKéMON is vulnerable to attack while its shell is soft, exposing its weak and tender body. metapod is a Bug-type Pokémon. metapod is 0.7m tall and weighs 9.9kg. metapod's ability is Shed Skin. metapod's base stats are HP 50, Attack 20, Defense 55, Special Attack 25, Special Defense 25, Speed 30. metapod is found in forest habitats. metapod belongs to the Bug egg group. metapod is from Generation I. As a Bug-type, metapod takes extra damage from Flying/Rock/Fire-type moves. As a Bug-type, metapod deals extra damage to Grass/Psychic/Dark-type Pokémon. metapod evolves from caterpie (leveling up to level 7). metapod evolves into butterfree (leveling up to level 10).",
+        "pinsir: If it fails to crush the victim in its pincers, it will swing it around and toss it hard. pinsir is a Bug-type Pokémon. pinsir is 1.5m tall and weighs 55.0kg. pinsir's abilities are Hyper Cutter, Mold Breaker, and Moxie. pinsir's base stats are HP 65, Attack 125, Defense 100, Special Attack 55, Special Defense 70, Speed 85. pinsir's notable moves are Close Combat, Superpower, Thrash, Take Down, Lunge, and Strength. pinsir is found in forest habitats. pinsir belongs to the Bug egg group. pinsir is from Generation I. As a Bug-type, pinsir takes extra damage from Flying/Rock/Fire-type moves. As a Bug-type, pinsir deals extra damage to Grass/Psychic/Dark-type Pokémon.",
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h012",
+      "category": "superlative",
+      "question": "Which Generation I Normal-type Pokémon has the highest base HP?",
+      "target_pokemon": "chansey",
+      "reference": "Chansey has the highest base HP of the Generation I Normal-types, at 250.",
+      "expected_keywords": [
+        "Chansey",
+        "250"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Normal-type Pokémon with the highest base HP is kangaskhan, which has a base HP of 105 [2].",
+      "contexts": [
+        "persian: Although its fur has many admirers, it is tough to raise as a pet because of its fickle meanness. persian is a Normal-type Pokémon. persian is 1.0m tall and weighs 32.0kg. persian's abilities are Limber, Technician, and Unnerve. persian's base stats are HP 65, Attack 70, Defense 60, Special Attack 65, Special Defense 65, Speed 115. persian's notable moves are Play Rough, Take Down, Power Gem, Night Slash, Slash, and Assurance. persian is found in urban habitats. persian belongs to the Ground egg group. persian is from Generation I. As a Normal-type, persian takes extra damage from Fighting-type moves. persian evolves from meowth (leveling up to level 28).",
+        "kangaskhan: The infant rarely ventures out of its mother's protective pouch until it is 3 years old. kangaskhan is a Normal-type Pokémon. kangaskhan is 2.2m tall and weighs 80.0kg. kangaskhan's abilities are Early Bird, Scrappy, and Inner Focus. kangaskhan's base stats are HP 105, Attack 95, Defense 80, Special Attack 40, Special Defense 80, Speed 90. kangaskhan's notable moves are Last Resort, Outrage, Dynamic Punch, Take Down, Crunch, and Mega Punch. kangaskhan is found in grassland habitats. kangaskhan belongs to the Monster egg group. kangaskhan is from Generation I. As a Normal-type, kangaskhan takes extra damage from Fighting-type moves.",
+        "eevee: Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONEs. eevee is a Normal-type Pokémon. eevee is 0.3m tall and weighs 6.5kg. eevee's abilities are Run Away, Adaptability, and Anticipation. eevee's base stats are HP 55, Attack 55, Defense 50, Special Attack 45, Special Defense 65, Speed 55. eevee's notable moves are Last Resort, Double Edge, Take Down, Bite, Covet, and Swift. eevee is found in urban habitats. eevee belongs to the Ground egg group. eevee is from Generation I. As a Normal-type, eevee takes extra damage from Fighting-type moves. eevee can evolve into vaporeon (using a water stone), jolteon (using a thunder stone), flareon (using a fire stone), espeon (leveling up), umbreon (leveling up), leafeon (leveling up), glaceon (leveling up), or sylveon (leveling up).",
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 0.5,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h013",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Bulbasaur's evolution line is the heaviest?",
+      "target_pokemon": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur"
+      ],
+      "reference": "Venusaur is the heaviest in Bulbasaur's evolution line (Bulbasaur 6.9kg, Ivysaur 13.0kg, and Venusaur 100.0kg).",
+      "expected_keywords": [
+        "Venusaur",
+        "100.0"
+      ],
+      "should_decline": false,
+      "answer": "Ivysaur is the heaviest Pokémon in Bulbasaur's evolution line, weighing 13.0 kg, while Bulbasaur weighs 6.9 kg and does not have a listed weight for Venusaur in the provided sources. Therefore, based only on the available information, Ivysaur is the heaviest.",
+      "contexts": [
+        "bulbasaur: A strange seed was planted on its back at birth. The plant sprouts and grows with this POKéMON. bulbasaur is a Grass/Poison-type Pokémon. bulbasaur is 0.7m tall and weighs 6.9kg. bulbasaur's abilities are Overgrow and Chlorophyll. bulbasaur's base stats are HP 45, Attack 49, Defense 49, Special Attack 65, Special Defense 65, Speed 45. bulbasaur's notable moves are Double Edge, Power Whip, Solar Beam, Sludge Wave, Take Down, and Seed Bomb. bulbasaur is found in grassland habitats. bulbasaur belongs to the Monster and Plant egg groups. bulbasaur is from Generation I. As a Grass-type, bulbasaur takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, bulbasaur deals extra damage to Ground/Rock/Water-type Pokémon. As a Poison-type, bulbasaur takes extra damage from Ground/Psychic-type moves. As a Poison-type, bulbasaur deals extra damage to Grass/Fairy-type Pokémon. bulbasaur evolves into ivysaur (leveling up to level 16).",
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "ivysaur: When the bulb on its back grows large, it appears to lose the ability to stand on its hind legs. ivysaur is a Grass/Poison-type Pokémon. ivysaur is 1.0m tall and weighs 13.0kg. ivysaur's abilities are Overgrow and Chlorophyll. ivysaur's base stats are HP 60, Attack 62, Defense 63, Special Attack 80, Special Defense 80, Speed 60. ivysaur's notable moves are Double Edge, Power Whip, Solar Beam, Sludge Wave, Take Down, and Seed Bomb. ivysaur is found in grassland habitats. ivysaur belongs to the Monster and Plant egg groups. ivysaur is from Generation I. As a Grass-type, ivysaur takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, ivysaur deals extra damage to Ground/Rock/Water-type Pokémon. As a Poison-type, ivysaur takes extra damage from Ground/Psychic-type moves. As a Poison-type, ivysaur deals extra damage to Grass/Fairy-type Pokémon. ivysaur evolves from bulbasaur (leveling up to level 16). ivysaur evolves into venusaur (leveling up to level 32).",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "bulbasaur (soulsilver Pokedex entry): It carries a seed on its back right from birth. As it grows older, the seed also grows larger."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 0.6,
+      "context_recall": 1.0,
+      "factual_correctness": 0.6,
+      "ragas_errors": []
+    },
+    {
+      "id": "h014",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Charmander's evolution line is the tallest?",
+      "target_pokemon": [
+        "charmander",
+        "charmeleon",
+        "charizard"
+      ],
+      "reference": "Charizard is the tallest in Charmander's evolution line (Charmander 0.6m, Charmeleon 1.1m, and Charizard 1.7m).",
+      "expected_keywords": [
+        "Charizard",
+        "1.7"
+      ],
+      "should_decline": false,
+      "answer": "The tallest Pokémon in Charmander's evolution line is Charizard, which is 1.7m tall [5].",
+      "contexts": [
+        "charmander: Obviously prefers hot places. When it rains, steam is said to spout from the tip of its tail. charmander is a Fire-type Pokémon. charmander is 0.6m tall and weighs 8.5kg. charmander's abilities are Blaze and Solar Power. charmander's base stats are HP 39, Attack 52, Defense 43, Special Attack 60, Special Defense 50, Speed 65. charmander's notable moves are Flare Blitz, Dragon Rush, Inferno, Flamethrower, Flame Burst, and Slash. charmander is found in mountain habitats. charmander belongs to the Monster and Dragon egg groups. charmander is from Generation I. As a Fire-type, charmander takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, charmander deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. charmander evolves into charmeleon (leveling up to level 16).",
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "charmeleon: When it swings its burning tail, it elevates the temperature to unbearably high levels. charmeleon is a Fire-type Pokémon. charmeleon is 1.1m tall and weighs 19.0kg. charmeleon's abilities are Blaze and Solar Power. charmeleon's base stats are HP 58, Attack 64, Defense 58, Special Attack 80, Special Defense 65, Speed 80. charmeleon's notable moves are Flare Blitz, Dragon Rush, Inferno, Flamethrower, Flame Burst, and Slash. charmeleon is found in mountain habitats. charmeleon belongs to the Monster and Dragon egg groups. charmeleon is from Generation I. As a Fire-type, charmeleon takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, charmeleon deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. charmeleon evolves from charmander (leveling up to level 16). charmeleon evolves into charizard (leveling up to level 36).",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "charizard: Spits fire that is hot enough to melt boulders. Known to cause forest fires unintentionally. charizard is a Fire/Flying-type Pokémon. charizard is 1.7m tall and weighs 90.5kg. charizard's abilities are Blaze and Solar Power. charizard's base stats are HP 78, Attack 84, Defense 78, Special Attack 109, Special Defense 85, Speed 100. charizard's notable moves are Flare Blitz, Fire Blast, Dragon Rush, Inferno, Heat Wave, and Flamethrower. charizard is found in mountain habitats. charizard belongs to the Monster and Dragon egg groups. charizard is from Generation I. As a Fire-type, charizard takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, charizard deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. As a Flying-type, charizard takes extra damage from Rock/Electric/Ice-type moves. As a Flying-type, charizard deals extra damage to Fighting/Bug/Grass-type Pokémon. charizard evolves from charmeleon (leveling up to level 36)."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": []
+    },
+    {
+      "id": "h015",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Squirtle's evolution line is the fastest?",
+      "target_pokemon": [
+        "squirtle",
+        "wartortle",
+        "blastoise"
+      ],
+      "reference": "Blastoise is the fastest in Squirtle's evolution line (Squirtle 43 base Speed, Wartortle 58 base Speed, and Blastoise 78 base Speed).",
+      "expected_keywords": [
+        "Blastoise",
+        "78"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "squirtle: After birth, its back swells and hardens into a shell. Powerfully sprays foam from its mouth. squirtle is a Water-type Pokémon. squirtle is 0.5m tall and weighs 9.0kg. squirtle's abilities are Torrent and Rain Dish. squirtle's base stats are HP 44, Attack 48, Defense 65, Special Attack 50, Special Defense 64, Speed 43. squirtle's notable moves are Skull Bash, Wave Crash, Hydro Pump, Aqua Tail, Liquidation, and Headbutt. squirtle is found in waters-edge habitats. squirtle belongs to the Monster and Water1 egg groups. squirtle is from Generation I. As a Water-type, squirtle takes extra damage from Grass/Electric-type moves. As a Water-type, squirtle deals extra damage to Ground/Rock/Fire-type Pokémon. squirtle evolves into wartortle (leveling up to level 16).",
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "squirtle (emerald Pokedex entry): Its shell is not just for protection. Its rounded shape and the grooves on its surface minimize resistance in water, enabling SQUIRTLE to swim at high speeds.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "squirtle (sapphire Pokedex entry): SQUIRTLE’s shell is not merely used for protection. The shell’s rounded shape and the grooves on its surface help minimize resistance in water, enabling this POKéMON to swim at high speeds."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h016",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Gastly's evolution line is the heaviest?",
+      "target_pokemon": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "reference": "Gengar is the heaviest in Gastly's evolution line (Gastly 0.1kg, Haunter 0.1kg, and Gengar 40.5kg).",
+      "expected_keywords": [
+        "Gengar",
+        "40.5"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "gastly: Almost invisible, this gaseous POKéMON cloaks the target and puts it to sleep without notice. gastly is a Ghost/Poison-type Pokémon. gastly is 1.3m tall and weighs 0.1kg. gastly's ability is Levitate. gastly's base stats are HP 30, Attack 35, Defense 30, Special Attack 100, Special Defense 35, Speed 80. gastly's notable moves are Dream Eater, Dark Pulse, Shadow Ball, Sucker Punch, Hex, and Venoshock. gastly is found in cave habitats. gastly belongs to the Indeterminate egg group. gastly is from Generation I. As a Ghost-type, gastly takes extra damage from Ghost/Dark-type moves. As a Ghost-type, gastly deals extra damage to Ghost/Psychic-type Pokémon. As a Poison-type, gastly takes extra damage from Ground/Psychic-type moves. As a Poison-type, gastly deals extra damage to Grass/Fairy-type Pokémon. gastly evolves into haunter (leveling up to level 25).",
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "gastly (pearl Pokedex entry): A Pokémon born from poison gases. It defeats even the largest foes by enveloping them in gas.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "haunter: Because of its ability to slip through block walls, it is said to be from an­ other dimension. haunter is a Ghost/Poison-type Pokémon. haunter is 1.6m tall and weighs 0.1kg. haunter's ability is Levitate. haunter's base stats are HP 45, Attack 50, Defense 45, Special Attack 115, Special Defense 55, Speed 95. haunter's notable moves are Dream Eater, Sludge Wave, Phantom Force, Dark Pulse, Shadow Ball, and Shadow Claw. haunter is found in cave habitats. haunter belongs to the Indeterminate egg group. haunter is from Generation I. As a Ghost-type, haunter takes extra damage from Ghost/Dark-type moves. As a Ghost-type, haunter deals extra damage to Ghost/Psychic-type Pokémon. As a Poison-type, haunter takes extra damage from Ground/Psychic-type moves. As a Poison-type, haunter deals extra damage to Grass/Fairy-type Pokémon. haunter evolves from gastly (leveling up to level 25). haunter evolves into gengar (trading)."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h017",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Geodude's evolution line is the tallest?",
+      "target_pokemon": [
+        "geodude",
+        "graveler",
+        "golem"
+      ],
+      "reference": "Golem is the tallest in Geodude's evolution line (Geodude 0.4m, Graveler 1.0m, and Golem 1.4m).",
+      "expected_keywords": [
+        "Golem",
+        "1.4"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "geodude: Found in fields and mountains. Mistaking them for boulders, people often step or trip on them. geodude is a Rock/Ground-type Pokémon. geodude is 0.4m tall and weighs 20.0kg. geodude's abilities are Rock Head, Sturdy, and Sand Veil. geodude's base stats are HP 40, Attack 80, Defense 100, Special Attack 30, Special Defense 30, Speed 20. geodude's notable moves are Explosion, Self Destruct, Double Edge, Earthquake, Stone Edge, and Take Down. geodude is found in mountain habitats. geodude belongs to the Mineral egg group. geodude is from Generation I. As a Rock-type, geodude takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, geodude deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Ground-type, geodude takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, geodude deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. geodude evolves into graveler (leveling up to level 25).",
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "geodude (sapphire Pokedex entry): When GEODUDE sleeps deeply, it buries itself halfway into the ground. It will not awaken even if hikers step on it unwittingly. In the morning, this POKéMON rolls downhill in search of food.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "geodude (crystal Pokedex entry): Proud of their sturdy bodies, they bash against each other in a contest to prove whose is harder."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h018",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Chikorita's evolution line is the fastest?",
+      "target_pokemon": [
+        "chikorita",
+        "bayleef",
+        "meganium"
+      ],
+      "reference": "Meganium is the fastest in Chikorita's evolution line (Chikorita 45 base Speed, Bayleef 60 base Speed, and Meganium 80 base Speed).",
+      "expected_keywords": [
+        "Meganium",
+        "80"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "chikorita: A sweet aroma gently wafts from the leaf on its head. It is docile and loves to soak up the sun's rays. chikorita is a Grass-type Pokémon. chikorita is 0.9m tall and weighs 6.4kg. chikorita's abilities are Overgrow and Leaf Guard. chikorita's base stats are HP 45, Attack 49, Defense 65, Special Attack 49, Special Defense 65, Speed 45. chikorita's notable moves are Leaf Storm, Solar Beam, Body Slam, Giga Drain, Magical Leaf, and Razor Leaf. chikorita is found in grassland habitats. chikorita belongs to the Monster and Plant egg groups. chikorita is from Generation II. As a Grass-type, chikorita takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, chikorita deals extra damage to Ground/Rock/Water-type Pokémon. chikorita evolves into bayleef (leveling up to level 16).",
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "chikorita (omega-ruby Pokedex entry): In battle, Chikorita waves its leaf around to keep the foe at bay. However, a sweet fragrance also wafts from the leaf, becalming the battling Pokémon and creating a cozy, friendly atmosphere all around.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "chikorita (platinum Pokedex entry): It uses the leaf on its head to determine the temperature and humidity. It loves to sunbathe."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h019",
+      "category": "paraphrase",
+      "question": "What's Pikachu's kryptonite?",
+      "target_pokemon": "pikachu",
+      "reference": "Pikachu takes extra damage from Ground-type moves.",
+      "expected_keywords": [
+        "Ground"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "pikachu (ruby Pokedex entry): Whenever PIKACHU comes across something new, it blasts it with a jolt of electricity. If you come across a blackened berry, it’s evidence that this POKéMON mistook the intensity of its charge.",
+        "misdreavus (omega-ruby Pokedex entry): Misdreavus frightens people with a creepy, sobbing cry. The Pokémon apparently uses its red spheres to absorb the fearful feelings of foes and turn them into nutrition.",
+        "pikachu (platinum Pokedex entry): It occasionally uses an electric shock to recharge a fellow PIKACHU that is in a weakened state.",
+        "poliwhirl (leafgreen Pokedex entry): It can live in or out of water. When out of water, it constantly sweats to keep its body slimy.",
+        "pikachu (firered Pokedex entry): It has small electric sacs on both its cheeks. If threatened, it looses electric charges from the sacs."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": true,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h020",
+      "category": "paraphrase",
+      "question": "How much does Gengar tip the scales at?",
+      "target_pokemon": "gengar",
+      "reference": "Gengar weighs 40.5kg.",
+      "expected_keywords": [
+        "40.5"
+      ],
+      "should_decline": false,
+      "answer": "Gengar tips the scales at 40.5 kg [4].",
+      "contexts": [
+        "gengar (white-2 Pokedex entry): The leer that floats in darkness belongs to a Gengar delighting in casting curses on people.",
+        "gengar (white Pokedex entry): The leer that floats in darkness belongs to a Gengar delighting in casting curses on people.",
+        "gengar (black Pokedex entry): The leer that floats in darkness belongs to a Gengar delighting in casting curses on people.",
+        "gengar: Under a full moon, this POKéMON likes to mimic the shadows of people and laugh at their fright. gengar is a Ghost/Poison-type Pokémon. gengar is 1.5m tall and weighs 40.5kg. gengar's ability is Cursed Body. gengar's base stats are HP 60, Attack 65, Defense 60, Special Attack 130, Special Defense 75, Speed 110. gengar's notable moves are Dream Eater, Sludge Wave, Phantom Force, Dark Pulse, Shadow Ball, and Shadow Claw. gengar is found in cave habitats. gengar belongs to the Indeterminate egg group. gengar is from Generation I. As a Ghost-type, gengar takes extra damage from Ghost/Dark-type moves. As a Ghost-type, gengar deals extra damage to Ghost/Psychic-type Pokémon. As a Poison-type, gengar takes extra damage from Ground/Psychic-type moves. As a Poison-type, gengar deals extra damage to Grass/Fairy-type Pokémon. gengar evolves from haunter (trading).",
+        "skiploom (ruby Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h021",
+      "category": "paraphrase",
+      "question": "How big is Onix?",
+      "target_pokemon": "onix",
+      "reference": "Onix is 8.8m tall.",
+      "expected_keywords": [
+        "8.8"
+      ],
+      "should_decline": false,
+      "answer": "Onix is 8.8 meters tall [1].",
+      "contexts": [
+        "onix: As it grows, the stone portions of its body harden to become similar to a diamond, but colored black. onix is a Rock/Ground-type Pokémon. onix is 8.8m tall and weighs 210.0kg. onix's abilities are Rock Head, Sturdy, and Weak Armor. onix's base stats are HP 35, Attack 45, Defense 160, Special Attack 30, Special Defense 45, Speed 70. onix's notable moves are Head Smash, Double Edge, Earthquake, Iron Tail, Stone Edge, and High Horsepower. onix is found in cave habitats. onix belongs to the Mineral egg group. onix is from Generation I. As a Rock-type, onix takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, onix deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Ground-type, onix takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, onix deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. onix evolves into steelix (trading).",
+        "skiploom (sapphire Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer.",
+        "onix (ruby Pokedex entry): ONIX has a magnet in its brain. It acts as a compass so that this POKéMON does not lose direction while it is tunneling. As it grows older, its body becomes increasingly rounder and smoother.",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "onix (platinum Pokedex entry): It burrows through the ground at a speed of 50 mph while feeding on large boulders."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h022",
+      "category": "paraphrase",
+      "question": "What does Charmeleon grow up into?",
+      "target_pokemon": "charmeleon",
+      "reference": "Charmeleon evolves into Charizard.",
+      "expected_keywords": [
+        "Charizard"
+      ],
+      "should_decline": false,
+      "answer": "Charmeleon evolves into Charizard by leveling up to level 36 [4].",
+      "contexts": [
+        "charmeleon (black Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "charmeleon (black-2 Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "charmeleon (white Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "charmeleon: When it swings its burning tail, it elevates the temperature to unbearably high levels. charmeleon is a Fire-type Pokémon. charmeleon is 1.1m tall and weighs 19.0kg. charmeleon's abilities are Blaze and Solar Power. charmeleon's base stats are HP 58, Attack 64, Defense 58, Special Attack 80, Special Defense 65, Speed 80. charmeleon's notable moves are Flare Blitz, Dragon Rush, Inferno, Flamethrower, Flame Burst, and Slash. charmeleon is found in mountain habitats. charmeleon belongs to the Monster and Dragon egg groups. charmeleon is from Generation I. As a Fire-type, charmeleon takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, charmeleon deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. charmeleon evolves from charmander (leveling up to level 16). charmeleon evolves into charizard (leveling up to level 36).",
+        "charmeleon (crystal Pokedex entry): If it becomes agitated during battle, it spouts intense flames, incinerating its surroundings."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": []
+    },
+    {
+      "id": "h023",
+      "category": "paraphrase",
+      "question": "What special powers can Psyduck have?",
+      "target_pokemon": "psyduck",
+      "reference": "Psyduck's abilities are Damp, Cloud Nine, and Swift Swim.",
+      "expected_keywords": [
+        "Damp",
+        "Cloud Nine",
+        "Swift Swim"
+      ],
+      "should_decline": false,
+      "answer": "Psyduck can use psychokinetic powers, which it is able to harness when its sleeping brain cells happen to wake. Additionally, it generates brain waves that are supposedly only seen in sleepers when it uses this mysterious power [1][3][5].",
+      "contexts": [
+        "psyduck: While lulling its enemies with its vacant look, this wily POKéMON will use psychokinetic powers. psyduck is a Water-type Pokémon. psyduck is 0.8m tall and weighs 19.6kg. psyduck's abilities are Damp, Cloud Nine, and Swift Swim. psyduck's base stats are HP 50, Attack 52, Defense 48, Special Attack 65, Special Defense 50, Speed 55. psyduck's notable moves are Hydro Pump, Aqua Tail, Surf, Zen Headbutt, Psybeam, and Water Pulse. psyduck is found in waters-edge habitats. psyduck belongs to the Water1 and Ground egg groups. psyduck is from Generation I. As a Water-type, psyduck takes extra damage from Grass/Electric-type moves. As a Water-type, psyduck deals extra damage to Ground/Rock/Fire-type Pokémon. psyduck evolves into golduck (leveling up to level 33).",
+        "ninetales (sapphire Pokedex entry): Legend has it that NINETALES came into being when nine wizards possessing sacred powers merged into one. This POKéMON is highly intelligent - it can understand human speech.",
+        "psyduck (crystal Pokedex entry): The only time it can use its psy­ chic power is when its sleeping brain cells happen to wake.",
+        "snorlax (heartgold Pokedex entry): What sounds like its cry may actually be its snores or the rumblings of its hungry belly.",
+        "psyduck (ruby Pokedex entry): PSYDUCK uses a mysterious power. When it does so, this POKéMON generates brain waves that are supposedly only seen in sleepers. This discovery spurred controversy among scholars."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h024",
+      "category": "paraphrase",
+      "question": "What element is Magmar?",
+      "target_pokemon": "magmar",
+      "reference": "Magmar is a Fire-type Pokémon.",
+      "expected_keywords": [
+        "Fire"
+      ],
+      "should_decline": false,
+      "answer": "Magmar is a Fire-type Pokémon [1].",
+      "contexts": [
+        "magmar: Its body always burns with an orange glow that enables it to hide perfectly among flames. magmar is a Fire-type Pokémon. magmar is 1.3m tall and weighs 44.5kg. magmar's abilities are Flame Body and Vital Spirit. magmar's base stats are HP 65, Attack 95, Defense 57, Special Attack 100, Special Defense 85, Speed 93. magmar's notable moves are Hyper Beam, Fire Blast, Flamethrower, Lava Plume, Fire Punch, and Flame Burst. magmar is found in mountain habitats. magmar belongs to the Humanshape egg group. magmar is from Generation I. As a Fire-type, magmar takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, magmar deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. magmar evolves from magby (leveling up to level 30). magmar evolves into magmortar (trading).",
+        "eevee (blue Pokedex entry): Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONEs.",
+        "magmar (ruby Pokedex entry): In battle, MAGMAR blows out intensely hot flames from all over its body to intimidate its opponent. This POKéMON’s fiery bursts create heat waves that ignite grass and trees in its surroundings.",
+        "eevee (leafgreen Pokedex entry): Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONES.",
+        "magmar (white-2 Pokedex entry): The scorching fire exhaled by Magmar forms heat waves around its body, making it hard to see the Pokémon clearly."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h025",
+      "category": "unanswerable",
+      "question": "Which Generation IV Pokémon is the fastest?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "rapidash: Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it. rapidash is a Fire-type Pokémon. rapidash is 1.7m tall and weighs 95.0kg. rapidash's abilities are Run Away, Flash Fire, and Flame Body. rapidash's base stats are HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105. rapidash's notable moves are Double Edge, Flare Blitz, Megahorn, Fire Blast, Inferno, and Take Down. rapidash is found in grassland habitats. rapidash belongs to the Ground egg group. rapidash is from Generation I. As a Fire-type, rapidash takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, rapidash deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. rapidash evolves from ponyta (leveling up to level 40).",
+        "togetic (omega-ruby Pokedex entry): Togetic is said to be a Pokémon that brings good fortune. When the Pokémon spots someone who is pure of heart, it is said to appear and share its happiness with that person.",
+        "rapidash (heartgold Pokedex entry): At full gallop, its four hooves barely touch the ground because it moves so incredibly fast.",
+        "chansey (black-2 Pokedex entry): A kindly Pokémon that lays highly nutritious eggs and shares them with injured Pokémon or people.",
+        "rapidash (red Pokedex entry): Very competitive, this POKéMON will chase anything that moves fast in the hopes of racing it."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    },
+    {
+      "id": "h026",
+      "category": "unanswerable",
+      "question": "What is Mewtwo's favorite color?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "mewtwo (yellow Pokedex entry): Its DNA is almost the same as MEW's. However, its size and disposition are vastly dif­ ferent.",
+        "gloom (heartgold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.",
+        "mewtwo (firered Pokedex entry): A POKéMON whose genetic code was repeatedly recombined for research. It turned vicious as a result.",
+        "gloom (gold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.",
+        "mewtwo (heartgold Pokedex entry): Because its battle abilities were raised to the ultimate level, it thinks only of defeating its foes."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    },
+    {
+      "id": "h027",
+      "category": "unanswerable",
+      "question": "Which Pokémon has the highest base Speed of all time?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "rapidash (soulsilver Pokedex entry): With incredible acceleration, it reaches its top speed of 150 mph after running just 10 steps.",
+        "xatu (omega-ruby Pokedex entry): Xatu stands rooted and still in one spot all day long. People believe that this Pokémon does so out of fear of the terrible things it has foreseen in the future.",
+        "rapidash (silver Pokedex entry): With incredible acceleration, it reaches its top speed of 150 mph after running just ten steps.",
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "rapidash (yellow Pokedex entry): Just loves to run. If it sees some­ thing faster than itself, it will give chase at top speed."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    },
+    {
+      "id": "h028",
+      "category": "unanswerable",
+      "question": "How many Pokémon does Ash Ketchum own?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "pikachu (leafgreen Pokedex entry): When several of these POKéMON gather, their electricity can build and cause lightning storms.",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "pikachu (red Pokedex entry): When several of these POKéMON gather, their electricity could build and cause lightning storms.",
+        "eevee (black-2 Pokedex entry): Thanks to its unstable genetic makeup, this special Pokémon conceals many different possible evolutions.",
+        "pikachu (sapphire Pokedex entry): This POKéMON has electricity-storing pouches on its cheeks. These appear to become electrically charged during the night while PIKACHU sleeps. It occasionally discharges electricity when it is dozy after waking up."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    }
+  ]
+}

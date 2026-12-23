@@ -12,6 +12,7 @@ Usage:
   python -m eval.run_eval                     # full run, writes eval/results/
   python -m eval.run_eval --no-ragas          # deterministic layer only
   python -m eval.run_eval --gate eval/gate.json   # exit 1 if a metric is below its floor
+  python -m eval.run_eval --pipeline agent        # v2 tool-calling agent instead of classic RAG
 """
 
 import argparse
@@ -32,8 +33,11 @@ from eval.scoring import (
     retrieval_hit,
     summarize,
 )
+from src.agent.agent import AGENT_CONFIG_VERSION, answer_with_agent
+from src.agent.stats_table import load_stats_rows
 from src.generation import qa_chain
 from src.observability.metrics import compute_summary, load_metrics
+from src.retrieval.modes import RETRIEVAL_MODES, build_retriever, uses_reranker
 
 DEFAULT_DATASET = Path("eval/golden_dataset.json")
 DEFAULT_OUTPUT_DIR = Path("eval/results")
@@ -49,13 +53,10 @@ def _git_sha() -> str | None:
         return None
 
 
-def generate_answers(
-    dataset: list[dict[str, Any]], metrics_log_path: Path, langfuse_client: Any = None
-) -> list[dict[str, Any]]:
-    """Ask every golden question through the real pipeline (hybrid retrieval ->
-    rerank -> confidence gate -> gpt-4o-mini), exactly as the app does."""
+def load_resources() -> dict[str, Any]:
+    """Load the real index and reranker once per run (shared by every question)."""
     from src.config import get_settings
-    from src.retrieval.hybrid_retriever import get_hybrid_retriever, load_all_documents
+    from src.retrieval.hybrid_retriever import load_all_documents
     from src.retrieval.reranker import get_reranker_model
     from src.retrieval.vector_store import get_vector_store
 
@@ -64,26 +65,61 @@ def generate_answers(
     documents = load_all_documents(vector_store)
     if not documents:
         raise SystemExit(
-            "The vector store is empty. Run `python -m src.ingestion.run_ingestion` "
-            "first."
+            "The vector store is empty. Run `python -m src.ingestion.run_ingestion` first."
         )
-    retriever = get_hybrid_retriever(
-        vector_store.as_retriever(search_kwargs={"k": qa_chain.RETRIEVAL_K}),
-        documents,
-        k=qa_chain.RETRIEVAL_K,
+    return {
+        "vector_store": vector_store,
+        "documents": documents,
+        "reranker_model": get_reranker_model(),
+        "stats_rows": load_stats_rows(),
+    }
+
+
+def results_filename(run_id: str, pipeline: str, retrieval_mode: str, dataset: Path) -> str:
+    return f"run_{run_id}_{pipeline}_{retrieval_mode}_{dataset.stem}.json"
+
+
+def generate_answers(
+    dataset: list[dict[str, Any]],
+    metrics_log_path: Path,
+    langfuse_client: Any = None,
+    retrieval_mode: str = "hybrid_rerank",
+    resources: dict[str, Any] | None = None,
+    pipeline: str = "classic",
+) -> list[dict[str, Any]]:
+    """Ask every golden question through the real pipeline. retrieval_mode selects the
+    ablation configuration; hybrid_rerank is the production pipeline the app uses."""
+    resources = resources or load_resources()
+    vector_store = resources["vector_store"]
+    retriever = build_retriever(
+        retrieval_mode, vector_store, resources["documents"], qa_chain.RETRIEVAL_K
     )
-    reranker_model = get_reranker_model()
+    reranker_model = resources["reranker_model"]
 
     rows = []
     for index, item in enumerate(dataset, start=1):
-        result = qa_chain.answer_question(
-            vector_store,
-            item["question"],
-            retriever=retriever,
-            reranker_model=reranker_model,
-            langfuse_client=langfuse_client,
-            metrics_log_path=metrics_log_path,
-        )
+        if pipeline == "agent":
+            # The agent always reranks inside search_pokedex; retrieval_mode only picks
+            # the candidate retriever it searches with (hybrid by default).
+            result = answer_with_agent(
+                vector_store,
+                item["question"],
+                retriever=retriever,
+                reranker_model=reranker_model,
+                stats_rows=resources.get("stats_rows") or load_stats_rows(),
+                langfuse_client=langfuse_client,
+                metrics_log_path=metrics_log_path,
+            )
+        else:
+            result = qa_chain.answer_question(
+                vector_store,
+                item["question"],
+                retriever=retriever,
+                reranker_model=reranker_model,
+                langfuse_client=langfuse_client,
+                metrics_log_path=metrics_log_path,
+                use_reranker=uses_reranker(retrieval_mode),
+            )
         declined = is_decline(result["answer"])
         rows.append(
             {
@@ -101,11 +137,26 @@ def generate_answers(
                 "context_recall": None,
                 "factual_correctness": None,
                 "ragas_errors": [],
+                **({"tool_calls": result["tool_calls"]} if "tool_calls" in result else {}),
             }
         )
         status = "DECLINED" if declined else ("ok" if rows[-1]["keyword_hit"] else "miss")
         print(f"[{index:>3}/{len(dataset)}] {status:<8} {item['question']}", flush=True)
     return rows
+
+
+def attach_request_metrics(rows: list[dict[str, Any]], records: list[dict[str, Any]]) -> None:
+    """Copy each question's latency, token usage and cost from the metrics log onto its row,
+    so cost and token claims can be traced to a committed result file. Every question writes
+    exactly one metrics record, in order; if the counts differ, attach nothing rather than
+    mis-pairing them."""
+    if len(rows) != len(records):
+        print(f"warning: {len(records)} metrics records for {len(rows)} rows; not attaching")
+        return
+    for row, record in zip(rows, records, strict=True):
+        row["latency_ms"] = record.get("latency_ms")
+        row["token_usage"] = record.get("token_usage")
+        row["cost_usd"] = record.get("cost_usd")
 
 
 async def _score_row(row: dict[str, Any], metrics: dict[str, Any], semaphore) -> None:
@@ -207,6 +258,8 @@ def print_report(summary: dict[str, Any], perf: dict[str, Any]) -> None:
         print(f"  {key:<22} {_fmt(overall[key], pct)}")
     print(f"  p50 / p95 latency      {perf['p50_latency_ms']:.0f} / {perf['p95_latency_ms']:.0f} ms")
     print(f"  avg cost / request     ${perf['avg_cost_usd']:.6f}")
+    if "avg_tool_calls" in overall:
+        print(f"  avg tool calls         {overall['avg_tool_calls']:.2f}")
 
     print("\nby category:          n  keyword  hit@k  faith  recall  factual  declined-ok")
     for name, group in summary["by_category"].items():
@@ -218,14 +271,16 @@ def print_report(summary: dict[str, Any], perf: dict[str, Any]) -> None:
         )
 
 
-def write_github_summary(summary: dict[str, Any], perf: dict[str, Any], failures: list[str]):
+def write_github_summary(
+    summary: dict[str, Any], perf: dict[str, Any], failures: list[str], title: str = ""
+):
     """Render the headline numbers on the GitHub Actions run page (no-op locally)."""
     path = os.environ.get("GITHUB_STEP_SUMMARY")
     if not path:
         return
     overall = summary["overall"]
     lines = [
-        "## ComicOracle RAG eval",
+        f"## ComicOracle RAG eval{' — ' + title if title else ''}",
         "",
         "| metric | value |",
         "|---|---|",
@@ -244,6 +299,8 @@ def write_github_summary(summary: dict[str, Any], perf: dict[str, Any], failures
         f"| p50 / p95 latency | {perf['p50_latency_ms']:.0f} / {perf['p95_latency_ms']:.0f} ms |"
     )
     lines.append(f"| avg cost / request | ${perf['avg_cost_usd']:.6f} |")
+    if "avg_tool_calls" in overall:
+        lines.append(f"| avg tool calls | {overall['avg_tool_calls']:.2f} |")
     lines.append("")
     lines.append(
         "**Gate failed:** " + "; ".join(failures) if failures else "**Gate passed.**"
@@ -262,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--gate", type=Path, default=None, help="JSON of metric floors")
     parser.add_argument("--trace", action="store_true", help="send Langfuse traces if configured")
+    parser.add_argument("--retrieval-mode", choices=RETRIEVAL_MODES, default="hybrid_rerank")
+    parser.add_argument("--pipeline", choices=("classic", "agent"), default="classic")
     args = parser.parse_args(argv)
 
     from dotenv import load_dotenv
@@ -286,15 +345,23 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     started = time.perf_counter()
-    rows = generate_answers(dataset, metrics_log_path, langfuse_client)
+    rows = generate_answers(
+        dataset,
+        metrics_log_path,
+        langfuse_client,
+        retrieval_mode=args.retrieval_mode,
+        pipeline=args.pipeline,
+    )
     if not args.no_ragas:
         print(f"\nScoring with RAGAS (judge: {args.judge_model})...", flush=True)
         asyncio.run(score_with_ragas(rows, args.judge_model, args.concurrency))
     if langfuse_client is not None:
         langfuse_client.flush()
 
+    records = load_metrics(metrics_log_path)
+    attach_request_metrics(rows, records)
     summary = summarize(rows)
-    perf = compute_summary(load_metrics(metrics_log_path))
+    perf = compute_summary(records)
     metrics_log_path.unlink(missing_ok=True)  # folded into the results file below
 
     output = {
@@ -303,9 +370,13 @@ def main(argv: list[str] | None = None) -> int:
         "duration_s": round(time.perf_counter() - started, 1),
         "config": {
             "dataset": str(args.dataset),
+            "pipeline": args.pipeline,
+            "retrieval_mode": args.retrieval_mode,
             "generator_model": qa_chain.GENERATION_MODEL,
             "judge_model": None if args.no_ragas else args.judge_model,
-            "prompt_version": qa_chain.PROMPT_VERSION,
+            "prompt_version": (
+                AGENT_CONFIG_VERSION if args.pipeline == "agent" else qa_chain.PROMPT_VERSION
+            ),
             "retrieval_k": qa_chain.RETRIEVAL_K,
             "rerank_k": qa_chain.RERANK_K,
             "rerank_confidence_threshold": qa_chain.RERANK_CONFIDENCE_THRESHOLD,
@@ -315,7 +386,9 @@ def main(argv: list[str] | None = None) -> int:
         "ragas_error_count": sum(len(r["ragas_errors"]) for r in rows),
         "rows": rows,
     }
-    out_path = args.output_dir / f"run_{run_id}.json"
+    out_path = args.output_dir / results_filename(
+        run_id, args.pipeline, args.retrieval_mode, args.dataset
+    )
     out_path.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n")
     (args.output_dir / "latest.json").write_text(out_path.read_text())
 
@@ -327,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.gate:
         floors = json.loads(args.gate.read_text())
         failures = check_gate(summary["overall"], floors)
-    write_github_summary(summary, perf, failures)
+    write_github_summary(summary, perf, failures, title=f"{args.pipeline}, {args.dataset.stem}")
     if args.gate:
         if failures:
             print("\nQUALITY GATE FAILED:")

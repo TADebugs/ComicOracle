@@ -1,0 +1,386 @@
+[
+  {
+    "id": "h001",
+    "category": "filter",
+    "question": "Which Generation I Fire-type Pokémon have a base Speed above 90?",
+    "target_pokemon": [
+      "charizard",
+      "ninetales",
+      "arcanine",
+      "rapidash",
+      "magmar"
+    ],
+    "reference": "The Generation I Fire-types with base Speed above 90 are Charizard (100), Ninetales (100), Arcanine (95), Rapidash (105), and Magmar (93).",
+    "expected_keywords": [
+      "Charizard",
+      "Ninetales",
+      "Arcanine",
+      "Rapidash",
+      "Magmar"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h002",
+    "category": "filter",
+    "question": "Which Generation I Electric-type Pokémon have a base Special Attack above 100?",
+    "target_pokemon": [
+      "magneton",
+      "jolteon",
+      "zapdos"
+    ],
+    "reference": "The Generation I Electric-types with base Special Attack above 100 are Magneton (120), Jolteon (110), and Zapdos (125).",
+    "expected_keywords": [
+      "Magneton",
+      "Jolteon",
+      "Zapdos"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h003",
+    "category": "filter",
+    "question": "Which Generation I Grass-type Pokémon have a base Attack above 90?",
+    "target_pokemon": [
+      "parasect",
+      "victreebel",
+      "exeggutor"
+    ],
+    "reference": "The Generation I Grass-types with base Attack above 90 are Parasect (95), Victreebel (105), and Exeggutor (95).",
+    "expected_keywords": [
+      "Parasect",
+      "Victreebel",
+      "Exeggutor"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h004",
+    "category": "filter",
+    "question": "Which Generation I Psychic-type Pokémon have a base Speed above 100?",
+    "target_pokemon": [
+      "kadabra",
+      "alakazam",
+      "starmie",
+      "mewtwo"
+    ],
+    "reference": "The Generation I Psychic-types with base Speed above 100 are Kadabra (105), Alakazam (120), Starmie (115), and Mewtwo (130).",
+    "expected_keywords": [
+      "Kadabra",
+      "Alakazam",
+      "Starmie",
+      "Mewtwo"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h005",
+    "category": "filter",
+    "question": "Which Generation I Rock-type Pokémon have a base Defense above 110?",
+    "target_pokemon": [
+      "graveler",
+      "golem",
+      "onix",
+      "rhydon",
+      "omastar"
+    ],
+    "reference": "The Generation I Rock-types with base Defense above 110 are Graveler (115), Golem (130), Onix (160), Rhydon (120), and Omastar (125).",
+    "expected_keywords": [
+      "Graveler",
+      "Golem",
+      "Onix",
+      "Rhydon",
+      "Omastar"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h006",
+    "category": "filter",
+    "question": "Which Generation I Poison-type Pokémon have a base Attack above 100?",
+    "target_pokemon": [
+      "nidoking",
+      "victreebel",
+      "muk"
+    ],
+    "reference": "The Generation I Poison-types with base Attack above 100 are Nidoking (102), Victreebel (105), and Muk (105).",
+    "expected_keywords": [
+      "Nidoking",
+      "Victreebel",
+      "Muk"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h007",
+    "category": "superlative",
+    "question": "Which Generation I Water-type Pokémon has the highest base Attack?",
+    "target_pokemon": "kingler",
+    "reference": "Kingler has the highest base Attack of the Generation I Water-types, at 130.",
+    "expected_keywords": [
+      "Kingler",
+      "130"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h008",
+    "category": "superlative",
+    "question": "Which Generation I Fire-type Pokémon has the highest base Special Attack?",
+    "target_pokemon": "moltres",
+    "reference": "Moltres has the highest base Special Attack of the Generation I Fire-types, at 125.",
+    "expected_keywords": [
+      "Moltres",
+      "125"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h009",
+    "category": "superlative",
+    "question": "Which Generation I Grass-type Pokémon has the highest base Speed?",
+    "target_pokemon": "venusaur",
+    "reference": "Venusaur has the highest base Speed of the Generation I Grass-types, at 80.",
+    "expected_keywords": [
+      "Venusaur",
+      "80"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h010",
+    "category": "superlative",
+    "question": "Which Generation I Electric-type Pokémon has the highest base HP?",
+    "target_pokemon": "zapdos",
+    "reference": "Zapdos has the highest base HP of the Generation I Electric-types, at 90.",
+    "expected_keywords": [
+      "Zapdos",
+      "90"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h011",
+    "category": "superlative",
+    "question": "Which Generation I Bug-type Pokémon has the highest base Attack?",
+    "target_pokemon": "pinsir",
+    "reference": "Pinsir has the highest base Attack of the Generation I Bug-types, at 125.",
+    "expected_keywords": [
+      "Pinsir",
+      "125"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h012",
+    "category": "superlative",
+    "question": "Which Generation I Normal-type Pokémon has the highest base HP?",
+    "target_pokemon": "chansey",
+    "reference": "Chansey has the highest base HP of the Generation I Normal-types, at 250.",
+    "expected_keywords": [
+      "Chansey",
+      "250"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h013",
+    "category": "multi_hop",
+    "question": "Which Pokémon in Bulbasaur's evolution line is the heaviest?",
+    "target_pokemon": [
+      "bulbasaur",
+      "ivysaur",
+      "venusaur"
+    ],
+    "reference": "Venusaur is the heaviest in Bulbasaur's evolution line (Bulbasaur 6.9kg, Ivysaur 13.0kg, and Venusaur 100.0kg).",
+    "expected_keywords": [
+      "Venusaur",
+      "100.0"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h014",
+    "category": "multi_hop",
+    "question": "Which Pokémon in Charmander's evolution line is the tallest?",
+    "target_pokemon": [
+      "charmander",
+      "charmeleon",
+      "charizard"
+    ],
+    "reference": "Charizard is the tallest in Charmander's evolution line (Charmander 0.6m, Charmeleon 1.1m, and Charizard 1.7m).",
+    "expected_keywords": [
+      "Charizard",
+      "1.7"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h015",
+    "category": "multi_hop",
+    "question": "Which Pokémon in Squirtle's evolution line is the fastest?",
+    "target_pokemon": [
+      "squirtle",
+      "wartortle",
+      "blastoise"
+    ],
+    "reference": "Blastoise is the fastest in Squirtle's evolution line (Squirtle 43 base Speed, Wartortle 58 base Speed, and Blastoise 78 base Speed).",
+    "expected_keywords": [
+      "Blastoise",
+      "78"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h016",
+    "category": "multi_hop",
+    "question": "Which Pokémon in Gastly's evolution line is the heaviest?",
+    "target_pokemon": [
+      "gastly",
+      "haunter",
+      "gengar"
+    ],
+    "reference": "Gengar is the heaviest in Gastly's evolution line (Gastly 0.1kg, Haunter 0.1kg, and Gengar 40.5kg).",
+    "expected_keywords": [
+      "Gengar",
+      "40.5"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h017",
+    "category": "multi_hop",
+    "question": "Which Pokémon in Geodude's evolution line is the tallest?",
+    "target_pokemon": [
+      "geodude",
+      "graveler",
+      "golem"
+    ],
+    "reference": "Golem is the tallest in Geodude's evolution line (Geodude 0.4m, Graveler 1.0m, and Golem 1.4m).",
+    "expected_keywords": [
+      "Golem",
+      "1.4"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h018",
+    "category": "multi_hop",
+    "question": "Which Pokémon in Chikorita's evolution line is the fastest?",
+    "target_pokemon": [
+      "chikorita",
+      "bayleef",
+      "meganium"
+    ],
+    "reference": "Meganium is the fastest in Chikorita's evolution line (Chikorita 45 base Speed, Bayleef 60 base Speed, and Meganium 80 base Speed).",
+    "expected_keywords": [
+      "Meganium",
+      "80"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h019",
+    "category": "paraphrase",
+    "question": "What's Pikachu's kryptonite?",
+    "target_pokemon": "pikachu",
+    "reference": "Pikachu takes extra damage from Ground-type moves.",
+    "expected_keywords": [
+      "Ground"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h020",
+    "category": "paraphrase",
+    "question": "How much does Gengar tip the scales at?",
+    "target_pokemon": "gengar",
+    "reference": "Gengar weighs 40.5kg.",
+    "expected_keywords": [
+      "40.5"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h021",
+    "category": "paraphrase",
+    "question": "How big is Onix?",
+    "target_pokemon": "onix",
+    "reference": "Onix is 8.8m tall.",
+    "expected_keywords": [
+      "8.8"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h022",
+    "category": "paraphrase",
+    "question": "What does Charmeleon grow up into?",
+    "target_pokemon": "charmeleon",
+    "reference": "Charmeleon evolves into Charizard.",
+    "expected_keywords": [
+      "Charizard"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h023",
+    "category": "paraphrase",
+    "question": "What special powers can Psyduck have?",
+    "target_pokemon": "psyduck",
+    "reference": "Psyduck's abilities are Damp, Cloud Nine, and Swift Swim.",
+    "expected_keywords": [
+      "Damp",
+      "Cloud Nine",
+      "Swift Swim"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h024",
+    "category": "paraphrase",
+    "question": "What element is Magmar?",
+    "target_pokemon": "magmar",
+    "reference": "Magmar is a Fire-type Pokémon.",
+    "expected_keywords": [
+      "Fire"
+    ],
+    "should_decline": false
+  },
+  {
+    "id": "h025",
+    "category": "unanswerable",
+    "question": "Which Generation IV Pokémon is the fastest?",
+    "target_pokemon": null,
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": []
+  },
+  {
+    "id": "h026",
+    "category": "unanswerable",
+    "question": "What is Mewtwo's favorite color?",
+    "target_pokemon": null,
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": []
+  },
+  {
+    "id": "h027",
+    "category": "unanswerable",
+    "question": "Which Pokémon has the highest base Speed of all time?",
+    "target_pokemon": null,
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": []
+  },
+  {
+    "id": "h028",
+    "category": "unanswerable",
+    "question": "How many Pokémon does Ash Ketchum own?",
+    "target_pokemon": null,
+    "should_decline": true,
+    "reference": "I don't have enough information to answer that.",
+    "expected_keywords": []
+  }
+]

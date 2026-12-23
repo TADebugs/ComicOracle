@@ -1,0 +1,935 @@
+{
+  "run_id": "20261222T234905Z",
+  "git_sha": "25555f2",
+  "duration_s": 71.4,
+  "config": {
+    "dataset": "eval/golden_hard.json",
+    "pipeline": "classic",
+    "retrieval_mode": "bm25",
+    "generator_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "prompt_version": "v2",
+    "retrieval_k": 15,
+    "rerank_k": 5,
+    "rerank_confidence_threshold": 0.0
+  },
+  "summary": {
+    "overall": {
+      "n": 28,
+      "n_answerable": 24,
+      "n_unanswerable": 4,
+      "keyword_accuracy": 0.0,
+      "false_decline_rate": 0.875,
+      "decline_accuracy": 1.0,
+      "retrieval_hit_rate": 0.041666666666666664,
+      "faithfulness": 0.8333333333333334,
+      "context_recall": 0.0,
+      "factual_correctness": 0.041666666666666664
+    },
+    "by_category": {
+      "filter": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.0,
+        "false_decline_rate": 0.6666666666666666,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.0,
+        "faithfulness": 0.875,
+        "context_recall": 0.0,
+        "factual_correctness": 0.16666666666666666
+      },
+      "superlative": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.0,
+        "false_decline_rate": 0.8333333333333334,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.0,
+        "faithfulness": 0.75,
+        "context_recall": 0.0,
+        "factual_correctness": 0.0
+      },
+      "multi_hop": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.0,
+        "false_decline_rate": 1.0,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.0,
+        "faithfulness": null,
+        "context_recall": 0.0,
+        "factual_correctness": 0.0
+      },
+      "paraphrase": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.0,
+        "false_decline_rate": 1.0,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.16666666666666666,
+        "faithfulness": null,
+        "context_recall": 0.0,
+        "factual_correctness": 0.0
+      },
+      "unanswerable": {
+        "n": 4,
+        "n_answerable": 0,
+        "n_unanswerable": 4,
+        "keyword_accuracy": null,
+        "false_decline_rate": null,
+        "decline_accuracy": 1.0,
+        "retrieval_hit_rate": null,
+        "faithfulness": null,
+        "context_recall": null,
+        "factual_correctness": null
+      }
+    }
+  },
+  "performance": {
+    "total_requests": 28,
+    "p50_latency_ms": 895.8595211151987,
+    "p95_latency_ms": 1578.7919589783996,
+    "avg_cost_usd": 8.126249999999999e-05,
+    "citation_coverage_pct": 100.0,
+    "failure_rate_pct": 0.0
+  },
+  "ragas_error_count": 0,
+  "rows": [
+    {
+      "id": "h001",
+      "category": "filter",
+      "question": "Which Generation I Fire-type Pokémon have a base Speed above 90?",
+      "target_pokemon": [
+        "charizard",
+        "ninetales",
+        "arcanine",
+        "rapidash",
+        "magmar"
+      ],
+      "reference": "The Generation I Fire-types with base Speed above 90 are Charizard (100), Ninetales (100), Arcanine (95), Rapidash (105), and Magmar (93).",
+      "expected_keywords": [
+        "Charizard",
+        "Ninetales",
+        "Arcanine",
+        "Rapidash",
+        "Magmar"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "aerodactyl (soulsilver Pokedex entry): This vicious Pokémon is said to have flown in ancient skies while shrieking high-pitched cries.",
+        "mewtwo (white-2 Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon.",
+        "mewtwo (black-2 Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon.",
+        "mewtwo (white Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h002",
+      "category": "filter",
+      "question": "Which Generation I Electric-type Pokémon have a base Special Attack above 100?",
+      "target_pokemon": [
+        "magneton",
+        "jolteon",
+        "zapdos"
+      ],
+      "reference": "The Generation I Electric-types with base Special Attack above 100 are Magneton (120), Jolteon (110), and Zapdos (125).",
+      "expected_keywords": [
+        "Magneton",
+        "Jolteon",
+        "Zapdos"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Electric-type Pokémon with a base Special Attack above 100 is jolteon, which has a base Special Attack of 110 [3].",
+      "contexts": [
+        "voltorb: Usually found in power plants. Easily mistaken for a POKé BALL, they have zapped many people. voltorb is an Electric-type Pokémon. voltorb is 0.5m tall and weighs 10.4kg. voltorb's abilities are Soundproof, Static, and Aftermath. voltorb's base stats are HP 40, Attack 30, Defense 50, Special Attack 55, Special Defense 55, Speed 100. voltorb's notable moves are Explosion, Self Destruct, Thunderbolt, Discharge, Spark, and Swift. voltorb is found in urban habitats. voltorb belongs to the Mineral egg group. voltorb is from Generation I. As an Electric-type, voltorb takes extra damage from Ground-type moves. As an Electric-type, voltorb deals extra damage to Flying/Water-type Pokémon. voltorb evolves into electrode (leveling up to level 30).",
+        "raichu: Its long tail serves as a ground to protect itself from its own high voltage power. raichu is an Electric-type Pokémon. raichu is 0.8m tall and weighs 30.0kg. raichu's abilities are Static and Lightning Rod. raichu's base stats are HP 60, Attack 90, Defense 55, Special Attack 90, Special Defense 80, Speed 110. raichu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Discharge, and Slam. raichu is found in forest habitats. raichu belongs to the Ground and Fairy egg groups. raichu is from Generation I. As an Electric-type, raichu takes extra damage from Ground-type moves. As an Electric-type, raichu deals extra damage to Flying/Water-type Pokémon. raichu evolves from pikachu (using a thunder stone).",
+        "jolteon: It accumulates negative ions in the atmosphere to blast out 10000- volt lightning bolts. jolteon is an Electric-type Pokémon. jolteon is 0.8m tall and weighs 24.5kg. jolteon's abilities are Volt Absorb and Quick Feet. jolteon's base stats are HP 65, Attack 65, Defense 60, Special Attack 110, Special Defense 95, Speed 130. jolteon's notable moves are Last Resort, Double Edge, Thunder, Take Down, Thunderbolt, and Discharge. jolteon is found in urban habitats. jolteon belongs to the Ground egg group. jolteon is from Generation I. As an Electric-type, jolteon takes extra damage from Ground-type moves. As an Electric-type, jolteon deals extra damage to Flying/Water-type Pokémon. jolteon evolves from eevee (using a thunder stone).",
+        "diglett: Lives about one yard underground where it feeds on plant roots. It sometimes appears above ground. diglett is a Ground-type Pokémon. diglett is 0.2m tall and weighs 0.8kg. diglett's abilities are Sand Veil, Arena Trap, and Sand Force. diglett's base stats are HP 10, Attack 55, Defense 25, Special Attack 35, Special Defense 45, Speed 95. diglett's notable moves are Earthquake, Earth Power, Dig, Slash, Sucker Punch, and Mud Bomb. diglett is found in cave habitats. diglett belongs to the Ground egg group. diglett is from Generation I. As a Ground-type, diglett takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, diglett deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. diglett evolves into dugtrio (leveling up to level 26).",
+        "pichu: It is not yet skilled at storing electricity. It may send out a jolt if amused or startled. pichu is an Electric-type Pokémon. pichu is 0.3m tall and weighs 2.0kg. pichu's abilities are Static and Lightning Rod. pichu's base stats are HP 20, Attack 40, Defense 15, Special Attack 35, Special Defense 35, Speed 60. pichu's notable moves are Volt Tackle, Thunder, Iron Tail, Thunderbolt, Spark, and Swift. pichu is found in forest habitats. pichu belongs to the No Eggs egg group. pichu is from Generation II. As an Electric-type, pichu takes extra damage from Ground-type moves. As an Electric-type, pichu deals extra damage to Flying/Water-type Pokémon. pichu evolves into pikachu (leveling up)."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 1.0,
+      "context_recall": 0.0,
+      "factual_correctness": 0.75,
+      "ragas_errors": []
+    },
+    {
+      "id": "h003",
+      "category": "filter",
+      "question": "Which Generation I Grass-type Pokémon have a base Attack above 90?",
+      "target_pokemon": [
+        "parasect",
+        "victreebel",
+        "exeggutor"
+      ],
+      "reference": "The Generation I Grass-types with base Attack above 90 are Parasect (95), Victreebel (105), and Exeggutor (95).",
+      "expected_keywords": [
+        "Parasect",
+        "Victreebel",
+        "Exeggutor"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "bellossom: BELLOSSOM gather at times and appear to dance. They say that the dance is a ritual to summon the sun. bellossom is a Grass-type Pokémon. bellossom is 0.4m tall and weighs 5.8kg. bellossom's abilities are Chlorophyll and Healer. bellossom's base stats are HP 75, Attack 80, Defense 95, Special Attack 90, Special Defense 100, Speed 50. bellossom's notable moves are Leaf Storm, Petal Dance, Solar Beam, Moonblast, Leaf Blade, and Petal Blizzard. bellossom is found in grassland habitats. bellossom belongs to the Plant egg group. bellossom is from Generation II. As a Grass-type, bellossom takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, bellossom deals extra damage to Ground/Rock/Water-type Pokémon. bellossom evolves from gloom (using a sun stone).",
+        "meganium: The aroma that rises from its petals contains a substance that calms aggressive feelings. meganium is a Grass-type Pokémon. meganium is 1.8m tall and weighs 100.5kg. meganium's abilities are Overgrow and Leaf Guard. meganium's base stats are HP 80, Attack 82, Defense 100, Special Attack 83, Special Defense 100, Speed 80. meganium's notable moves are Leaf Storm, Petal Dance, Solar Beam, Leaf Blade, Petal Blizzard, and Body Slam. meganium is found in grassland habitats. meganium belongs to the Monster and Plant egg groups. meganium is from Generation II. As a Grass-type, meganium takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, meganium deals extra damage to Ground/Rock/Water-type Pokémon. meganium evolves from bayleef (leveling up to level 32).",
+        "sunkern: It may drop out of the sky suddenly. If attacked by a SPEAROW, it will violently shake its leaves. sunkern is a Grass-type Pokémon. sunkern is 0.3m tall and weighs 1.8kg. sunkern's abilities are Chlorophyll, Solar Power, and Early Bird. sunkern's base stats are HP 30, Attack 30, Defense 30, Special Attack 30, Special Defense 30, Speed 30. sunkern's notable moves are Double Edge, Solar Beam, Seed Bomb, Giga Drain, Razor Leaf, and Mega Drain. sunkern is found in grassland habitats. sunkern belongs to the Plant egg group. sunkern is from Generation II. As a Grass-type, sunkern takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, sunkern deals extra damage to Ground/Rock/Water-type Pokémon. sunkern evolves into sunflora (using a sun stone).",
+        "sunflora: It converts sun­ light into energy. In the darkness after sunset, it closes its petals and becomes still. sunflora is a Grass-type Pokémon. sunflora is 0.8m tall and weighs 8.5kg. sunflora's abilities are Chlorophyll, Solar Power, and Early Bird. sunflora's base stats are HP 75, Attack 75, Defense 55, Special Attack 105, Special Defense 85, Speed 30. sunflora's notable moves are Leaf Storm, Double Edge, Petal Dance, Solar Beam, Petal Blizzard, and Seed Bomb. sunflora is found in grassland habitats. sunflora belongs to the Plant egg group. sunflora is from Generation II. As a Grass-type, sunflora takes extra damage from Flying/Poison/Bug/Fire/Ice-type moves. As a Grass-type, sunflora deals extra damage to Ground/Rock/Water-type Pokémon. sunflora evolves from sunkern (using a sun stone)."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h004",
+      "category": "filter",
+      "question": "Which Generation I Psychic-type Pokémon have a base Speed above 100?",
+      "target_pokemon": [
+        "kadabra",
+        "alakazam",
+        "starmie",
+        "mewtwo"
+      ],
+      "reference": "The Generation I Psychic-types with base Speed above 100 are Kadabra (105), Alakazam (120), Starmie (115), and Mewtwo (130).",
+      "expected_keywords": [
+        "Kadabra",
+        "Alakazam",
+        "Starmie",
+        "Mewtwo"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Psychic-type Pokémon with a base Speed above 100 are:\n\n1. Mewtwo, with a base Speed of 130 [5].\n2. Mew, with a base Speed of 100 [1].\n\nOnly Mewtwo exceeds 100 in base Speed.",
+      "contexts": [
+        "mew: So rare that it is still said to be a mirage by many experts. Only a few people have seen it worldwide. mew is a Psychic-type Pokémon. mew is 0.4m tall and weighs 4.0kg. mew's ability is Synchronize. mew's base stats are HP 100, Attack 100, Defense 100, Special Attack 100, Special Defense 100, Speed 100. mew's notable moves are Psychic, Aura Sphere, Mega Punch, Ancient Power, Swift, and Confusion. mew is found in rare habitats. mew belongs to the No Eggs egg group. mew is from Generation I. As a Psychic-type, mew takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, mew deals extra damage to Fighting/Poison-type Pokémon.",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "aerodactyl (soulsilver Pokedex entry): This vicious Pokémon is said to have flown in ancient skies while shrieking high-pitched cries.",
+        "abra: Using its ability to read minds, it will identify impending danger and TELEPORT to safety. abra is a Psychic-type Pokémon. abra is 0.9m tall and weighs 19.5kg. abra's abilities are Synchronize, Inner Focus, and Magic Guard. abra's base stats are HP 25, Attack 20, Defense 15, Special Attack 105, Special Defense 55, Speed 90. abra is found in urban habitats. abra belongs to the Humanshape egg group. abra is from Generation I. As a Psychic-type, abra takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, abra deals extra damage to Fighting/Poison-type Pokémon. abra evolves into kadabra (leveling up to level 16).",
+        "mewtwo: It was created by a scientist after years of horrific gene splicing and DNA engineering experiments. mewtwo is a Psychic-type Pokémon. mewtwo is 2.0m tall and weighs 122.0kg. mewtwo's abilities are Pressure and Unnerve. mewtwo's base stats are HP 106, Attack 110, Defense 90, Special Attack 154, Special Defense 90, Speed 130. mewtwo's notable moves are Future Sight, Psystrike, Psychic, Aura Sphere, Psycho Cut, and Psybeam. mewtwo is found in rare habitats. mewtwo belongs to the No Eggs egg group. mewtwo is from Generation I. As a Psychic-type, mewtwo takes extra damage from Bug/Ghost/Dark-type moves. As a Psychic-type, mewtwo deals extra damage to Fighting/Poison-type Pokémon."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 0.75,
+      "context_recall": 0.0,
+      "factual_correctness": 0.25,
+      "ragas_errors": []
+    },
+    {
+      "id": "h005",
+      "category": "filter",
+      "question": "Which Generation I Rock-type Pokémon have a base Defense above 110?",
+      "target_pokemon": [
+        "graveler",
+        "golem",
+        "onix",
+        "rhydon",
+        "omastar"
+      ],
+      "reference": "The Generation I Rock-types with base Defense above 110 are Graveler (115), Golem (130), Onix (160), Rhydon (120), and Omastar (125).",
+      "expected_keywords": [
+        "Graveler",
+        "Golem",
+        "Onix",
+        "Rhydon",
+        "Omastar"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "sudowoodo: Although it always pretends to be a tree, its composi­ tion appears to be closer to a rock than a plant. sudowoodo is a Rock-type Pokémon. sudowoodo is 1.2m tall and weighs 38.0kg. sudowoodo's abilities are Sturdy, Rock Head, and Rattled. sudowoodo's base stats are HP 70, Attack 100, Defense 115, Special Attack 30, Special Defense 65, Speed 30. sudowoodo's notable moves are Head Smash, Double Edge, Wood Hammer, Hammer Arm, Stone Edge, and Slam. sudowoodo is found in forest habitats. sudowoodo belongs to the Mineral egg group. sudowoodo is from Generation II. As a Rock-type, sudowoodo takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, sudowoodo deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. sudowoodo evolves from bonsly (leveling up).",
+        "aerodactyl (soulsilver Pokedex entry): This vicious Pokémon is said to have flown in ancient skies while shrieking high-pitched cries.",
+        "diglett: Lives about one yard underground where it feeds on plant roots. It sometimes appears above ground. diglett is a Ground-type Pokémon. diglett is 0.2m tall and weighs 0.8kg. diglett's abilities are Sand Veil, Arena Trap, and Sand Force. diglett's base stats are HP 10, Attack 55, Defense 25, Special Attack 35, Special Defense 45, Speed 95. diglett's notable moves are Earthquake, Earth Power, Dig, Slash, Sucker Punch, and Mud Bomb. diglett is found in cave habitats. diglett belongs to the Ground egg group. diglett is from Generation I. As a Ground-type, diglett takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, diglett deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. diglett evolves into dugtrio (leveling up to level 26).",
+        "mewtwo (black-2 Pokedex entry): A Pokémon created by recombining Mew’s genes. It’s said to have the most savage heart among Pokémon."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h006",
+      "category": "filter",
+      "question": "Which Generation I Poison-type Pokémon have a base Attack above 100?",
+      "target_pokemon": [
+        "nidoking",
+        "victreebel",
+        "muk"
+      ],
+      "reference": "The Generation I Poison-types with base Attack above 100 are Nidoking (102), Victreebel (105), and Muk (105).",
+      "expected_keywords": [
+        "Nidoking",
+        "Victreebel",
+        "Muk"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "weezing: Where two kinds of poison gases meet, 2 KOFFINGs can fuse into a WEEZING over many years. weezing is a Poison-type Pokémon. weezing is 1.2m tall and weighs 9.5kg. weezing's abilities are Levitate, Neutralizing Gas, and Stench. weezing's base stats are HP 65, Attack 90, Defense 120, Special Attack 85, Special Defense 70, Speed 60. weezing's notable moves are Explosion, Self Destruct, Belch, Heat Wave, Sludge Bomb, and Psybeam. weezing is found in urban habitats. weezing belongs to the Indeterminate egg group. weezing is from Generation I. As a Poison-type, weezing takes extra damage from Ground/Psychic-type moves. As a Poison-type, weezing deals extra damage to Grass/Fairy-type Pokémon. weezing evolves from koffing (leveling up to level 35).",
+        "nidoran-f: Although small, its venomous barbs render this POKéMON dangerous. The female has smaller horns. nidoran-f is a Poison-type Pokémon. nidoran-f is 0.4m tall and weighs 7.0kg. nidoran-f's abilities are Poison Point, Rivalry, and Hustle. nidoran-f's base stats are HP 55, Attack 47, Defense 52, Special Attack 40, Special Defense 40, Speed 41. nidoran-f's notable moves are Earth Power, Crunch, Bite, Poison Fang, Scratch, and Tackle. nidoran-f is found in grassland habitats. nidoran-f belongs to the Monster and Ground egg groups. nidoran-f is from Generation I. As a Poison-type, nidoran-f takes extra damage from Ground/Psychic-type moves. As a Poison-type, nidoran-f deals extra damage to Grass/Fairy-type Pokémon. nidoran-f evolves into nidorina (leveling up to level 16).",
+        "muk: Thickly covered with a filthy, vile sludge. It is so toxic, even its footprints contain poison. muk is a Poison-type Pokémon. muk is 1.2m tall and weighs 30.0kg. muk's abilities are Stench, Sticky Hold, and Poison Touch. muk's base stats are HP 105, Attack 105, Defense 75, Special Attack 65, Special Defense 100, Speed 50. muk's notable moves are Belch, Gunk Shot, Moonblast, Sludge Wave, Sludge Bomb, and Mud Bomb. muk is found in urban habitats. muk belongs to the Indeterminate egg group. muk is from Generation I. As a Poison-type, muk takes extra damage from Ground/Psychic-type moves. As a Poison-type, muk deals extra damage to Grass/Fairy-type Pokémon. muk evolves from grimer (leveling up to level 38).",
+        "koffing: Because it stores several kinds of toxic gases in its body, it is prone to exploding without warning. koffing is a Poison-type Pokémon. koffing is 0.6m tall and weighs 1.0kg. koffing's abilities are Levitate, Neutralizing Gas, and Stench. koffing's base stats are HP 40, Attack 65, Defense 95, Special Attack 60, Special Defense 45, Speed 35. koffing's notable moves are Explosion, Self Destruct, Belch, Sludge Bomb, Sludge, and Assurance. koffing is found in urban habitats. koffing belongs to the Indeterminate egg group. koffing is from Generation I. As a Poison-type, koffing takes extra damage from Ground/Psychic-type moves. As a Poison-type, koffing deals extra damage to Grass/Fairy-type Pokémon. koffing evolves into weezing (leveling up to level 35)."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h007",
+      "category": "superlative",
+      "question": "Which Generation I Water-type Pokémon has the highest base Attack?",
+      "target_pokemon": "kingler",
+      "reference": "Kingler has the highest base Attack of the Generation I Water-types, at 130.",
+      "expected_keywords": [
+        "Kingler",
+        "130"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "quagsire (heartgold Pokedex entry): This carefree Pokémon has an easy-going nature. While swimming, it always bumps into boat hulls.",
+        "quagsire (y Pokedex entry): This carefree Pokémon has an easygoing nature. While swimming, it always bumps into boat hulls.",
+        "kabuto (soulsilver Pokedex entry): This Pokémon lived in ancient times. On rare occasions, it has been discovered as a living fossil."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h008",
+      "category": "superlative",
+      "question": "Which Generation I Fire-type Pokémon has the highest base Special Attack?",
+      "target_pokemon": "moltres",
+      "reference": "Moltres has the highest base Special Attack of the Generation I Fire-types, at 125.",
+      "expected_keywords": [
+        "Moltres",
+        "125"
+      ],
+      "should_decline": false,
+      "answer": "Arcanine has a base Special Attack of 100, which is higher than Vulpix's 50 and Ninetales's 81. Therefore, Arcanine is the Generation I Fire-type Pokémon with the highest base Special Attack.",
+      "contexts": [
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "vulpix: At the time of birth, it has just one tail. The tail splits from its tip as it grows older. vulpix is a Fire-type Pokémon. vulpix is 0.6m tall and weighs 9.9kg. vulpix's abilities are Flash Fire and Drought. vulpix's base stats are HP 38, Attack 41, Defense 40, Special Attack 50, Special Defense 65, Speed 65. vulpix's notable moves are Fire Blast, Inferno, Flamethrower, Extrasensory, Flame Burst, and Hex. vulpix is found in grassland habitats. vulpix belongs to the Ground egg group. vulpix is from Generation I. As a Fire-type, vulpix takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, vulpix deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. vulpix evolves into ninetales (using a fire stone).",
+        "arcanine: A POKéMON that has been admired since the past for its beauty. It runs agilely as if on wings. arcanine is a Fire-type Pokémon. arcanine is 1.9m tall and weighs 155.0kg. arcanine's abilities are Intimidate, Flash Fire, and Justified. arcanine's base stats are HP 90, Attack 110, Defense 80, Special Attack 100, Special Defense 80, Speed 95. arcanine's notable moves are Burn Up, Double Edge, Flare Blitz, Flamethrower, Play Rough, and Take Down. arcanine is found in grassland habitats. arcanine belongs to the Ground egg group. arcanine is from Generation I. As a Fire-type, arcanine takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, arcanine deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. arcanine evolves from growlithe (using a fire stone).",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "ninetales: Very smart and very vengeful. Grabbing one of its many tails could result in a 1000-year curse. ninetales is a Fire-type Pokémon. ninetales is 1.1m tall and weighs 19.9kg. ninetales's abilities are Flash Fire and Drought. ninetales's base stats are HP 73, Attack 76, Defense 75, Special Attack 81, Special Defense 100, Speed 100. ninetales's notable moves are Fire Blast, Inferno, Flamethrower, Extrasensory, Hex, and Flame Wheel. ninetales is found in grassland habitats. ninetales belongs to the Ground egg group. ninetales is from Generation I. As a Fire-type, ninetales takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, ninetales deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. ninetales evolves from vulpix (using a fire stone)."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": 0.75,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h009",
+      "category": "superlative",
+      "question": "Which Generation I Grass-type Pokémon has the highest base Speed?",
+      "target_pokemon": "venusaur",
+      "reference": "Venusaur has the highest base Speed of the Generation I Grass-types, at 80.",
+      "expected_keywords": [
+        "Venusaur",
+        "80"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "quagsire (heartgold Pokedex entry): This carefree Pokémon has an easy-going nature. While swimming, it always bumps into boat hulls.",
+        "quagsire (y Pokedex entry): This carefree Pokémon has an easygoing nature. While swimming, it always bumps into boat hulls.",
+        "hitmonlee (heartgold Pokedex entry): This amazing Pokémon has an awesome sense of balance. It can kick in succession from any position."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h010",
+      "category": "superlative",
+      "question": "Which Generation I Electric-type Pokémon has the highest base HP?",
+      "target_pokemon": "zapdos",
+      "reference": "Zapdos has the highest base HP of the Generation I Electric-types, at 90.",
+      "expected_keywords": [
+        "Zapdos",
+        "90"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "quagsire (y Pokedex entry): This carefree Pokémon has an easygoing nature. While swimming, it always bumps into boat hulls.",
+        "quagsire (heartgold Pokedex entry): This carefree Pokémon has an easy-going nature. While swimming, it always bumps into boat hulls.",
+        "dragonite (soulsilver Pokedex entry): This marine Pokémon has an impressive build that lets it freely fly over raging seas without trouble."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h011",
+      "category": "superlative",
+      "question": "Which Generation I Bug-type Pokémon has the highest base Attack?",
+      "target_pokemon": "pinsir",
+      "reference": "Pinsir has the highest base Attack of the Generation I Bug-types, at 125.",
+      "expected_keywords": [
+        "Pinsir",
+        "125"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "quagsire (heartgold Pokedex entry): This carefree Pokémon has an easy-going nature. While swimming, it always bumps into boat hulls.",
+        "quagsire (y Pokedex entry): This carefree Pokémon has an easygoing nature. While swimming, it always bumps into boat hulls.",
+        "kabuto (soulsilver Pokedex entry): This Pokémon lived in ancient times. On rare occasions, it has been discovered as a living fossil."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h012",
+      "category": "superlative",
+      "question": "Which Generation I Normal-type Pokémon has the highest base HP?",
+      "target_pokemon": "chansey",
+      "reference": "Chansey has the highest base HP of the Generation I Normal-types, at 250.",
+      "expected_keywords": [
+        "Chansey",
+        "250"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast.",
+        "ditto: Capable of copying an enemy's genetic code to instantly transform itself into a duplicate of the enemy. ditto is a Normal-type Pokémon. ditto is 0.3m tall and weighs 4.0kg. ditto's abilities are Limber and Imposter. ditto's base stats are HP 48, Attack 48, Defense 48, Special Attack 48, Special Defense 48, Speed 48. ditto is found in urban habitats. ditto belongs to the Ditto egg group. ditto is from Generation I. As a Normal-type, ditto takes extra damage from Fighting-type moves.",
+        "quagsire (heartgold Pokedex entry): This carefree Pokémon has an easy-going nature. While swimming, it always bumps into boat hulls.",
+        "quagsire (y Pokedex entry): This carefree Pokémon has an easygoing nature. While swimming, it always bumps into boat hulls."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h013",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Bulbasaur's evolution line is the heaviest?",
+      "target_pokemon": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur"
+      ],
+      "reference": "Venusaur is the heaviest in Bulbasaur's evolution line (Bulbasaur 6.9kg, Ivysaur 13.0kg, and Venusaur 100.0kg).",
+      "expected_keywords": [
+        "Venusaur",
+        "100.0"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
+        "metapod (sapphire Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell.",
+        "metapod (ruby Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h014",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Charmander's evolution line is the tallest?",
+      "target_pokemon": [
+        "charmander",
+        "charmeleon",
+        "charizard"
+      ],
+      "reference": "Charizard is the tallest in Charmander's evolution line (Charmander 0.6m, Charmeleon 1.1m, and Charizard 1.7m).",
+      "expected_keywords": [
+        "Charizard",
+        "1.7"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
+        "metapod (sapphire Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell.",
+        "metapod (ruby Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h015",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Squirtle's evolution line is the fastest?",
+      "target_pokemon": [
+        "squirtle",
+        "wartortle",
+        "blastoise"
+      ],
+      "reference": "Blastoise is the fastest in Squirtle's evolution line (Squirtle 43 base Speed, Wartortle 58 base Speed, and Blastoise 78 base Speed).",
+      "expected_keywords": [
+        "Blastoise",
+        "78"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
+        "metapod (sapphire Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell.",
+        "metapod (ruby Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h016",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Gastly's evolution line is the heaviest?",
+      "target_pokemon": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "reference": "Gengar is the heaviest in Gastly's evolution line (Gastly 0.1kg, Haunter 0.1kg, and Gengar 40.5kg).",
+      "expected_keywords": [
+        "Gengar",
+        "40.5"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
+        "metapod (sapphire Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell.",
+        "metapod (ruby Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h017",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Geodude's evolution line is the tallest?",
+      "target_pokemon": [
+        "geodude",
+        "graveler",
+        "golem"
+      ],
+      "reference": "Golem is the tallest in Geodude's evolution line (Geodude 0.4m, Graveler 1.0m, and Golem 1.4m).",
+      "expected_keywords": [
+        "Golem",
+        "1.4"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
+        "metapod (sapphire Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell.",
+        "metapod (ruby Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h018",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Chikorita's evolution line is the fastest?",
+      "target_pokemon": [
+        "chikorita",
+        "bayleef",
+        "meganium"
+      ],
+      "reference": "Meganium is the fastest in Chikorita's evolution line (Chikorita 45 base Speed, Bayleef 60 base Speed, and Meganium 80 base Speed).",
+      "expected_keywords": [
+        "Meganium",
+        "80"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "metapod (soulsilver Pokedex entry): It prepares for evolution by hardening its shell as much as possible to protect its soft body.",
+        "metapod (silver Pokedex entry): It prepares for evolution by har­ dening its shell as much as possi­ ble to protect its soft body.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell.",
+        "metapod (sapphire Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell.",
+        "metapod (ruby Pokedex entry): The shell covering this POKéMON’s body is as hard as an iron slab. METAPOD does not move very much. It stays still because it is preparing its soft innards for evolution inside the hard shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h019",
+      "category": "paraphrase",
+      "question": "What's Pikachu's kryptonite?",
+      "target_pokemon": "pikachu",
+      "reference": "Pikachu takes extra damage from Ground-type moves.",
+      "expected_keywords": [
+        "Ground"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "misdreavus (omega-ruby Pokedex entry): Misdreavus frightens people with a creepy, sobbing cry. The Pokémon apparently uses its red spheres to absorb the fearful feelings of foes and turn them into nutrition.",
+        "poliwhirl (leafgreen Pokedex entry): It can live in or out of water. When out of water, it constantly sweats to keep its body slimy.",
+        "poliwhirl (emerald Pokedex entry): Its body surface is always wet and slick with an oily fluid. Because of this greasy covering, it can easily slip and slide out of the clutches of any enemy in battle.",
+        "poliwhirl (sapphire Pokedex entry): The surface of POLIWHIRL’s body is always wet and slick with an oily fluid. Because of this greasy covering, it can easily slip and slide out of the clutches of any enemy in battle.",
+        "poliwhirl (ruby Pokedex entry): The surface of POLIWHIRL’s body is always wet and slick with an oily fluid. Because of this greasy covering, it can easily slip and slide out of the clutches of any enemy in battle."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h020",
+      "category": "paraphrase",
+      "question": "How much does Gengar tip the scales at?",
+      "target_pokemon": "gengar",
+      "reference": "Gengar weighs 40.5kg.",
+      "expected_keywords": [
+        "40.5"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (ruby Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer.",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "skiploom (sapphire Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer.",
+        "nidoqueen (yellow Pokedex entry): Tough scales cover the sturdy body of this POKéMON. It appears that the scales grow in cycles.",
+        "metapod (emerald Pokedex entry): Its shell is as hard as an iron slab. A METAPOD does not move very much because it is preparing its soft innards for evolution inside the shell."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h021",
+      "category": "paraphrase",
+      "question": "How big is Onix?",
+      "target_pokemon": "onix",
+      "reference": "Onix is 8.8m tall.",
+      "expected_keywords": [
+        "8.8"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (sapphire Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer.",
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "skiploom (ruby Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer.",
+        "venonat (black-2 Pokedex entry): Its big eyes are actually clusters of tiny eyes. At night, its kind is drawn by light.",
+        "venonat (platinum Pokedex entry): Its big eyes are actually clusters of tiny eyes. At night, its kind is drawn by light."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h022",
+      "category": "paraphrase",
+      "question": "What does Charmeleon grow up into?",
+      "target_pokemon": "charmeleon",
+      "reference": "Charmeleon evolves into Charizard.",
+      "expected_keywords": [
+        "Charizard"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "charmeleon (black Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "charmeleon (white Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "charmeleon (black-2 Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "charmeleon (white-2 Pokedex entry): In the rocky mountains where Charmeleon live, their fiery tails shine at night like stars.",
+        "snorlax (heartgold Pokedex entry): What sounds like its cry may actually be its snores or the rumblings of its hungry belly."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": true,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h023",
+      "category": "paraphrase",
+      "question": "What special powers can Psyduck have?",
+      "target_pokemon": "psyduck",
+      "reference": "Psyduck's abilities are Damp, Cloud Nine, and Swift Swim.",
+      "expected_keywords": [
+        "Damp",
+        "Cloud Nine",
+        "Swift Swim"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "ninetales (sapphire Pokedex entry): Legend has it that NINETALES came into being when nine wizards possessing sacred powers merged into one. This POKéMON is highly intelligent - it can understand human speech.",
+        "snorlax (heartgold Pokedex entry): What sounds like its cry may actually be its snores or the rumblings of its hungry belly.",
+        "snorlax (gold Pokedex entry): What sounds like its cry may ac­ tually be its snores or the rumblings of its hungry belly.",
+        "gloom (heartgold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.",
+        "gloom (gold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h024",
+      "category": "paraphrase",
+      "question": "What element is Magmar?",
+      "target_pokemon": "magmar",
+      "reference": "Magmar is a Fire-type Pokémon.",
+      "expected_keywords": [
+        "Fire"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "eevee (blue Pokedex entry): Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONEs.",
+        "eevee (leafgreen Pokedex entry): Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONES.",
+        "eevee (red Pokedex entry): Its genetic code is irregular. It may mutate if it is exposed to radiation from element STONEs.",
+        "gloom (gold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.",
+        "gloom (heartgold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": []
+    },
+    {
+      "id": "h025",
+      "category": "unanswerable",
+      "question": "Which Generation IV Pokémon is the fastest?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "togetic (omega-ruby Pokedex entry): Togetic is said to be a Pokémon that brings good fortune. When the Pokémon spots someone who is pure of heart, it is said to appear and share its happiness with that person.",
+        "chansey (black-2 Pokedex entry): A kindly Pokémon that lays highly nutritious eggs and shares them with injured Pokémon or people.",
+        "chansey (black Pokedex entry): A kindly Pokémon that lays highly nutritious eggs and shares them with injured Pokémon or people.",
+        "chansey (white-2 Pokedex entry): A kindly Pokémon that lays highly nutritious eggs and shares them with injured Pokémon or people.",
+        "chansey (white Pokedex entry): A kindly Pokémon that lays highly nutritious eggs and shares them with injured Pokémon or people."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    },
+    {
+      "id": "h026",
+      "category": "unanswerable",
+      "question": "What is Mewtwo's favorite color?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "gloom (heartgold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.",
+        "gloom (gold Pokedex entry): What appears to be drool is actually sweet honey. It is very sticky and clings stubbornly if touched.",
+        "pinsir (pearl Pokedex entry): It grips prey with its pincers until the prey is torn in half. What it can’t tear, it tosses far.",
+        "pinsir (white Pokedex entry): It grips prey with its pincers until the prey is torn in half. What it can’t tear, it tosses far.",
+        "pinsir (black Pokedex entry): It grips prey with its pincers until the prey is torn in half. What it can’t tear, it tosses far."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    },
+    {
+      "id": "h027",
+      "category": "unanswerable",
+      "question": "Which Pokémon has the highest base Speed of all time?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "xatu (omega-ruby Pokedex entry): Xatu stands rooted and still in one spot all day long. People believe that this Pokémon does so out of fear of the terrible things it has foreseen in the future.",
+        "weezing (soulsilver Pokedex entry): Top-grade perfume is made using its internal poison gases by diluting them to the highest level.",
+        "electabuzz (pearl Pokedex entry): Half of all blackouts occur when this Pokémon appears at power plants and eats electricity.",
+        "electabuzz (diamond Pokedex entry): Half of all blackouts occur when this Pokémon appears at power plants and eats electricity.",
+        "weezing (emerald Pokedex entry): By diluting its toxic gases with a special process, the highest grade of perfume can be extracted. To WEEZING, gases emanating from garbage are the ultimate feast."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    },
+    {
+      "id": "h028",
+      "category": "unanswerable",
+      "question": "How many Pokémon does Ash Ketchum own?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "skiploom (omega-ruby Pokedex entry): Skiploom’s flower blossoms when the temperature rises above 64 degrees Fahrenheit. How much the flower opens depends on the temperature. For that reason, this Pokémon is sometimes used as a thermometer.",
+        "eevee (black-2 Pokedex entry): Thanks to its unstable genetic makeup, this special Pokémon conceals many different possible evolutions.",
+        "eevee (white-2 Pokedex entry): Thanks to its unstable genetic makeup, this special Pokémon conceals many different possible evolutions.",
+        "quagsire (omega-ruby Pokedex entry): Quagsire hunts for food by leaving its mouth wide open in water and waiting for its prey to blunder in unaware. Because the Pokémon does not move, it does not get very hungry.",
+        "skiploom (ruby Pokedex entry): SKIPLOOM’s flower blossoms when the temperature rises above 64 degrees F. How much the flower opens depends on the temperature. For that reason, this POKéMON is sometimes used as a thermometer."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": []
+    }
+  ]
+}

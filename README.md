@@ -2,11 +2,110 @@
 
 A Retrieval-Augmented Generation (RAG) application that answers questions about Pokémon, built as a learning project for production-grade RAG patterns.
 
-The [website](https://comicoracle.tanmaydesai.xyz) contains a separate static case study and interactive replay of recorded runs.
+The [website](https://comicoracle.tanmaydesai.xyz) is a static case study with the v1/v2 map, a battle game, and an
+[eval replay](https://comicoracle.tanmaydesai.xyz/replay.html) that shows 10 recorded questions answered by classic RAG and the agent
+side by side. It makes no API calls.
 
 > **Note:** Phase 1 originally targeted the Marvel Developer API, but that portal was down/redirecting during development, so the data source was swapped to [PokeAPI](https://pokeapi.co) (free, no API key required). See `docs/architecture.md` for details.
 
-## Phase 3 (current): Observability + Evaluation
+## How it works: v1 (classic RAG) vs v2 (agent mode)
+
+**v1, classic hybrid RAG** (the default). Every question takes the same fixed path: find the
+5 most relevant text chunks, then answer from them. If nothing relevant is found, it declines
+instead of guessing.
+
+```mermaid
+flowchart TB
+    Q1(["💬 Question"]) --> R1["🔍 Hybrid retrieval<br/>vector + BM25 → top 15"]
+    R1 --> RR1["🎯 Cross-encoder rerank<br/>top 15 → top 5"]
+    RR1 --> G1{"Relevant?<br/>top score ≥ 0.0"}
+    G1 -- no --> D1(["🚫 Decline<br/>I don't have enough information"])
+    G1 -- yes --> GEN1["✍️ gpt-4o-mini<br/>answers from the 5 chunks, cites [n]"]
+    GEN1 --> A1(["✅ Answer + sources"])
+
+    classDef query fill:#ea580c,stroke:#fb923c,color:#fff
+    classDef step fill:#1e293b,stroke:#94a3b8,color:#f1f5f9
+    classDef check fill:#166534,stroke:#86efac,color:#f0fdf4
+    classDef decline fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef answer fill:#15803d,stroke:#4ade80,color:#fff
+    class Q1 query
+    class R1,RR1,GEN1 step
+    class G1 check
+    class D1 decline
+    class A1 answer
+```
+
+**v2, agentic RAG** (opt-in: the "Agent mode (v2)" toggle in the sidebar). gpt-4o-mini
+decides which tool fits the question, reads the results, and can call again. Once it has
+gathered enough, a separate call with the classic strict prompt writes the answer from the
+evidence alone. `query_stats` is there because questions like "which Gen I Fire-types have Speed
+above 90?" spread the answer across many Pokémon, and a fixed 5-chunk retrieval can't
+collect it. On the v2 hard question set, classic RAG scored 0% on those filter questions.
+
+```mermaid
+flowchart TB
+    Q2(["💬 Question"]) --> AG["🧠 gpt-4o-mini agent<br/>reads the question, picks a tool<br/>(max 5 model calls)"]
+    AG -- "descriptions,<br/>Pokédex text" --> SP["🔍 search_pokedex<br/>hybrid retrieval + rerank,<br/>scored against the user's question"]
+    AG -- "filters, highest / lowest,<br/>exact numbers" --> QS["📊 query_stats<br/>exact filter / sort over<br/>all 200 Pokémon rows"]
+    SP --> REL{"Relevant?<br/>top score ≥ 0.0"}
+    REL -- no --> NONE["nothing found"]
+    REL -- yes --> EVI["📎 numbered results [1..n]"]
+    QS --> EVI
+    EVI -. "read results,<br/>call again or stop" .-> AG
+    NONE -.-> AG
+    AG -- "stops calling tools" -----> CHK{"Any tool returned data,<br/>within 5 calls?"}
+    CHK -- no --> D2(["🚫 Decline<br/>(code guard)"])
+    CHK -- yes --> ANS["✍️ Separate answer call<br/>classic strict prompt over the<br/>evidence only (no tools)"]
+    ANS --> A2(["✅ Answer cites [n] + sources"])
+
+    classDef query fill:#ea580c,stroke:#fb923c,color:#fff
+    classDef step fill:#1e293b,stroke:#94a3b8,color:#f1f5f9
+    classDef agent fill:#312e81,stroke:#818cf8,color:#e0e7ff
+    classDef tool fill:#14532d,stroke:#4ade80,color:#dcfce7
+    classDef check fill:#166534,stroke:#86efac,color:#f0fdf4
+    classDef decline fill:#7f1d1d,stroke:#f87171,color:#fee2e2
+    classDef answer fill:#15803d,stroke:#4ade80,color:#fff
+    class Q2 query
+    class NONE,EVI,ANS step
+    class AG agent
+    class SP,QS tool
+    class REL,CHK check
+    class D2 decline
+    class A2 answer
+```
+
+What v2 leaves out on purpose: there's no web search and no "ask the LLM from memory"
+fallback. Every answer has to come from the Pokédex data and cite it. If the tools find
+nothing, it declines. Details: [`docs/architecture.md`](docs/architecture.md),
+[`docs/v2-decisions.md`](docs/v2-decisions.md).
+
+## v2: retrieval ablation + agent mode
+
+Using the Phase 3 eval harness to question earlier decisions, then fix what it found. All
+numbers are real runs (gpt-4o-mini generator and judge); tables are generated from
+`eval/results/` by `eval/v2_report.py`. Full write-up: [`docs/v2-decisions.md`](docs/v2-decisions.md).
+
+| | classic (hybrid + rerank) | agent mode (shipped) |
+|---|---|---|
+| Hard set (28 Qs: filter, highest, multi-step, reworded): keyword accuracy | 20.8% | **85.4%** |
+| Hard set: factual correctness | 0.32 | **0.80** |
+| Hard set filter questions | 0% | 83% |
+| Original 88 Qs: keyword accuracy | 97.4% | 96.8% |
+| Original 88 Qs: unanswerable declined | 10/10 | 9/10: passes the CI floor (9), **misses the design target of 10/10** |
+| p50 latency | 1.5 s | 3.4 s |
+| Cost per question | $0.00012 | $0.00044 |
+
+- **Retrieval ablation:** on the original 88 questions, vector search alone tied the full
+  hybrid + rerank pipeline (97.4% / 100% hit@5). BM25 added nothing measurable on this data.
+- **Hard question set** (`eval/golden_hard.json`): classic RAG scored 0% on filter
+  questions, because the answer is spread across many Pokémon and retrieval hands over 5 chunks.
+- **Agent mode:** gpt-4o-mini gathers evidence with `search_pokedex` and `query_stats`
+  (exact filters over all 200 rows), then the classic strict prompt writes the answer.
+  It's opt-in in the app and gated in CI on both question sets. Known gaps (all in the write-up):
+  it answers one unanswerable golden question ("Pikachu's favorite food") in every run, and
+  its prompt rules came from eval failures, so its decline numbers aren't a held-out result.
+
+## Phase 3: Observability + Evaluation
 
 **Results** on an 88-question golden set, two full runs (gpt-4o-mini as generator and judge; details in [`docs/phase3-decisions.md`](docs/phase3-decisions.md)):
 
