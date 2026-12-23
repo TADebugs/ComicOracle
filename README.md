@@ -34,8 +34,9 @@ flowchart TB
 ```
 
 **v2, agentic RAG** (opt-in: the "Agent mode (v2)" toggle in the sidebar). gpt-4o-mini
-decides which tool fits the question, reads the results, and can call again before
-answering. `query_stats` is there because questions like "which Gen I Fire-types have Speed
+decides which tool fits the question, reads the results, and can call again. Once it has
+gathered enough, a separate call with the classic strict prompt writes the answer from the
+evidence alone. `query_stats` is there because questions like "which Gen I Fire-types have Speed
 above 90?" spread the answer across many Pokémon, and a fixed 5-chunk retrieval can't
 collect it. On the v2 hard question set, classic RAG scored 0% on those filter questions.
 
@@ -48,11 +49,12 @@ flowchart TB
     REL -- no --> NONE["nothing found"]
     REL -- yes --> EVI["📎 numbered results [1..n]"]
     QS --> EVI
-    EVI -. "read results,<br/>call again or answer" .-> AG
+    EVI -. "read results,<br/>call again or stop" .-> AG
     NONE -.-> AG
     AG -- "stops calling tools" -----> CHK{"Any tool returned data,<br/>within 5 calls?"}
     CHK -- no --> D2(["🚫 Decline<br/>(code guard)"])
-    CHK -- yes --> A2(["✅ Answer cites [n] + sources"])
+    CHK -- yes --> ANS["✍️ Separate answer call<br/>classic strict prompt over the<br/>evidence only (no tools)"]
+    ANS --> A2(["✅ Answer cites [n] + sources"])
 
     classDef query fill:#ea580c,stroke:#fb923c,color:#fff
     classDef step fill:#1e293b,stroke:#94a3b8,color:#f1f5f9
@@ -62,7 +64,7 @@ flowchart TB
     classDef decline fill:#7f1d1d,stroke:#f87171,color:#fee2e2
     classDef answer fill:#15803d,stroke:#4ade80,color:#fff
     class Q2 query
-    class NONE,EVI step
+    class NONE,EVI,ANS step
     class AG agent
     class SP,QS tool
     class REL,CHK check
@@ -75,7 +77,31 @@ fallback. Every answer has to come from the Pokédex data and cite it. If the to
 nothing, it declines. Details: [`docs/architecture.md`](docs/architecture.md),
 [`docs/v2-decisions.md`](docs/v2-decisions.md).
 
-## Phase 3 (current): Observability + Evaluation
+## v2: retrieval ablation + agent mode (branch `v2-agentic-rag`)
+
+Using the Phase 3 eval harness to question earlier decisions, then fix what it found. All
+numbers are real runs (gpt-4o-mini generator and judge); tables are generated from
+`eval/results/` by `eval/v2_report.py`. Full write-up: [`docs/v2-decisions.md`](docs/v2-decisions.md).
+
+| | classic (hybrid + rerank) | agent mode (shipped) |
+|---|---|---|
+| Hard set (28 Qs: filter, highest, multi-step, reworded): keyword accuracy | 20.8% | **85.4%** |
+| Hard set: factual correctness | 0.32 | **0.80** |
+| Hard set filter questions | 0% | 83% |
+| Original 88 Qs: keyword accuracy | 97.4% | 96.8% |
+| Original 88 Qs: unanswerable declined | 10/10 | 9/10 (gate floor: 9) |
+| p50 latency | 1.5 s | 3.4 s |
+| Cost per question | $0.00012 | $0.00044 |
+
+- **Retrieval ablation:** on the original 88 questions, vector search alone tied the full
+  hybrid + rerank pipeline (97.4% / 100% hit@5). BM25 added nothing measurable on this data.
+- **Hard question set** (`eval/golden_hard.json`): classic RAG scored 0% on filter
+  questions, because the answer is spread across many Pokémon and retrieval hands over 5 chunks.
+- **Agent mode:** gpt-4o-mini gathers evidence with `search_pokedex` and `query_stats`
+  (exact filters over all 200 rows), then the classic strict prompt writes the answer.
+  It's opt-in in the app, gated in CI on both question sets, and the limitations are in the write-up.
+
+## Phase 3: Observability + Evaluation
 
 **Results** on an 88-question golden set, two full runs (gpt-4o-mini as generator and judge; details in [`docs/phase3-decisions.md`](docs/phase3-decisions.md)):
 

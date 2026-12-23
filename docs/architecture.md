@@ -69,9 +69,11 @@ User question ──▶ gpt-4o-mini with two tools bound (agent_prompt_v1.txt)
                         │
         ┌───────────────┴──────────────────────────────┐
         ▼                                              ▼
-  no tool returned data, or the              model answers from the
-  model hit 5 calls → decline sentence        numbered results, citing [n]
-  (code guard, whatever the model wrote)
+  no tool returned data, or the              agent's own draft is discarded;
+  model hit 5 calls → decline sentence        a separate call with qa_prompt_v2
+  (code guard, no answer call)                answers from the evidence blocks
+                                              (each tool's query, match count,
+                                              numbered rows), citing [n]
 ```
 
 ## Flowchart
@@ -162,8 +164,8 @@ flowchart TB
 | `src/retrieval/modes.py` | The four ablation configurations (`vector`, `bm25`, `hybrid`, `hybrid_rerank`): `build_retriever(mode, …)` and `uses_reranker(mode)`. Only `hybrid_rerank` is the production pipeline. |
 | `src/agent/stats_table.py` | Builds one row per Pokémon from `data/raw` (types, generation, six base stats, height, weight, habitat, egg groups, evolution family) and formats each as `"<name>: …"` so a row counts as a retrieved context in eval. |
 | `src/agent/tools.py` | `query_stats` (validated filter / sort / limit over the rows; bad arguments come back as an error the model can read, not an exception) and `search_pokedex` (hybrid retrieval + rerank scored against the user's original question). `TOOL_SCHEMAS` are the OpenAI function schemas; `original_question` is never exposed to the model. |
-| `src/agent/agent.py` | `answer_with_agent`: the tool-calling loop (≤ 5 model calls), global [n] numbering of tool results, the no-data / max-calls decline guard, summed token usage for metrics and cost, and one Langfuse trace per request (`trace_agent_request`: a span per tool call). |
-| `prompts/agent_prompt_v1.txt` | The agent's system prompt: when to use each tool, Generation I scoping, cite [n], same exact decline sentence as `qa_prompt_v2.txt`. |
+| `src/agent/agent.py` | `answer_with_agent`: the tool-calling loop (≤ 5 model calls) that gathers evidence, global [n] numbering of tool results, the no-data / max-calls decline guard, then a separate answer call with the classic strict prompt (`qa_prompt_v2`) over the evidence, summed token usage for metrics and cost, and one Langfuse trace per request (`trace_agent_request`: a span per tool call). |
+| `prompts/agent_prompt_v1.txt`, `agent_prompt_v2.txt` | The agent's gathering prompt (v2 active): when to use each tool, Generation I scoping, the data's coverage (#1–#200), answer only what the results state. The final answer is written with `qa_prompt_v2.txt`. |
 | `app.py` | Streamlit UI. Builds the vector store, hybrid retriever, reranker model and stats table once via `st.cache_resource`, then calls `answer_question` per question, or `answer_with_agent` when the sidebar's **Agent mode (v2)** toggle is on (with a "Tools used: …" caption). A "📊 Metrics" expander renders the metrics summary. |
 | `eval/build_hard_dataset.py` | Builds `eval/golden_hard.json` (28 items: filter, superlative, multi-hop, paraphrase, unanswerable) from the same raw cache: questions one retrieval of 5 chunks can't answer. |
 | `eval/v2_report.py` | Generates every results table in `docs/v2-decisions.md` from `eval/results/`, so no number there is typed by hand. |

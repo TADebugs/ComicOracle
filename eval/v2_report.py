@@ -101,9 +101,9 @@ def _pipeline_table(runs: dict[Key, list], dataset: str) -> list[str]:
     lines = [head, "|" + "---|" * (len(COLUMNS) + 5)]
     older_agents = sorted(k[0] for k in runs if k[0].startswith("agent@") and k[2] == dataset)
     rows = [("classic (hybrid + rerank)", ("classic", "hybrid_rerank", dataset))]
-    rows += [(f"agent, prompt {name.split('@', 1)[1]} (superseded)", (name, "hybrid_rerank", dataset))
+    rows += [(f"agent, {name.split('@', 1)[1]} (superseded)", (name, "hybrid_rerank", dataset))
              for name in older_agents]  # fmt: skip
-    rows.append(("agent (current prompt)", ("agent", "hybrid_rerank", dataset)))
+    rows.append(("agent, shipped (gather, then strict answer)", ("agent", "hybrid_rerank", dataset)))
     for label, key in rows:
         group = runs.get(key)
         if not group:

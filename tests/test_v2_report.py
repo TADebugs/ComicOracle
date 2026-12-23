@@ -59,4 +59,4 @@ def test_agent_runs_with_an_older_prompt_are_kept_apart(tmp_path):
     assert len(runs[("agent", "hybrid_rerank", "golden_hard")]) == 2
     assert len(runs[("agent@agent_v1", "hybrid_rerank", "golden_hard")]) == 1
     text = render_tables(runs)
-    assert "agent, prompt agent_v1" in text and "50.0%" in text
+    assert "agent, agent_v1 (superseded)" in text and "50.0%" in text

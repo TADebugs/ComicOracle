@@ -152,7 +152,7 @@ the real eval gate). 154 tests.
 
 ---
 
-## v2 — retrieval ablation + agentic RAG (in progress, branch `v2-agentic-rag`)
+## v2 — retrieval ablation + agentic RAG (built 2026-12-22, branch `v2-agentic-rag`, not merged yet)
 
 **Why:** coming back to a finished project to make it measurably better, and to answer two
 questions with data:
@@ -413,8 +413,33 @@ A real-API smoke test (each failure case run twice) taught two things before the
   drops the tool instructions. But the agent still makes its "I'm done" call first, so the
   answer call is an *extra* call: about $0.0005 per question in the smoke test, against $0.00035.
 
-*Full runs (both sets, twice each) with revision 2: running. This is the last revision
-under the design's rule; whatever they show gets reported as it is.*
+### v2 finding 6: revision 2 passes the gate both times, and it has a price
+
+Full runs, two per set, all with 0 judge errors:
+
+| | golden keyword | golden decline | hard keyword | hard factual corr. | p50 | cost / question |
+|---|---|---|---|---|---|---|
+| prompt v2 | 100% | 90% / 80% | 89.6% | 0.782 | 2.5 s | $0.00035 |
+| **gather + strict answer** | 96.8% | **90% / 90%** | 85.4% | 0.803 | 3.4–3.7 s | $0.00044 golden, $0.00039 hard |
+| classic | 97.4% | 100% | 20.8% | 0.323 | 1.5 s | $0.00012 |
+
+- **It's the first agent setup to pass `eval/gate.json` in both golden runs, so it ships.**
+  "Who is similar to Pikachu?" is now declined every time. "Favorite food" is answered every
+  time (the evidence problem above).
+- **The price, compared with prompt v2:** about 4 points of keyword accuracy, about 25% more cost per question, about 1
+  s slower. Classic is still about 3.7× cheaper and 2.4× faster, which is why it stays the default.
+- **A new limitation it exposed:** for the Fire-types filter, `query_stats` returned exactly
+  the right 5 Pokémon with "5 Pokémon matched; all 5 are listed", and the strict answer call
+  wrote out 3 of them in both runs. Exact data doesn't guarantee an exact answer when a model
+  copies it. The next step would be to render complete match lists in code.
+- **Hard-set gate written** (`eval/gate_agent_hard.json`): floors a few points under the
+  lower run. Every agent run passes it; every classic configuration fails it.
+- **Golden decline sits exactly at the 0.9 floor in both runs.** The CI agent step can flake on
+  one question. The floor stays; the honest fix is more unanswerable test questions.
+
+**Where v2 landed, in one line:** hard-question accuracy 21% → 85% and factual correctness
+0.32 → 0.80, with the original 88 questions still passing the same quality gate, at about 3.7×
+the cost of classic, as an opt-in mode. Full write-up with every table: `docs/v2-decisions.md`.
 
 ### v2 finding 3: what the agent costs, and why
 
