@@ -324,7 +324,7 @@ try {
   const response = await fetch('./runs_v2.json');
   if (!response.ok) throw new Error('Recorded runs unavailable');
   runs = (await response.json()).questions;
-  // Hard questions first; the ones classic RAG answers alone are greyed out at the end.
+  // Hard questions first, then the easy ones classic RAG answers on its own.
   const order = runs.map((run, i) => i).sort((a, b) => Number(ragWins(runs[a])) - Number(ragWins(runs[b])));
   for (const i of order) {
     const run = runs[i];
@@ -332,7 +332,7 @@ try {
     const button = el('button', { type: 'button', class: 'question-option' + (easy ? ' easy' : ''), 'data-index': String(i) },
       el('span', { class: 'option-number', text: String(i + 1).padStart(2, '0') }),
       el('span', { class: 'option-text', text: run.question }),
-      el('span', { class: 'option-badge', text: easy ? 'Classic RAG wins' : 'Hard' }));
+      el('span', { class: 'option-badge', text: easy ? 'Easy' : 'Hard' }));
     button.addEventListener('click', () => {
       select.value = String(i); questionSelected = true; step = 0; unlocked = 0;
       questionTriggerText.textContent = run.question;

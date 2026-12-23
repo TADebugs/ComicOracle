@@ -296,8 +296,7 @@
 /* Question picker: hard first, classic RAG wins greyed out */
 .question-option .option-text{flex:1}
 .option-badge{flex:none;font:600 11px 'DM Sans',sans-serif;border:1.5px solid #273350;border-radius:6px;padding:2px 6px;background:#ffdf66}
-.question-option.easy{opacity:.5}
-.question-option.easy .option-badge{background:#e6e8ee;border-color:#8a93a6}
+.question-option.easy .option-badge{background:#dff1e4}
 .question-option.played .option-number::after{content:' ✓'}
 .step-button.step-skipped{opacity:.4;text-decoration:line-through}
 @media(prefers-reduced-motion:reduce){.evolve-dialog[open]{animation:none}}
