@@ -174,4 +174,113 @@ questions with data:
 - Classic vs agent on both sets, an agent CI gate on the hard set, and a no-regression gate
   on the 88.
 
-*Results will be added here as runs complete.*
+### v2 build log (2026-12-22)
+
+**1. Hard question set.** `eval/build_hard_dataset.py` writes 28 questions to
+`eval/golden_hard.json`: 6 filter, 6 superlative ("highest Attack among Gen I Water-types"),
+6 multi-step ("which Pokémon in Squirtle's line is fastest?"), 6 reworded ("How much does
+Gengar tip the scales at?"), 4 unanswerable ("Which Generation IV Pokémon is the fastest?",
+"What is Mewtwo's favorite color?"). As with the 88, every reference answer is computed from
+the raw PokeAPI cache, never from the system being tested, and each expected answer was
+checked against the data (for example: exactly 5 Gen I Fire-types have Speed above 90).
+
+**2. Retrieval modes.** One flag, `--retrieval-mode`, switches the classic pipeline between
+`vector`, `bm25`, `hybrid` and `hybrid_rerank` (production). Without the reranker there are
+no relevance scores, so the "decline if nothing is relevant" gate is off in the first three.
+Result files are now named by configuration (`run_<time>_classic_bm25_golden_hard.json`).
+
+**3. Ablation runs.** 8 real runs, one at a time: 4 modes × 2 question sets. Every run had
+0 RAGAS judge errors.
+
+**4. Agent.** Built while the ablation ran:
+- a stats table (one row per Pokémon, built from the same raw cache);
+- two tools, `search_pokedex` and `query_stats`;
+- a loop that lets gpt-4o-mini call them up to 5 times;
+- a code guard that declines if no tool found anything;
+- a Langfuse span per tool call;
+- an "Agent mode (v2)" switch in the app.
+
+Mistakes caught along the way:
+- **A test that tested the wrong thing.** My first "must decline" agent test used "What
+  is Mewtwo's base Attack?" and a comment saying Mewtwo isn't in the corpus. Both were
+  wrong: Mewtwo is #150, in the corpus, and its Attack *is* answerable. The design's real
+  case is "What is Mewtwo's favorite color?": the Pokémon exists, but the fact doesn't. The
+  test now uses that.
+- **Almost leaking the eval into the prompt.** The first agent prompt explained multi-step
+  questions with an example from Bulbasaur's evolution line, the same family as hard
+  question h013. Left in, it would have shown the model the answer pattern for a question
+  it's graded on. It now uses a generic example that names no Pokémon.
+
+### v2 finding 1: on the hard set, classic RAG fails, and the reranker makes it worse
+
+Classic pipeline, hard set, one run per mode (24 answerable questions, so one question is
+about 4 points of keyword accuracy):
+
+| retrieval | keyword acc. | hit@5 | answerable but declined | faithfulness | factual corr. | p50 latency |
+|---|---|---|---|---|---|---|
+| vector | 29.2% | 41.7% | 33.3% | 0.871 | 0.402 | 1294 ms |
+| bm25 | 0.0% | 4.2% | 87.5% | 0.833 | 0.042 | 896 ms |
+| hybrid | 29.2% | 37.5% | 37.5% | 0.827 | 0.381 | 1323 ms |
+| hybrid + rerank (production) | 20.8% | 29.2% | 37.5% | 0.774 | 0.323 | 1426 ms |
+
+All four declined all 4 unanswerable questions. By category, every mode scored **0% on the
+6 filter questions**. The best mode got 33% on superlatives, 17% on multi-step and 67% on
+reworded questions.
+
+The same production pipeline scores 98–100% keyword accuracy on the 88 Phase 3 questions.
+The hard set wasn't a harder version of those questions; it was a different kind of question.
+
+**Why it fails: the answer is spread across many documents, and retrieval only hands over
+5.** Two real answers from the production run:
+- *"Which Generation I Fire-types have base Speed above 90?"* The 5 retrieved chunks were
+  Moltres, Ponyta, Flareon, Rapidash and Typhlosion. The model reasoned correctly over what
+  it saw (it even excluded Moltres for having exactly 90) and answered "only Rapidash". The
+  real answer is 5 Pokémon. It never saw Charizard, Ninetales, Arcanine or Magmar.
+- *"Which Gen I Normal-type has the highest base HP?"* It answered Snorlax (160), citing
+  the Snorlax chunk. The answer is Chansey (250), which wasn't retrieved. RAGAS scored this
+  **faithfulness 1.0, factual correctness 0.0**: perfectly faithful to its sources and
+  completely wrong.
+
+**Why the confidence gate didn't catch it:** the reranker's top scores on those questions
+were high (2.7 to 5.6, well above the 0.0 cut-off). The reranker measures *relevance*, and
+the chunks were relevant. It can't measure *completeness*: whether the 5 chunks contain the
+whole answer. That's the gap a structured tool fills.
+
+**Why the reranker hurt here:** it reorders candidates by how well each chunk matches the
+question's wording, which works for "tell me about X" questions. For "which Fire-types…",
+the best-matching chunks are ones that talk about fire and speed. Those aren't the
+Pokémon with the right stats, so it pushes some of them out of the top 5 (hit@5 drops from
+37.5% to 29.2%).
+
+**Why BM25 alone collapses:** keyword matching on "Generation I Fire-type Pokémon base
+Speed" matches common words found in almost every chunk, so it retrieves near-random
+Pokédex entries (Skiploom, Aerodactyl…). The gate is off without the reranker, but the
+generator still declined 87.5% of answerable questions, because the chunks were obviously
+unrelated.
+
+*Golden-set (88 questions) ablation results: running, to be added.*
+
+### Agent, first contact with the real API (smoke test, not a scored run)
+
+3 filter questions, no judge: the agent called `query_stats` once per question with the
+right filters (`type=fire, generation=1, min_stat={speed > 90}`) and named every correct
+Pokémon, 3/3. Classic RAG got 0/6 filter questions. p50 latency 4.5 s and about $0.0003
+per question, against 1.4 s and $0.00015 for classic: roughly 3× slower and 2× the cost.
+The full scored runs (both sets, twice each) come next.
+
+### Story notes so far (for the final interview story)
+
+- **I used my own eval harness to question my own earlier decisions.** Phase 2 added
+  BM25 and a reranker because they *should* help. v2 measured them, and on one kind of
+  question the reranker hurts.
+- **"Faithful" isn't "correct".** The Snorlax answer is the cleanest example of why
+  faithfulness alone is a dangerous metric: 1.0 faithfulness, 0.0 correctness. You need a
+  reference-based metric (factual correctness) next to it.
+- **Relevance isn't completeness.** The confidence gate catches "nothing relevant", not
+  "relevant but incomplete". Knowing what each safeguard does *not* cover is the point.
+- **Right tool for the question type.** Filters and superlatives are database questions,
+  not search questions. The agent's value isn't "it's an agent". It's that one of its tools
+  checks all 200 rows instead of 5 chunks.
+- **Building evals carefully.** The hard set was built to find a weakness, not to show a
+  win. The two mistakes I caught (a wrong test, a near-leak of the eval into the prompt)
+  are the kind that silently inflate results.
