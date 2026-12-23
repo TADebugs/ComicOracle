@@ -1,6 +1,7 @@
-// Battle lab: your question battles ComicOracle, which starts as classic RAG (base form) and
-// evolves into the agent (classic search plus an exact stats tool). Every answer, tool call and
-// score comes from recorded eval runs (runs_v2.json, built by `python -m eval.export_demo`).
+// Battle lab: your question battles ComicOracle in its classic RAG form. If classic RAG falls short
+// (wrong, or only partly right), you get one chance to evolve it into Agentic RAG: classic search
+// plus an exact stats move. Every answer, tool call and score comes from recorded eval runs
+// (runs_v2.json, built by `python -m eval.export_demo`).
 
 const select = { value: '' };
 const questionTrigger = document.querySelector('#question-trigger');
@@ -28,12 +29,13 @@ const railCount = document.querySelector('#rail-count');
 const progress = document.querySelector('#progress-fill');
 const aiSprite = document.querySelector('#ai-sprite');
 const aiName = document.querySelector('#ai-name');
+const evolveDialog = document.querySelector('#evolve-dialog');
 const spriteRoot = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/';
 const partners = [{ name: 'Squirtle', id: 7 }, { name: 'Bulbasaur', id: 1 }, { name: 'Charmander', id: 4 }, { name: 'Pikachu', id: 25 }];
 // ComicOracle's two forms: Porygon is a Pokémon made of code; Porygon2 is its upgrade.
 const FORMS = {
-  base: { sprite: 137, name: 'Classic RAG', alt: 'ComicOracle in its base form, classic RAG, shown as Porygon' },
-  evolved: { sprite: 233, name: 'Agent', alt: 'ComicOracle evolved into its agent form, shown as Porygon2' },
+  base: { sprite: 137, name: 'Classic RAG', alt: 'ComicOracle as classic RAG, shown as Porygon' },
+  evolved: { sprite: 233, name: 'Agentic RAG', alt: 'ComicOracle evolved into Agentic RAG, shown as Porygon2' },
 };
 const trainerScreen = document.querySelector('#trainer-screen');
 const options = document.querySelector('#trainer-options');
@@ -44,13 +46,13 @@ let runs = [];
 let step = 0;
 let unlocked = 0;
 let shownForm = null;
-const results = {}; // question index -> true if ComicOracle won the round (scored once)
+const decisions = {}; // question index -> 'evolved' | 'declined' (the one-time evolution choice)
+const results = {};   // question index -> 'ai' | 'you' | 'tie' (scored once, the first time)
 
 const CATEGORY_LABEL = {
   type: 'Type lookup', filter: 'Filter', superlative: 'Highest or lowest', multi_hop: 'Multi-step',
   paraphrase: 'Reworded', unanswerable: 'Not in the data',
 };
-const labels = ['Attack the base form', 'Evolve ComicOracle', 'See the result', 'Pick another question'];
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -64,27 +66,37 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
+// 'right' | 'partial' | 'wrong', plus the stamp shown on the answer.
 function verdict(run, pipeline) {
   const result = run[pipeline];
   if (run.category === 'unanswerable') {
-    return result.declined ? { right: true, kind: 'right', label: 'Declined correctly' } : { right: false, kind: 'wrong', label: 'Answered anyway' };
+    return result.declined ? { grade: 'right', label: 'Declined correctly' } : { grade: 'wrong', label: 'Answered anyway' };
   }
-  if (result.declined) return { right: false, kind: 'wrong', label: 'Declined' };
-  if (result.keyword_hit) return { right: true, kind: 'right', label: 'Right' };
-  if ((result.factual_correctness ?? 0) > 0) return { right: false, kind: 'partial', label: 'Partly right' };
-  return { right: false, kind: 'wrong', label: 'Wrong' };
+  if (result.declined) return { grade: 'wrong', label: 'Declined' };
+  if (result.keyword_hit) return { grade: 'right', label: 'Right' };
+  if ((result.factual_correctness ?? 0) > 0) return { grade: 'partial', label: 'Partly right' };
+  return { grade: 'wrong', label: 'Wrong' };
 }
 
-// The round is decided by the evolved form, since that's what ComicOracle becomes.
-// CSS endings: battle-generation = ComicOracle bounces, battle-refusal = your partner bounces.
+const ragWins = (run) => verdict(run, 'classic').grade === 'right';
+const index = () => Number(select.value);
+const evolved = () => decisions[index()] === 'evolved';
+
+// winner: 'ai' (ComicOracle bounces), 'you' (your partner bounces), 'tie'. Partly right is a tie.
 function outcome(run) {
-  const base = verdict(run, 'classic').right;
-  const evolved = verdict(run, 'agent').right;
-  if (evolved && !base) return { aiWins: true, css: 'generation', clash: 'EVOLVED!', title: 'Evolution paid off.', message: 'The agent form answered what the base form couldn’t.' };
-  if (evolved) return { aiWins: true, css: 'generation', clash: 'BLOCKED', title: 'ComicOracle held on.', message: 'Both forms got this one. Evolving kept everything the base form could do.' };
-  if (base) return { aiWins: false, css: 'refusal', clash: 'YOU WIN', title: 'You found a weak spot.', message: 'Evolving came with a side effect: the agent form answered a question the base form wisely declined.' };
-  return { aiWins: false, css: 'refusal', clash: 'YOU WIN', title: 'Your question wins.', message: 'Even the evolved form couldn’t answer it.' };
+  const classic = verdict(run, 'classic').grade;
+  if (classic === 'right') return { winner: 'ai', clash: 'BLOCKED', banner: 'Classic RAG blocks it. No evolution needed!', title: 'Classic RAG wins.', message: 'It answered correctly on its own, so there was no need to evolve.' };
+  if (!evolved()) {
+    return classic === 'partial'
+      ? { winner: 'tie', clash: 'TIE', banner: 'It’s a tie!', title: 'It’s a tie.', message: 'Classic RAG was only partly right, and you chose not to evolve it.' }
+      : { winner: 'you', clash: 'YOU WIN', banner: 'You win! Classic RAG wasn’t enough.', title: 'You win.', message: 'Classic RAG wasn’t enough, and you chose not to evolve it.' };
+  }
+  const agent = verdict(run, 'agent').grade;
+  if (agent === 'right') return { winner: 'ai', clash: 'EVOLVED', banner: 'Evolution paid off!', title: 'Evolution paid off.', message: 'Agentic RAG answered what classic RAG couldn’t.' };
+  if (agent === 'partial') return { winner: 'tie', clash: 'TIE', banner: 'Still a tie!', title: 'Still a tie.', message: 'Even evolved, ComicOracle was only partly right.' };
+  return { winner: 'you', clash: 'YOU WIN', banner: 'You’re a tough one! You win!', title: 'You’re a tough one!', message: 'Your question beat ComicOracle even after it evolved.' };
 }
+const ENDING_CSS = { ai: 'generation', you: 'refusal', tie: 'prompt' };
 
 function showForm(form, animate = false) {
   if (shownForm === form && !animate) return;
@@ -100,10 +112,9 @@ function showForm(form, animate = false) {
 
 function updateTally() {
   const played = Object.values(results);
-  const ai = played.filter(Boolean).length;
-  document.querySelector('#score-line').textContent = played.length
-    ? `Rounds: ComicOracle ${ai}, you ${played.length - ai}${played.length === runs.length ? ' (all ten played)' : ''}`
-    : 'Rounds: none played yet';
+  if (!played.length) { document.querySelector('#score-line').textContent = 'Rounds: none played yet'; return; }
+  const n = (who) => played.filter((r) => r === who).length;
+  document.querySelector('#score-line').textContent = `Rounds: ComicOracle ${n('ai')}, you ${n('you')}, ties ${n('tie')}`;
 }
 
 partners.forEach((pokemon) => {
@@ -117,7 +128,7 @@ partners.forEach((pokemon) => {
 });
 document.querySelector('#change-partner').addEventListener('click', () => { trainerScreen.hidden = false; options.querySelector('button').focus(); });
 
-function currentRun() { return runs[Number(select.value) || 0]; }
+function currentRun() { return runs[index()] ?? runs[0]; }
 
 function updateBattle() {
   document.querySelector('#player-sprite').src = spriteRoot + partner.id + '.gif';
@@ -125,19 +136,26 @@ function updateBattle() {
   document.querySelector('#player-name').textContent = partner.name;
   const run = currentRun();
   const end = step === 3 && run && questionSelected ? outcome(run) : null;
-  battle.className = 'battle battle-step-' + step + (questionSelected && step < 3 ? ' battle-active' : '') + (end ? ' battle-' + end.css : '');
+  battle.className = 'battle battle-step-' + step + (questionSelected && step < 3 ? ' battle-active' : '') + (end ? ' battle-' + ENDING_CSS[end.winner] : '');
   let message = 'Choose a question to start the battle!';
   if (questionSelected && run) {
-    const base = verdict(run, 'classic').right;
+    const classic = verdict(run, 'classic').grade;
     message = [
       `Your ${partner.name} fires the question at ComicOracle!`,
-      base ? 'ComicOracle blocks it with its base form!' : 'It lands! The base form falls short…',
-      'What? ComicOracle is evolving! It kept its search and learned an exact stats move.',
-      end ? `${end.clash}! ${end.title}` : '',
+      classic === 'right' ? 'Classic RAG blocks it!' : classic === 'partial' ? 'Classic RAG only half-blocks it. It’s a tie so far!' : 'It lands! Classic RAG isn’t enough…',
+      'ComicOracle evolved into Agentic RAG!',
+      end ? end.banner : '',
     ][step];
   }
   document.querySelector('#battle-message').textContent = message;
   document.querySelector('#clash').textContent = end ? end.clash : '';
+}
+
+function nextLabel(run) {
+  if (step === 0) return 'Attack classic RAG';
+  if (step === 1) return ragWins(run) || index() in decisions ? 'See the result' : 'Continue';
+  if (step === 2) return 'See the result';
+  return 'Pick another question';
 }
 
 function setStep(value) { step = value; unlocked = Math.max(unlocked, step); render(); }
@@ -148,22 +166,24 @@ function render() {
   count.textContent = `STEP ${String(step + 1).padStart(2, '0')} OF 04`;
   railCount.textContent = `${String(step + 1).padStart(2, '0')} / 04`;
   progress.style.width = `${(step + 1) * 25}%`;
-  buttons.forEach((button, index) => {
-    button.disabled = index > unlocked || !questionSelected;
-    if (index === step) button.setAttribute('aria-current', 'step');
+  buttons.forEach((button, i) => {
+    const skipped = i === 2 && questionSelected && (ragWins(run) || decisions[index()] === 'declined');
+    button.disabled = i > unlocked || !questionSelected || skipped;
+    button.classList.toggle('step-skipped', skipped);
+    if (i === step) button.setAttribute('aria-current', 'step');
     else button.removeAttribute('aria-current');
   });
   previous.disabled = step === 0;
   next.disabled = !questionSelected;
-  next.innerHTML = `${labels[step]} <span aria-hidden="true">→</span>`;
-  if (step >= 2 && questionSelected) showForm('evolved', step === 2 && shownForm !== 'evolved');
-  else showForm('base');
-  [renderQuestion, renderBase, renderEvolved, renderResult][step](run);
+  next.innerHTML = `${nextLabel(run)} <span aria-hidden="true">→</span>`;
+  const evolvedNow = questionSelected && evolved() && step >= 2;
+  showForm(evolvedNow ? 'evolved' : 'base', evolvedNow && step === 2 && shownForm !== 'evolved');
+  [renderQuestion, renderClassic, renderEvolved, renderResult][step](run);
   updateBattle();
   const visual = document.createElement('div');
   visual.className = 'trace-visual trace-stage-' + step;
   visual.setAttribute('aria-hidden', 'true');
-  visual.innerHTML = '<div class="trace-grid"></div><div class="scan-beam"></div><div class="halo halo-a"></div><div class="halo halo-b"></div><div class="trace-orbit orbit-one"></div><div class="trace-orbit orbit-two"></div><div class="orbit-particles"><i></i><i></i><i></i></div><div class="trace-center"><span>CO</span></div><div class="trace-node node-a"><i></i><span>QUESTION</span></div><div class="trace-node node-b"><i></i><span>BASE FORM</span></div><div class="trace-node node-c"><i></i><span>EVOLVE</span></div><div class="trace-node node-d"><i></i><span>RESULT</span></div><div class="comic-burst">LET’S<br>TRACE!</div><div class="trace-caption">FIELD NOTES / 0' + (step + 1) + ' <span>●</span> RECORDED RUN</div><div class="trace-index">0' + (step + 1) + '<small> / 04</small></div>';
+  visual.innerHTML = '<div class="trace-grid"></div><div class="scan-beam"></div><div class="halo halo-a"></div><div class="halo halo-b"></div><div class="trace-orbit orbit-one"></div><div class="trace-orbit orbit-two"></div><div class="orbit-particles"><i></i><i></i><i></i></div><div class="trace-center"><span>CO</span></div><div class="trace-node node-a"><i></i><span>QUESTION</span></div><div class="trace-node node-b"><i></i><span>CLASSIC RAG</span></div><div class="trace-node node-c"><i></i><span>EVOLVE</span></div><div class="trace-node node-d"><i></i><span>RESULT</span></div><div class="comic-burst">LET’S<br>TRACE!</div><div class="trace-caption">FIELD NOTES / 0' + (step + 1) + ' <span>●</span> RECORDED RUN</div><div class="trace-index">0' + (step + 1) + '<small> / 04</small></div>';
   scene.querySelector('.scene-content').prepend(visual);
 }
 
@@ -181,20 +201,18 @@ function answerCard(run, pipeline) {
   return el('div', { class: 'answer-card' },
     el('div', { class: 'answer-card-head' }, el('span', { class: 'card-label', text: 'RECORDED ANSWER' })),
     el('p', { class: 'answer-body', text: run[pipeline].answer }),
-    el('span', { class: `stamp stamp-${v.kind}`, text: v.label }));
+    el('span', { class: `stamp stamp-${v.grade}`, text: v.label }));
 }
 
-function expectedText(run) {
-  return run.category === 'unanswerable' ? 'Decline. The data doesn’t cover this.' : run.reference;
-}
+const expectedText = (run) => (run.category === 'unanswerable' ? 'Decline. The data doesn’t cover this.' : run.reference);
 
 function renderQuestion(run) {
   const content = sceneShell('01 / THE QUESTION', 'Your question<br>attacks.',
-    'A real question from ComicOracle’s evaluation runs. ComicOracle meets it in its base form first: classic RAG.');
+    'A real question from ComicOracle’s evaluation runs. ComicOracle meets it as classic RAG first.');
   content.append(el('div', { class: 'sample-card' },
     el('div', { class: 'sample-head' },
       el('span', { class: 'card-label', text: 'QUESTION SENT TO COMICORACLE' }),
-      el('span', { class: 'sample-id', text: `QUESTION ${String(Number(select.value) + 1).padStart(2, '0')} / ${String(runs.length).padStart(2, '0')}` })),
+      el('span', { class: 'sample-id', text: `QUESTION ${String(index() + 1).padStart(2, '0')} / ${String(runs.length).padStart(2, '0')}` })),
     el('div', { class: 'sample-main' },
       el('blockquote', { text: questionSelected ? run.question : 'Choose a question to begin.' }),
       el('span', { class: 'sample-tag', text: questionSelected ? (CATEGORY_LABEL[run.category] ?? run.category) : 'Waiting for your question' }))));
@@ -203,11 +221,11 @@ function renderQuestion(run) {
   }
 }
 
-function renderBase(run) {
+function renderClassic(run) {
   const result = run.classic;
   const best = result.top_rerank_score;
-  const content = sceneShell('02 / BASE FORM: CLASSIC RAG', 'One move:<br>search, then answer.',
-    'In its base form, ComicOracle has a single move. It finds 15 candidate passages, reranks them, keeps the best 5, and answers from those alone.');
+  const content = sceneShell('02 / CLASSIC RAG', 'One move:<br>search, then answer.',
+    'Classic RAG has a single move. It finds 15 candidate passages, reranks them, keeps the best 5, and answers from those alone.');
   const width = Math.min(49, (Math.abs(best) / 12) * 49);
   const fill = el('span', { class: 'score-fill' + (best < 0 ? ' negative' : '') });
   fill.style.width = `${width}%`;
@@ -227,10 +245,10 @@ function renderBase(run) {
 
 function renderEvolved(run) {
   const calls = run.agent.tool_calls;
-  const content = sceneShell('03 / EVOLUTION: THE AGENT', 'It evolved.<br>New move learned.',
-    'The agent form keeps the base form’s search as one move and learns a second: an exact stats table covering all 200 Pokémon. Now it picks the move that fits, reads the results, and can try again. A strict final step writes the answer from that evidence only.');
+  const content = sceneShell('03 / EVOLVED: AGENTIC RAG', 'It evolved.<br>New move learned.',
+    'Agentic RAG keeps classic RAG’s search as one move and learns a second: an exact stats table covering all 200 Pokémon. It picks the move that fits, reads the results, and can try again. A strict final step writes the answer from that evidence only.');
   const moves = el('div', { class: 'moves' },
-    el('div', { class: 'move kept' }, el('span', { class: 'card-label', text: 'KEPT FROM BASE FORM' }), el('strong', { text: 'search_pokedex' }), el('p', { text: 'The same search and reranker as classic RAG.' })),
+    el('div', { class: 'move kept' }, el('span', { class: 'card-label', text: 'KEPT FROM CLASSIC RAG' }), el('strong', { text: 'search_pokedex' }), el('p', { text: 'The same search and reranker as before.' })),
     el('div', { class: 'move learned' }, el('span', { class: 'card-label', text: 'NEW MOVE' }), el('strong', { text: 'query_stats' }), el('p', { text: 'Exact filters and sorting over every Pokémon.' })));
   const list = el('ol', { class: 'tool-list' });
   if (!calls.length) list.append(el('li', { class: 'tool-none', text: 'It decided no move could help, and declined without searching.' }));
@@ -245,28 +263,51 @@ function renderEvolved(run) {
 }
 
 function renderResult(run) {
-  const index = Number(select.value);
   const end = outcome(run);
-  if (!(index in results)) { results[index] = end.aiWins; updateTally(); }
+  if (!(index() in results)) { results[index()] = end.winner; updateTally(); markPlayed(); }
   const content = sceneShell('04 / THE RESULT', end.title, end.message);
   const row = (name, pipeline) => {
     const v = verdict(run, pipeline);
-    return el('div', { class: 'verdict-row' }, el('strong', { text: name }), el('span', { class: `stamp stamp-${v.kind}`, text: v.label }));
+    return el('div', { class: 'verdict-row' }, el('strong', { text: name }), el('span', { class: `stamp stamp-${v.grade}`, text: v.label }));
   };
-  content.append(
-    el('div', { class: 'gate-card verdict-card' },
-      el('div', { class: 'verdict-expected' }, el('span', { class: 'card-label', text: 'EXPECTED ANSWER' }), el('p', { text: expectedText(run) })),
-      row('Base form (classic RAG)', 'classic'),
-      row('Evolved form (agent)', 'agent'),
-      el('p', { class: 'verdict-note', text: run.note })),
+  const card = el('div', { class: 'gate-card verdict-card' },
+    el('div', { class: 'verdict-expected' }, el('span', { class: 'card-label', text: 'EXPECTED ANSWER' }), el('p', { text: expectedText(run) })),
+    row('Classic RAG', 'classic'));
+  if (evolved()) card.append(row('Agentic RAG', 'agent'));
+  card.append(el('p', { class: 'verdict-note', text: run.note }));
+  content.append(card,
     el('p', { class: 'footnote' }, 'Want the passages and scores behind both answers? ',
       el('a', { href: `./replay.html#${run.id}`, text: 'See this question in the eval replay' })));
 }
 
+// The one-time evolution offer, shown when classic RAG falls short.
+function offerEvolution(run) {
+  const partial = verdict(run, 'classic').grade === 'partial';
+  evolveDialog.querySelector('#evolve-title').textContent = partial ? 'It’s a tie!' : 'Classic RAG isn’t enough!';
+  evolveDialog.querySelector('#evolve-lead').textContent = partial
+    ? 'Classic RAG was only partly right. You get one chance to evolve it into Agentic RAG and challenge again.'
+    : 'Your question beat classic RAG. You get one chance to evolve it into Agentic RAG and challenge again.';
+  evolveDialog.showModal();
+}
+evolveDialog.querySelector('#evolve-yes').addEventListener('click', () => {
+  decisions[index()] = 'evolved'; evolveDialog.close(); setStep(2);
+});
+evolveDialog.querySelector('#evolve-no').addEventListener('click', () => {
+  decisions[index()] = 'declined'; evolveDialog.close(); setStep(3);
+});
+
 buttons.forEach((button) => button.addEventListener('click', () => setStep(Number(button.dataset.step))));
-previous.addEventListener('click', () => setStep(Math.max(0, step - 1)));
+previous.addEventListener('click', () => {
+  const back = step === 3 && !evolved() ? 1 : step - 1;
+  setStep(Math.max(0, back));
+});
 next.addEventListener('click', () => {
-  if (step === 3) {
+  const run = currentRun();
+  if (step === 1) {
+    if (ragWins(run) || decisions[index()] === 'declined') setStep(3);
+    else if (evolved()) setStep(2);
+    else offerEvolution(run);
+  } else if (step === 3) {
     step = 0; unlocked = 0; questionSelected = false; select.value = '';
     questionTriggerText.textContent = 'Choose your question…';
     questionOptions.querySelectorAll('button').forEach((button) => button.removeAttribute('aria-current'));
@@ -274,17 +315,26 @@ next.addEventListener('click', () => {
   } else setStep(step + 1);
 });
 
+function markPlayed() {
+  questionOptions.querySelector(`[data-index="${index()}"]`)?.classList.add('played');
+}
+
 showForm('base');
 try {
   const response = await fetch('./runs_v2.json');
   if (!response.ok) throw new Error('Recorded runs unavailable');
   runs = (await response.json()).questions;
-  runs.forEach((run, index) => {
-    const button = el('button', { type: 'button', class: 'question-option' },
-      el('span', { class: 'option-number', text: String(index + 1).padStart(2, '0') }),
-      el('span', { text: run.question }));
+  // Hard questions first; the ones classic RAG answers alone are greyed out at the end.
+  const order = runs.map((run, i) => i).sort((a, b) => Number(ragWins(runs[a])) - Number(ragWins(runs[b])));
+  for (const i of order) {
+    const run = runs[i];
+    const easy = ragWins(run);
+    const button = el('button', { type: 'button', class: 'question-option' + (easy ? ' easy' : ''), 'data-index': String(i) },
+      el('span', { class: 'option-number', text: String(i + 1).padStart(2, '0') }),
+      el('span', { class: 'option-text', text: run.question }),
+      el('span', { class: 'option-badge', text: easy ? 'Classic RAG wins' : 'Hard' }));
     button.addEventListener('click', () => {
-      select.value = String(index); questionSelected = true; step = 0; unlocked = 0;
+      select.value = String(i); questionSelected = true; step = 0; unlocked = 0;
       questionTriggerText.textContent = run.question;
       questionOptions.querySelectorAll('button').forEach((option) => option.removeAttribute('aria-current'));
       button.setAttribute('aria-current', 'true');
@@ -293,7 +343,7 @@ try {
       render(); questionTrigger.focus();
     });
     questionOptions.append(button);
-  });
+  }
   render();
 } catch (error) {
   scene.innerHTML = '<div class="scene-content"><h2>The replay could not load.</h2><p class="scene-lead">Serve this folder with a local web server, then refresh the page.</p></div>';
