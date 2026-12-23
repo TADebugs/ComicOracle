@@ -145,3 +145,10 @@ def test_tool_schemas_hide_original_question():
     stats = next(s for s in TOOL_SCHEMAS if s["function"]["name"] == "query_stats")
     props = stats["function"]["parameters"]["properties"]
     assert {"type", "generation", "min_stat", "max_stat", "sort_by", "limit", "evolution_family_of"} <= set(props)
+
+
+def test_query_stats_header_says_whether_the_list_is_complete():
+    complete = query_stats(ROWS, type="fire", generation=1, min_stat={"stat": "speed", "value": 90})
+    assert complete["text"].splitlines()[0] == "2 Pokémon matched; all 2 are listed."
+    partial = query_stats(ROWS, type="fire", sort_by="speed", limit=1)
+    assert partial["text"].splitlines()[0] == "5 Pokémon matched; showing the first 1."

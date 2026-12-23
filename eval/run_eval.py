@@ -33,7 +33,7 @@ from eval.scoring import (
     retrieval_hit,
     summarize,
 )
-from src.agent.agent import AGENT_PROMPT_VERSION, answer_with_agent
+from src.agent.agent import AGENT_CONFIG_VERSION, answer_with_agent
 from src.agent.stats_table import load_stats_rows
 from src.generation import qa_chain
 from src.observability.metrics import compute_summary, load_metrics
@@ -359,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
             "generator_model": qa_chain.GENERATION_MODEL,
             "judge_model": None if args.no_ragas else args.judge_model,
             "prompt_version": (
-                f"agent_{AGENT_PROMPT_VERSION}" if args.pipeline == "agent" else qa_chain.PROMPT_VERSION
+                AGENT_CONFIG_VERSION if args.pipeline == "agent" else qa_chain.PROMPT_VERSION
             ),
             "retrieval_k": qa_chain.RETRIEVAL_K,
             "rerank_k": qa_chain.RERANK_K,

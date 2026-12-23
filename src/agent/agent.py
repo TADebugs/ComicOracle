@@ -2,12 +2,21 @@
 
 The loop is plain LangChain tool calling, not a framework: bind the tool schemas, call the
 model, run whatever tools it asked for, feed the results back, stop when it answers or after
-MAX_MODEL_CALLS. Two decline layers carry over from the classic pipeline:
+MAX_MODEL_CALLS.
 
-1. Code guard: if no tool returned data, the answer is the decline sentence, whatever the
-   model wrote. search_pokedex reranks against the user's own question, so the reranker
-   confidence gate still applies even when the model rewrites the query.
-2. Prompt: the model is told to reply with the same sentence when the results don't answer it.
+Gather, then answer: the agent loop only gathers evidence. Once it stops calling tools, its
+own draft is discarded and the answer is written by a separate call with the classic
+pipeline's strict QA prompt (qa_prompt_v2) over the gathered evidence alone, with no tool
+instructions and no conversation. Agent prompt v2 failed the decline floor in 1 of 2 runs
+because the model, mid-conversation, treated related facts as answers; the strict prompt
+declined the same questions in every classic run.
+
+Two decline layers, as in the classic pipeline:
+1. Code guard: if no tool returned data (or the loop hit MAX_MODEL_CALLS), the answer is the
+   decline sentence and no answer call is made. search_pokedex reranks against the user's
+   own question, so the reranker confidence gate still applies when the model rewrites it.
+2. Prompt: the strict answer prompt replies with the same sentence when the evidence
+   doesn't answer the question.
 """
 
 import time
@@ -29,6 +38,8 @@ from src.generation.qa_chain import (
     DEFAULT_METRICS_LOG_PATH,
     GENERATION_MODEL,
     LOW_CONFIDENCE_ANSWER,
+    PROMPT_PATH,
+    PROMPT_VERSION,
     RETRIEVAL_K,
     _default_retriever,
 )
@@ -38,6 +49,8 @@ from src.retrieval.reranker import get_reranker_model
 
 AGENT_PROMPT_VERSION = "v2"
 AGENT_PROMPT_PATH = Path("prompts") / f"agent_prompt_{AGENT_PROMPT_VERSION}.txt"
+# Recorded in eval results: the gathering prompt plus the strict answer prompt.
+AGENT_CONFIG_VERSION = f"agent_{AGENT_PROMPT_VERSION}+answer_{PROMPT_VERSION}"
 # One call to pick a tool, one or two follow-ups (multi-hop), one to answer, plus a spare.
 # Past this the model is looping; declining is cheaper and more honest than a sixth guess.
 MAX_MODEL_CALLS = 5
@@ -61,10 +74,14 @@ class _Evidence:
     def __init__(self) -> None:
         self.contexts: list[str] = []
         self.sources: list[dict[str, Any]] = []
+        # One block per tool call that returned data: what was asked, then its numbered
+        # results. The strict answer call reads these blocks, not bare rows, so it can tell
+        # "all 5 matches" from "a sample of 5".
+        self.blocks: list[str] = []
         self._index: dict[str, int] = {}
         self._source_keys: set[tuple[str, str]] = set()
 
-    def render(self, tool_name: str, result: ToolResult) -> str:
+    def render(self, tool_name: str, result: ToolResult, args: dict[str, Any] | None = None) -> str:
         if not result["has_data"]:
             return result["text"]
         lines = []
@@ -80,7 +97,10 @@ class _Evidence:
             if key not in self._source_keys:
                 self._source_keys.add(key)
                 self.sources.append(source)
-        return "\n".join(lines)
+        rendered = "\n".join(lines)
+        call = ", ".join(f"{key}={value!r}" for key, value in (args or {}).items())
+        self.blocks.append(f"Result of {tool_name}({call}):\n{rendered}")
+        return rendered
 
 
 def _run_tool(
@@ -129,7 +149,8 @@ def answer_with_agent(
         retriever = retriever or _default_retriever(vector_store, RETRIEVAL_K)
         reranker_model = reranker_model or get_reranker_model()
         stats_rows = stats_rows if stats_rows is not None else load_stats_rows()
-        model = (llm or ChatOpenAI(model=GENERATION_MODEL)).bind_tools(TOOL_SCHEMAS)
+        base_llm = llm or ChatOpenAI(model=GENERATION_MODEL)
+        model = base_llm.bind_tools(TOOL_SCHEMAS)
 
         messages: list[BaseMessage] = [
             SystemMessage(AGENT_PROMPT_PATH.read_text()),
@@ -141,7 +162,7 @@ def answer_with_agent(
             token_usage = _add_usage(token_usage, ai_message)
             messages.append(ai_message)
             if not ai_message.tool_calls:
-                final_text = ai_message.content
+                final_text = ai_message.content  # the agent's draft: only a "done" signal
                 break
             for call in ai_message.tool_calls:
                 args = call.get("args") or {}
@@ -156,8 +177,20 @@ def answer_with_agent(
                 if result["top_score"] is not None:
                     top_scores.append(result["top_score"])
                 tool_calls.append({"name": call["name"], "args": args, "has_data": result["has_data"]})
-                content = evidence.render(call["name"], result)
+                content = evidence.render(call["name"], result, args)
                 messages.append(ToolMessage(content=content, tool_call_id=call["id"]))
+
+        # Decline when the model never finished (hit MAX_MODEL_CALLS) or no tool found
+        # anything: an answer with no evidence behind it is a guess, however confident.
+        guard_declined = final_text is None or not evidence.contexts
+        if guard_declined:
+            answer = LOW_CONFIDENCE_ANSWER
+        else:
+            context = "\n\n".join(evidence.blocks)
+            prompt = PROMPT_PATH.read_text().format(context=context, question=question)
+            answer_message = base_llm.invoke([HumanMessage(prompt)])
+            token_usage = _add_usage(token_usage, answer_message)
+            answer = answer_message.content
     except Exception:
         record_qa_metrics(
             metrics_log_path, question, (time.perf_counter() - start_time) * 1000,
@@ -165,10 +198,6 @@ def answer_with_agent(
         )  # fmt: skip
         raise
 
-    # Decline when the model never finished (hit MAX_MODEL_CALLS) or no tool found anything:
-    # an answer with no evidence behind it is a guess, however confident it sounds.
-    guard_declined = final_text is None or not evidence.contexts
-    answer = LOW_CONFIDENCE_ANSWER if guard_declined else final_text
     declined = guard_declined or answer.strip().strip('"') == LOW_CONFIDENCE_ANSWER
 
     trace_agent_request(langfuse_client, question, tool_calls, answer, token_usage, model=GENERATION_MODEL)

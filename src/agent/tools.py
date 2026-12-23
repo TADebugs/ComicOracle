@@ -152,7 +152,11 @@ def query_stats(
     sources = [
         {"name": r["name"], "source_url": f"https://pokeapi.co/api/v2/pokemon-species/{r['id']}"} for r in shown
     ]
-    header = f"{len(selected)} Pokémon matched; showing {len(shown)}."
+    header = (
+        f"{len(selected)} Pokémon matched; all {len(selected)} are listed."
+        if len(shown) == len(selected)
+        else f"{len(selected)} Pokémon matched; showing the first {len(shown)}."
+    )
     return _result("\n".join([header, *contexts]), contexts, sources)
 
 

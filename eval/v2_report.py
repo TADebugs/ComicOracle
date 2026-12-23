@@ -28,9 +28,9 @@ Key = tuple[str, str, str]
 
 
 def _current_agent_prompt() -> str:
-    from src.agent.agent import AGENT_PROMPT_VERSION
+    from src.agent.agent import AGENT_CONFIG_VERSION
 
-    return f"agent_{AGENT_PROMPT_VERSION}"
+    return AGENT_CONFIG_VERSION
 
 
 def collect_runs(
