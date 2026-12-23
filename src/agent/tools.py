@@ -204,8 +204,8 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "name": "query_stats",
             "description": (
                 "Exact filters over a table of all 200 Pokémon: types, generation, base stats, height (m), "
-                "weight (kg), habitat, egg groups and evolution family. Use for filters ('Fire-types with "
-                "Speed above 90'), superlatives ('highest Attack'), counts, and exact numbers. min_stat and "
+                "weight (kg), habitat, egg groups and evolution family. Use for filters ('Ice-types with "
+                "Defense above 80'), superlatives ('lowest Weight'), counts, and exact numbers. min_stat and "
                 "max_stat are strict (above/below, not equal)."
             ),
             "parameters": {

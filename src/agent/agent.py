@@ -36,7 +36,7 @@ from src.observability.metrics import compute_cost_usd, record_qa_metrics
 from src.observability.tracing import trace_agent_request
 from src.retrieval.reranker import get_reranker_model
 
-AGENT_PROMPT_VERSION = "v1"
+AGENT_PROMPT_VERSION = "v2"
 AGENT_PROMPT_PATH = Path("prompts") / f"agent_prompt_{AGENT_PROMPT_VERSION}.txt"
 # One call to pick a tool, one or two follow-ups (multi-hop), one to answer, plus a spare.
 # Past this the model is looping; declining is cheaper and more honest than a sixth guess.

@@ -75,7 +75,7 @@ def test_agent_runs_query_stats_then_answers_with_contexts_from_rows(tmp_path):
         ]
     )
     result = _run(llm, tmp_path)
-    assert AGENT_PROMPT_VERSION == "v1"
+    assert AGENT_PROMPT_VERSION == "v2"
     assert llm.bound_tools is not None
     assert result["answer"] == "Charizard [1] and Ninetales [2]."
     assert [c.split(":")[0] for c in result["contexts"]] == ["charizard", "ninetales"]
