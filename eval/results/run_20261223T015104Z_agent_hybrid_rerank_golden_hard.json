@@ -1,0 +1,1180 @@
+{
+  "run_id": "20261223T015104Z",
+  "git_sha": "dc33e0e",
+  "duration_s": 224.6,
+  "config": {
+    "dataset": "eval/golden_hard.json",
+    "pipeline": "agent",
+    "retrieval_mode": "hybrid_rerank",
+    "generator_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o-mini",
+    "prompt_version": "agent_v2+answer_v2",
+    "retrieval_k": 15,
+    "rerank_k": 5,
+    "rerank_confidence_threshold": 0.0
+  },
+  "summary": {
+    "overall": {
+      "n": 28,
+      "n_answerable": 24,
+      "n_unanswerable": 4,
+      "keyword_accuracy": 0.8333333333333334,
+      "false_decline_rate": 0.08333333333333333,
+      "decline_accuracy": 1.0,
+      "retrieval_hit_rate": 0.875,
+      "faithfulness": 0.8181818181818182,
+      "context_recall": 0.9166666666666666,
+      "factual_correctness": 0.7795833333333333,
+      "avg_tool_calls": 1.0
+    },
+    "by_category": {
+      "filter": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.8333333333333334,
+        "false_decline_rate": 0.0,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 1.0,
+        "faithfulness": 1.0,
+        "context_recall": 1.0,
+        "factual_correctness": 0.935,
+        "avg_tool_calls": 1.0
+      },
+      "superlative": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 1.0,
+        "false_decline_rate": 0.0,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 1.0,
+        "faithfulness": 0.5,
+        "context_recall": 0.8333333333333334,
+        "factual_correctness": 1.0,
+        "avg_tool_calls": 1.0
+      },
+      "multi_hop": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.8333333333333334,
+        "false_decline_rate": 0.16666666666666666,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.6666666666666666,
+        "faithfulness": 0.8,
+        "context_recall": 1.0,
+        "factual_correctness": 0.5716666666666667,
+        "avg_tool_calls": 1.3333333333333333
+      },
+      "paraphrase": {
+        "n": 6,
+        "n_answerable": 6,
+        "n_unanswerable": 0,
+        "keyword_accuracy": 0.6666666666666666,
+        "false_decline_rate": 0.16666666666666666,
+        "decline_accuracy": null,
+        "retrieval_hit_rate": 0.8333333333333334,
+        "faithfulness": 1.0,
+        "context_recall": 0.8333333333333334,
+        "factual_correctness": 0.6116666666666667,
+        "avg_tool_calls": 1.3333333333333333
+      },
+      "unanswerable": {
+        "n": 4,
+        "n_answerable": 0,
+        "n_unanswerable": 4,
+        "keyword_accuracy": null,
+        "false_decline_rate": null,
+        "decline_accuracy": 1.0,
+        "retrieval_hit_rate": null,
+        "faithfulness": null,
+        "context_recall": null,
+        "factual_correctness": null,
+        "avg_tool_calls": 0.0
+      }
+    }
+  },
+  "performance": {
+    "total_requests": 28,
+    "p50_latency_ms": 3512.185416650027,
+    "p95_latency_ms": 5386.180332861841,
+    "avg_cost_usd": 0.0003861964285714285,
+    "citation_coverage_pct": 78.57142857142857,
+    "failure_rate_pct": 0.0
+  },
+  "ragas_error_count": 0,
+  "rows": [
+    {
+      "id": "h001",
+      "category": "filter",
+      "question": "Which Generation I Fire-type Pokémon have a base Speed above 90?",
+      "target_pokemon": [
+        "charizard",
+        "ninetales",
+        "arcanine",
+        "rapidash",
+        "magmar"
+      ],
+      "reference": "The Generation I Fire-types with base Speed above 90 are Charizard (100), Ninetales (100), Arcanine (95), Rapidash (105), and Magmar (93).",
+      "expected_keywords": [
+        "Charizard",
+        "Ninetales",
+        "Arcanine",
+        "Rapidash",
+        "Magmar"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Fire-type Pokémon that have a base Speed above 90 are:\n\n1. Charizard (Speed 100) [1]\n2. Ninetales (Speed 100) [2]\n3. Rapidash (Speed 105) [4]",
+      "contexts": [
+        "charizard: Fire/Flying-type, Generation I; base stats HP 78, Attack 84, Defense 78, Special Attack 109, Special Defense 85, Speed 100; 1.7m tall, 90.5kg; habitat mountain; evolution line charmander -> charmeleon -> charizard.",
+        "ninetales: Fire-type, Generation I; base stats HP 73, Attack 76, Defense 75, Special Attack 81, Special Defense 100, Speed 100; 1.1m tall, 19.9kg; habitat grassland; evolution line vulpix -> ninetales.",
+        "arcanine: Fire-type, Generation I; base stats HP 90, Attack 110, Defense 80, Special Attack 100, Special Defense 80, Speed 95; 1.9m tall, 155.0kg; habitat grassland; evolution line growlithe -> arcanine.",
+        "rapidash: Fire-type, Generation I; base stats HP 65, Attack 100, Defense 70, Special Attack 80, Special Defense 80, Speed 105; 1.7m tall, 95.0kg; habitat grassland; evolution line ponyta -> rapidash.",
+        "magmar: Fire-type, Generation I; base stats HP 65, Attack 95, Defense 57, Special Attack 100, Special Defense 85, Speed 93; 1.3m tall, 44.5kg; habitat mountain; evolution line magmar."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.75,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "fire",
+            "generation": 1,
+            "min_stat": {
+              "stat": "speed",
+              "value": 90
+            }
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h002",
+      "category": "filter",
+      "question": "Which Generation I Electric-type Pokémon have a base Special Attack above 100?",
+      "target_pokemon": [
+        "magneton",
+        "jolteon",
+        "zapdos"
+      ],
+      "reference": "The Generation I Electric-types with base Special Attack above 100 are Magneton (120), Jolteon (110), and Zapdos (125).",
+      "expected_keywords": [
+        "Magneton",
+        "Jolteon",
+        "Zapdos"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Electric-type Pokémon with a base Special Attack above 100 are:\n\n1. Magneton (Special Attack 120) [1].\n2. Jolteon (Special Attack 110) [2].\n3. Zapdos (Special Attack 125) [3].",
+      "contexts": [
+        "magneton: Electric/Steel-type, Generation I; base stats HP 50, Attack 60, Defense 95, Special Attack 120, Special Defense 70, Speed 70; 1.0m tall, 60.0kg; habitat rough-terrain; evolution line magnemite -> magneton.",
+        "jolteon: Electric-type, Generation I; base stats HP 65, Attack 65, Defense 60, Special Attack 110, Special Defense 95, Speed 130; 0.8m tall, 24.5kg; habitat urban; evolution line eevee -> vaporeon -> jolteon -> flareon -> espeon -> umbreon.",
+        "zapdos: Electric/Flying-type, Generation I; base stats HP 90, Attack 90, Defense 85, Special Attack 125, Special Defense 90, Speed 100; 1.6m tall, 52.6kg; habitat rare; evolution line zapdos."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "electric",
+            "generation": 1,
+            "min_stat": {
+              "stat": "special-attack",
+              "value": 100
+            }
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h003",
+      "category": "filter",
+      "question": "Which Generation I Grass-type Pokémon have a base Attack above 90?",
+      "target_pokemon": [
+        "parasect",
+        "victreebel",
+        "exeggutor"
+      ],
+      "reference": "The Generation I Grass-types with base Attack above 90 are Parasect (95), Victreebel (105), and Exeggutor (95).",
+      "expected_keywords": [
+        "Parasect",
+        "Victreebel",
+        "Exeggutor"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Grass-type Pokémon with a base Attack above 90 are:\n\n1. Parasect: Base Attack 95 [1]\n2. Victreebel: Base Attack 105 [2]\n3. Exeggutor: Base Attack 95 [3]",
+      "contexts": [
+        "parasect: Bug/Grass-type, Generation I; base stats HP 60, Attack 95, Defense 80, Special Attack 60, Special Defense 80, Speed 30; 1.0m tall, 29.5kg; habitat forest; evolution line paras -> parasect.",
+        "victreebel: Grass/Poison-type, Generation I; base stats HP 80, Attack 105, Defense 65, Special Attack 100, Special Defense 70, Speed 70; 1.7m tall, 15.5kg; habitat forest; evolution line bellsprout -> weepinbell -> victreebel.",
+        "exeggutor: Grass/Psychic-type, Generation I; base stats HP 95, Attack 95, Defense 85, Special Attack 125, Special Defense 75, Speed 55; 2.0m tall, 120.0kg; habitat forest; evolution line exeggcute -> exeggutor."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "grass",
+            "generation": 1,
+            "min_stat": {
+              "stat": "attack",
+              "value": 90
+            }
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h004",
+      "category": "filter",
+      "question": "Which Generation I Psychic-type Pokémon have a base Speed above 100?",
+      "target_pokemon": [
+        "kadabra",
+        "alakazam",
+        "starmie",
+        "mewtwo"
+      ],
+      "reference": "The Generation I Psychic-types with base Speed above 100 are Kadabra (105), Alakazam (120), Starmie (115), and Mewtwo (130).",
+      "expected_keywords": [
+        "Kadabra",
+        "Alakazam",
+        "Starmie",
+        "Mewtwo"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Psychic-type Pokémon that have a base Speed above 100 are:\n\n1. Kadabra - Speed 105 [1]\n2. Alakazam - Speed 120 [2]\n3. Starmie (Water/Psychic-type) - Speed 115 [3]\n4. Mewtwo - Speed 130 [4]",
+      "contexts": [
+        "kadabra: Psychic-type, Generation I; base stats HP 40, Attack 35, Defense 30, Special Attack 120, Special Defense 70, Speed 105; 1.3m tall, 56.5kg; habitat urban; evolution line abra -> kadabra -> alakazam.",
+        "alakazam: Psychic-type, Generation I; base stats HP 55, Attack 50, Defense 45, Special Attack 135, Special Defense 95, Speed 120; 1.5m tall, 48.0kg; habitat urban; evolution line abra -> kadabra -> alakazam.",
+        "starmie: Water/Psychic-type, Generation I; base stats HP 60, Attack 75, Defense 85, Special Attack 100, Special Defense 85, Speed 115; 1.1m tall, 80.0kg; habitat sea; evolution line staryu -> starmie.",
+        "mewtwo: Psychic-type, Generation I; base stats HP 106, Attack 110, Defense 90, Special Attack 154, Special Defense 90, Speed 130; 2.0m tall, 122.0kg; habitat rare; evolution line mewtwo."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.86,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "psychic",
+            "generation": 1,
+            "min_stat": {
+              "stat": "speed",
+              "value": 100
+            }
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h005",
+      "category": "filter",
+      "question": "Which Generation I Rock-type Pokémon have a base Defense above 110?",
+      "target_pokemon": [
+        "graveler",
+        "golem",
+        "onix",
+        "rhydon",
+        "omastar"
+      ],
+      "reference": "The Generation I Rock-types with base Defense above 110 are Graveler (115), Golem (130), Onix (160), Rhydon (120), and Omastar (125).",
+      "expected_keywords": [
+        "Graveler",
+        "Golem",
+        "Onix",
+        "Rhydon",
+        "Omastar"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Rock-type Pokémon with a base Defense above 110 are:\n\n1. Graveler (Defense 115) [1]\n2. Golem (Defense 130) [2]\n3. Onix (Defense 160) [3]\n4. Rhydon (Defense 120) [4]\n5. Omastar (Defense 125) [5]",
+      "contexts": [
+        "graveler: Rock/Ground-type, Generation I; base stats HP 55, Attack 95, Defense 115, Special Attack 45, Special Defense 45, Speed 35; 1.0m tall, 105.0kg; habitat mountain; evolution line geodude -> graveler -> golem.",
+        "golem: Rock/Ground-type, Generation I; base stats HP 80, Attack 120, Defense 130, Special Attack 55, Special Defense 65, Speed 45; 1.4m tall, 300.0kg; habitat mountain; evolution line geodude -> graveler -> golem.",
+        "onix: Rock/Ground-type, Generation I; base stats HP 35, Attack 45, Defense 160, Special Attack 30, Special Defense 45, Speed 70; 8.8m tall, 210.0kg; habitat cave; evolution line onix.",
+        "rhydon: Ground/Rock-type, Generation I; base stats HP 105, Attack 130, Defense 120, Special Attack 45, Special Defense 45, Speed 40; 1.9m tall, 120.0kg; habitat rough-terrain; evolution line rhyhorn -> rhydon.",
+        "omastar: Rock/Water-type, Generation I; base stats HP 70, Attack 60, Defense 125, Special Attack 115, Special Defense 70, Speed 55; 1.0m tall, 35.0kg; habitat sea; evolution line omanyte -> omastar."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "rock",
+            "generation": 1,
+            "min_stat": {
+              "stat": "defense",
+              "value": 110
+            }
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h006",
+      "category": "filter",
+      "question": "Which Generation I Poison-type Pokémon have a base Attack above 100?",
+      "target_pokemon": [
+        "nidoking",
+        "victreebel",
+        "muk"
+      ],
+      "reference": "The Generation I Poison-types with base Attack above 100 are Nidoking (102), Victreebel (105), and Muk (105).",
+      "expected_keywords": [
+        "Nidoking",
+        "Victreebel",
+        "Muk"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Poison-type Pokémon that have a base Attack above 100 are:\n\n1. Nidoking: Base Attack 102 [1]\n2. Victreebel: Base Attack 105 [2]\n3. Muk: Base Attack 105 [3]",
+      "contexts": [
+        "nidoking: Poison/Ground-type, Generation I; base stats HP 81, Attack 102, Defense 77, Special Attack 85, Special Defense 75, Speed 85; 1.4m tall, 62.0kg; habitat grassland; evolution line nidoran-m -> nidorino -> nidoking.",
+        "victreebel: Grass/Poison-type, Generation I; base stats HP 80, Attack 105, Defense 65, Special Attack 100, Special Defense 70, Speed 70; 1.7m tall, 15.5kg; habitat forest; evolution line bellsprout -> weepinbell -> victreebel.",
+        "muk: Poison-type, Generation I; base stats HP 105, Attack 105, Defense 75, Special Attack 65, Special Defense 100, Speed 50; 1.2m tall, 30.0kg; habitat urban; evolution line grimer -> muk."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "poison",
+            "generation": 1,
+            "min_stat": {
+              "stat": "attack",
+              "value": 100
+            }
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h007",
+      "category": "superlative",
+      "question": "Which Generation I Water-type Pokémon has the highest base Attack?",
+      "target_pokemon": "kingler",
+      "reference": "Kingler has the highest base Attack of the Generation I Water-types, at 130.",
+      "expected_keywords": [
+        "Kingler",
+        "130"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Water-type Pokémon with the highest base Attack is Kingler, which has a base Attack of 130 [1].",
+      "contexts": [
+        "kingler: Water-type, Generation I; base stats HP 55, Attack 130, Defense 115, Special Attack 50, Special Defense 50, Speed 75; 1.3m tall, 60.0kg; habitat waters-edge; evolution line krabby -> kingler."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "water",
+            "generation": 1,
+            "sort_by": "attack",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h008",
+      "category": "superlative",
+      "question": "Which Generation I Fire-type Pokémon has the highest base Special Attack?",
+      "target_pokemon": "moltres",
+      "reference": "Moltres has the highest base Special Attack of the Generation I Fire-types, at 125.",
+      "expected_keywords": [
+        "Moltres",
+        "125"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Fire-type Pokémon with the highest base Special Attack is Moltres, with a base Special Attack of 125 [1].",
+      "contexts": [
+        "moltres: Fire/Flying-type, Generation I; base stats HP 90, Attack 100, Defense 90, Special Attack 125, Special Defense 85, Speed 90; 2.0m tall, 60.0kg; habitat rare; evolution line moltres."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "fire",
+            "generation": 1,
+            "sort_by": "special-attack",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h009",
+      "category": "superlative",
+      "question": "Which Generation I Grass-type Pokémon has the highest base Speed?",
+      "target_pokemon": "venusaur",
+      "reference": "Venusaur has the highest base Speed of the Generation I Grass-types, at 80.",
+      "expected_keywords": [
+        "Venusaur",
+        "80"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Grass-type Pokémon with the highest base Speed is Venusaur, which has a base Speed of 80 [1].",
+      "contexts": [
+        "venusaur: Grass/Poison-type, Generation I; base stats HP 80, Attack 82, Defense 83, Special Attack 100, Special Defense 100, Speed 80; 2.0m tall, 100.0kg; habitat grassland; evolution line bulbasaur -> ivysaur -> venusaur."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 0.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "grass",
+            "generation": 1,
+            "sort_by": "speed",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h010",
+      "category": "superlative",
+      "question": "Which Generation I Electric-type Pokémon has the highest base HP?",
+      "target_pokemon": "zapdos",
+      "reference": "Zapdos has the highest base HP of the Generation I Electric-types, at 90.",
+      "expected_keywords": [
+        "Zapdos",
+        "90"
+      ],
+      "should_decline": false,
+      "answer": "Zapdos has the highest base HP among Generation I Electric-type Pokémon, with a base HP of 90 [1].",
+      "contexts": [
+        "zapdos: Electric/Flying-type, Generation I; base stats HP 90, Attack 90, Defense 85, Special Attack 125, Special Defense 90, Speed 100; 1.6m tall, 52.6kg; habitat rare; evolution line zapdos."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "electric",
+            "generation": 1,
+            "sort_by": "hp",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h011",
+      "category": "superlative",
+      "question": "Which Generation I Bug-type Pokémon has the highest base Attack?",
+      "target_pokemon": "pinsir",
+      "reference": "Pinsir has the highest base Attack of the Generation I Bug-types, at 125.",
+      "expected_keywords": [
+        "Pinsir",
+        "125"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Bug-type Pokémon with the highest base Attack is Pinsir, with a base Attack of 125 [1].",
+      "contexts": [
+        "pinsir: Bug-type, Generation I; base stats HP 65, Attack 125, Defense 100, Special Attack 55, Special Defense 70, Speed 85; 1.5m tall, 55.0kg; habitat forest; evolution line pinsir."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "bug",
+            "generation": 1,
+            "sort_by": "attack",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h012",
+      "category": "superlative",
+      "question": "Which Generation I Normal-type Pokémon has the highest base HP?",
+      "target_pokemon": "chansey",
+      "reference": "Chansey has the highest base HP of the Generation I Normal-types, at 250.",
+      "expected_keywords": [
+        "Chansey",
+        "250"
+      ],
+      "should_decline": false,
+      "answer": "The Generation I Normal-type Pokémon with the highest base HP is Chansey, with a base HP of 250 [1].",
+      "contexts": [
+        "chansey: Normal-type, Generation I; base stats HP 250, Attack 5, Defense 5, Special Attack 35, Special Defense 105, Speed 50; 1.1m tall, 34.6kg; habitat urban; evolution line chansey."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "type": "normal",
+            "generation": 1,
+            "sort_by": "hp",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h013",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Bulbasaur's evolution line is the heaviest?",
+      "target_pokemon": [
+        "bulbasaur",
+        "ivysaur",
+        "venusaur"
+      ],
+      "reference": "Venusaur is the heaviest in Bulbasaur's evolution line (Bulbasaur 6.9kg, Ivysaur 13.0kg, and Venusaur 100.0kg).",
+      "expected_keywords": [
+        "Venusaur",
+        "100.0"
+      ],
+      "should_decline": false,
+      "answer": "The heaviest Pokémon in Bulbasaur's evolution line is Venusaur, weighing 100.0 kg [1].",
+      "contexts": [
+        "venusaur: Grass/Poison-type, Generation I; base stats HP 80, Attack 82, Defense 83, Special Attack 100, Special Defense 100, Speed 80; 2.0m tall, 100.0kg; habitat grassland; evolution line bulbasaur -> ivysaur -> venusaur."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": false,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "bulbasaur",
+            "sort_by": "weight_kg",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h014",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Charmander's evolution line is the tallest?",
+      "target_pokemon": [
+        "charmander",
+        "charmeleon",
+        "charizard"
+      ],
+      "reference": "Charizard is the tallest in Charmander's evolution line (Charmander 0.6m, Charmeleon 1.1m, and Charizard 1.7m).",
+      "expected_keywords": [
+        "Charizard",
+        "1.7"
+      ],
+      "should_decline": false,
+      "answer": "The tallest Pokémon in Charmander's evolution line is Charizard, which is 1.7 meters tall [1].",
+      "contexts": [
+        "charizard: Fire/Flying-type, Generation I; base stats HP 78, Attack 84, Defense 78, Special Attack 109, Special Defense 85, Speed 100; 1.7m tall, 90.5kg; habitat mountain; evolution line charmander -> charmeleon -> charizard."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": false,
+      "faithfulness": 0.5,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Charmander",
+            "sort_by": "height_m",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h015",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Squirtle's evolution line is the fastest?",
+      "target_pokemon": [
+        "squirtle",
+        "wartortle",
+        "blastoise"
+      ],
+      "reference": "Blastoise is the fastest in Squirtle's evolution line (Squirtle 43 base Speed, Wartortle 58 base Speed, and Blastoise 78 base Speed).",
+      "expected_keywords": [
+        "Blastoise",
+        "78"
+      ],
+      "should_decline": false,
+      "answer": "The fastest Pokémon in Squirtle's evolution line is Blastoise, with a Speed stat of 78 [1].",
+      "contexts": [
+        "blastoise: Water-type, Generation I; base stats HP 79, Attack 83, Defense 100, Special Attack 85, Special Defense 105, Speed 78; 1.6m tall, 85.5kg; habitat waters-edge; evolution line squirtle -> wartortle -> blastoise.",
+        "wartortle: Water-type, Generation I; base stats HP 59, Attack 63, Defense 80, Special Attack 65, Special Defense 80, Speed 58; 1.0m tall, 22.5kg; habitat waters-edge; evolution line squirtle -> wartortle -> blastoise.",
+        "squirtle: Water-type, Generation I; base stats HP 44, Attack 48, Defense 65, Special Attack 50, Special Defense 64, Speed 43; 0.5m tall, 9.0kg; habitat waters-edge; evolution line squirtle -> wartortle -> blastoise."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Squirtle",
+            "sort_by": "speed",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Squirtle",
+            "sort_by": "speed",
+            "descending": true,
+            "limit": 1
+          },
+          "has_data": true
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Squirtle",
+            "sort_by": "speed",
+            "descending": true
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h016",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Gastly's evolution line is the heaviest?",
+      "target_pokemon": [
+        "gastly",
+        "haunter",
+        "gengar"
+      ],
+      "reference": "Gengar is the heaviest in Gastly's evolution line (Gastly 0.1kg, Haunter 0.1kg, and Gengar 40.5kg).",
+      "expected_keywords": [
+        "Gengar",
+        "40.5"
+      ],
+      "should_decline": false,
+      "answer": "In Gastly's evolution line, Gengar is the heaviest, weighing 40.5 kg [3].",
+      "contexts": [
+        "gastly: Ghost/Poison-type, Generation I; base stats HP 30, Attack 35, Defense 30, Special Attack 100, Special Defense 35, Speed 80; 1.3m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+        "haunter: Ghost/Poison-type, Generation I; base stats HP 45, Attack 50, Defense 45, Special Attack 115, Special Defense 55, Speed 95; 1.6m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+        "gengar: Ghost/Poison-type, Generation I; base stats HP 60, Attack 65, Defense 60, Special Attack 130, Special Defense 75, Speed 110; 1.5m tall, 40.5kg; habitat cave; evolution line gastly -> haunter -> gengar."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.75,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Gastly"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h017",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Geodude's evolution line is the tallest?",
+      "target_pokemon": [
+        "geodude",
+        "graveler",
+        "golem"
+      ],
+      "reference": "Golem is the tallest in Geodude's evolution line (Geodude 0.4m, Graveler 1.0m, and Golem 1.4m).",
+      "expected_keywords": [
+        "Golem",
+        "1.4"
+      ],
+      "should_decline": false,
+      "answer": "The tallest Pokémon in Geodude's evolution line is Golem, which is 1.4m tall [1].",
+      "contexts": [
+        "golem: Rock/Ground-type, Generation I; base stats HP 80, Attack 120, Defense 130, Special Attack 55, Special Defense 65, Speed 45; 1.4m tall, 300.0kg; habitat mountain; evolution line geodude -> graveler -> golem.",
+        "graveler: Rock/Ground-type, Generation I; base stats HP 55, Attack 95, Defense 115, Special Attack 45, Special Defense 45, Speed 35; 1.0m tall, 105.0kg; habitat mountain; evolution line geodude -> graveler -> golem.",
+        "geodude: Rock/Ground-type, Generation I; base stats HP 40, Attack 80, Defense 100, Special Attack 30, Special Defense 30, Speed 20; 0.4m tall, 20.0kg; habitat mountain; evolution line geodude -> graveler -> golem."
+      ],
+      "top_rerank_score": null,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Geodude",
+            "sort_by": "height_m",
+            "descending": true
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h018",
+      "category": "multi_hop",
+      "question": "Which Pokémon in Chikorita's evolution line is the fastest?",
+      "target_pokemon": [
+        "chikorita",
+        "bayleef",
+        "meganium"
+      ],
+      "reference": "Meganium is the fastest in Chikorita's evolution line (Chikorita 45 base Speed, Bayleef 60 base Speed, and Meganium 80 base Speed).",
+      "expected_keywords": [
+        "Meganium",
+        "80"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [
+        "chikorita: Grass-type, Generation II; base stats HP 45, Attack 49, Defense 65, Special Attack 49, Special Defense 65, Speed 45; 0.9m tall, 6.4kg; habitat grassland; evolution line chikorita -> bayleef -> meganium.",
+        "bayleef: Grass-type, Generation II; base stats HP 60, Attack 62, Defense 80, Special Attack 63, Special Defense 80, Speed 60; 1.2m tall, 15.8kg; habitat grassland; evolution line chikorita -> bayleef -> meganium.",
+        "meganium: Grass-type, Generation II; base stats HP 80, Attack 82, Defense 100, Special Attack 83, Special Defense 100, Speed 80; 1.8m tall, 100.5kg; habitat grassland; evolution line chikorita -> bayleef -> meganium."
+      ],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": true,
+      "faithfulness": null,
+      "context_recall": 1.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Chikorita"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h019",
+      "category": "paraphrase",
+      "question": "What's Pikachu's kryptonite?",
+      "target_pokemon": "pikachu",
+      "reference": "Pikachu takes extra damage from Ground-type moves.",
+      "expected_keywords": [
+        "Ground"
+      ],
+      "should_decline": false,
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": -0.3288198411464691,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": false,
+      "faithfulness": null,
+      "context_recall": 0.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Pikachu weaknesses"
+          },
+          "has_data": false
+        },
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Pikachu type"
+          },
+          "has_data": false
+        }
+      ]
+    },
+    {
+      "id": "h020",
+      "category": "paraphrase",
+      "question": "How much does Gengar tip the scales at?",
+      "target_pokemon": "gengar",
+      "reference": "Gengar weighs 40.5kg.",
+      "expected_keywords": [
+        "40.5"
+      ],
+      "should_decline": false,
+      "answer": "Gengar tips the scales at 40.5 kg [3].",
+      "contexts": [
+        "gastly: Ghost/Poison-type, Generation I; base stats HP 30, Attack 35, Defense 30, Special Attack 100, Special Defense 35, Speed 80; 1.3m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+        "haunter: Ghost/Poison-type, Generation I; base stats HP 45, Attack 50, Defense 45, Special Attack 115, Special Defense 55, Speed 95; 1.6m tall, 0.1kg; habitat cave; evolution line gastly -> haunter -> gengar.",
+        "gengar: Ghost/Poison-type, Generation I; base stats HP 60, Attack 65, Defense 60, Special Attack 130, Special Defense 75, Speed 110; 1.5m tall, 40.5kg; habitat cave; evolution line gastly -> haunter -> gengar."
+      ],
+      "top_rerank_score": -0.22396260499954224,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Gengar weight"
+          },
+          "has_data": false
+        },
+        {
+          "name": "query_stats",
+          "args": {
+            "evolution_family_of": "Gengar"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h021",
+      "category": "paraphrase",
+      "question": "How big is Onix?",
+      "target_pokemon": "onix",
+      "reference": "Onix is 8.8m tall.",
+      "expected_keywords": [
+        "8.8"
+      ],
+      "should_decline": false,
+      "answer": "Onix is 8.8 meters tall [1].",
+      "contexts": [
+        "onix: As it grows, the stone portions of its body harden to become similar to a diamond, but colored black. onix is a Rock/Ground-type Pokémon. onix is 8.8m tall and weighs 210.0kg. onix's abilities are Rock Head, Sturdy, and Weak Armor. onix's base stats are HP 35, Attack 45, Defense 160, Special Attack 30, Special Defense 45, Speed 70. onix's notable moves are Head Smash, Double Edge, Earthquake, Iron Tail, Stone Edge, and High Horsepower. onix is found in cave habitats. onix belongs to the Mineral egg group. onix is from Generation I. As a Rock-type, onix takes extra damage from Fighting/Ground/Steel/Water/Grass-type moves. As a Rock-type, onix deals extra damage to Flying/Bug/Fire/Ice-type Pokémon. As a Ground-type, onix takes extra damage from Water/Grass/Ice-type moves. As a Ground-type, onix deals extra damage to Poison/Rock/Steel/Fire/Electric-type Pokémon. onix evolves into steelix (trading).",
+        "onix (white-2 Pokedex entry): Opening its large mouth, it ingests massive amounts of soil and creates long tunnels.",
+        "onix (black-2 Pokedex entry): Opening its large mouth, it ingests massive amounts of soil and creates long tunnels.",
+        "onix (white Pokedex entry): It burrows through the ground at a speed of 50 mph while feeding on large boulders.",
+        "onix (black Pokedex entry): It burrows through the ground at a speed of 50 mph while feeding on large boulders."
+      ],
+      "top_rerank_score": 5.959937572479248,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Onix height"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h022",
+      "category": "paraphrase",
+      "question": "What does Charmeleon grow up into?",
+      "target_pokemon": "charmeleon",
+      "reference": "Charmeleon evolves into Charizard.",
+      "expected_keywords": [
+        "Charizard"
+      ],
+      "should_decline": false,
+      "answer": "Charmeleon evolves into Charizard when it levels up to level 36 [1].",
+      "contexts": [
+        "charmeleon: When it swings its burning tail, it elevates the temperature to unbearably high levels. charmeleon is a Fire-type Pokémon. charmeleon is 1.1m tall and weighs 19.0kg. charmeleon's abilities are Blaze and Solar Power. charmeleon's base stats are HP 58, Attack 64, Defense 58, Special Attack 80, Special Defense 65, Speed 80. charmeleon's notable moves are Flare Blitz, Dragon Rush, Inferno, Flamethrower, Flame Burst, and Slash. charmeleon is found in mountain habitats. charmeleon belongs to the Monster and Dragon egg groups. charmeleon is from Generation I. As a Fire-type, charmeleon takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, charmeleon deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. charmeleon evolves from charmander (leveling up to level 16). charmeleon evolves into charizard (leveling up to level 36).",
+        "charmeleon (soulsilver Pokedex entry): It has a barbaric nature. In battle, it whips its fiery tail around and slashes away with sharp claws.",
+        "charmeleon (emerald Pokedex entry): Without pity, its sharp claws destroy foes. If it encounters a strong enemy, it becomes agitated, and the flame on its tail flares with a bluish white color.",
+        "charmeleon (sapphire Pokedex entry): CHARMELEON mercilessly destroys its foes using its sharp claws. If it encounters a strong foe, it turns aggressive. In this excited state, the flame at the tip of its tail flares with a bluish white color.",
+        "charmeleon (ruby Pokedex entry): CHARMELEON mercilessly destroys its foes using its sharp claws. If it encounters a strong foe, it turns aggressive. In this excited state, the flame at the tip of its tail flares with a bluish white color."
+      ],
+      "top_rerank_score": 1.339705228805542,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.67,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Charmeleon evolution"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h023",
+      "category": "paraphrase",
+      "question": "What special powers can Psyduck have?",
+      "target_pokemon": "psyduck",
+      "reference": "Psyduck's abilities are Damp, Cloud Nine, and Swift Swim.",
+      "expected_keywords": [
+        "Damp",
+        "Cloud Nine",
+        "Swift Swim"
+      ],
+      "should_decline": false,
+      "answer": "Psyduck can have psychokinetic powers, although it often does not recall using them, which is why it appears puzzled. [1][2][3][4][5]",
+      "contexts": [
+        "psyduck: While lulling its enemies with its vacant look, this wily POKéMON will use psychokinetic powers. psyduck is a Water-type Pokémon. psyduck is 0.8m tall and weighs 19.6kg. psyduck's abilities are Damp, Cloud Nine, and Swift Swim. psyduck's base stats are HP 50, Attack 52, Defense 48, Special Attack 65, Special Defense 50, Speed 55. psyduck's notable moves are Hydro Pump, Aqua Tail, Surf, Zen Headbutt, Psybeam, and Water Pulse. psyduck is found in waters-edge habitats. psyduck belongs to the Water1 and Ground egg groups. psyduck is from Generation I. As a Water-type, psyduck takes extra damage from Grass/Electric-type moves. As a Water-type, psyduck deals extra damage to Ground/Rock/Fire-type Pokémon. psyduck evolves into golduck (leveling up to level 33).",
+        "psyduck (gold Pokedex entry): It has mystical powers but doesn't recall that it has used them. That is why it always looks puzzled.",
+        "psyduck (blue Pokedex entry): While lulling its enemies with its vacant look, this wily POKéMON will use psychokinetic powers.",
+        "psyduck (red Pokedex entry): While lulling its enemies with its vacant look, this wily POKéMON will use psychokinetic powers.",
+        "psyduck (leafgreen Pokedex entry): While lulling its enemies with its vacant look, this wily POKéMON will use psychokinetic powers."
+      ],
+      "top_rerank_score": 6.503284454345703,
+      "declined": false,
+      "keyword_hit": false,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 0.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Psyduck powers"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h024",
+      "category": "paraphrase",
+      "question": "What element is Magmar?",
+      "target_pokemon": "magmar",
+      "reference": "Magmar is a Fire-type Pokémon.",
+      "expected_keywords": [
+        "Fire"
+      ],
+      "should_decline": false,
+      "answer": "Magmar is a Fire-type Pokémon [5].",
+      "contexts": [
+        "magmar (silver Pokedex entry): The fiery surface of its body gives off a wavering, rippling glare that is similar to the sun.",
+        "magmar (soulsilver Pokedex entry): The fiery surface of its body gives off a wavering, rippling glare that is similar to the sun.",
+        "magmar (platinum Pokedex entry): When it breathes deeply, heat waves form around its body, making it hard to see clearly.",
+        "magmar (yellow Pokedex entry): Born in an active volcano. Its body is always cloaked in flames, so it looks like a big ball of fire.",
+        "magmar: Its body always burns with an orange glow that enables it to hide perfectly among flames. magmar is a Fire-type Pokémon. magmar is 1.3m tall and weighs 44.5kg. magmar's abilities are Flame Body and Vital Spirit. magmar's base stats are HP 65, Attack 95, Defense 57, Special Attack 100, Special Defense 85, Speed 93. magmar's notable moves are Hyper Beam, Fire Blast, Flamethrower, Lava Plume, Fire Punch, and Flame Burst. magmar is found in mountain habitats. magmar belongs to the Humanshape egg group. magmar is from Generation I. As a Fire-type, magmar takes extra damage from Ground/Rock/Water-type moves. As a Fire-type, magmar deals extra damage to Bug/Steel/Grass/Ice-type Pokémon. magmar evolves from magby (leveling up to level 30). magmar evolves into magmortar (trading)."
+      ],
+      "top_rerank_score": 3.9341771602630615,
+      "declined": false,
+      "keyword_hit": true,
+      "retrieval_hit": true,
+      "faithfulness": 1.0,
+      "context_recall": 1.0,
+      "factual_correctness": 1.0,
+      "ragas_errors": [],
+      "tool_calls": [
+        {
+          "name": "search_pokedex",
+          "args": {
+            "query": "Magmar type"
+          },
+          "has_data": true
+        }
+      ]
+    },
+    {
+      "id": "h025",
+      "category": "unanswerable",
+      "question": "Which Generation IV Pokémon is the fastest?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": []
+    },
+    {
+      "id": "h026",
+      "category": "unanswerable",
+      "question": "What is Mewtwo's favorite color?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": []
+    },
+    {
+      "id": "h027",
+      "category": "unanswerable",
+      "question": "Which Pokémon has the highest base Speed of all time?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": []
+    },
+    {
+      "id": "h028",
+      "category": "unanswerable",
+      "question": "How many Pokémon does Ash Ketchum own?",
+      "target_pokemon": null,
+      "should_decline": true,
+      "reference": "I don't have enough information to answer that.",
+      "expected_keywords": [],
+      "answer": "I don't have enough information to answer that.",
+      "contexts": [],
+      "top_rerank_score": null,
+      "declined": true,
+      "keyword_hit": false,
+      "retrieval_hit": null,
+      "faithfulness": null,
+      "context_recall": null,
+      "factual_correctness": null,
+      "ragas_errors": [],
+      "tool_calls": []
+    }
+  ]
+}
