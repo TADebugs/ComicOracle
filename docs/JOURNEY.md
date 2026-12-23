@@ -304,6 +304,53 @@ Pokémon, 3/3. Classic RAG got 0/6 filter questions. p50 latency 4.5 s and about
 per question, against 1.4 s and $0.00015 for classic: roughly 3× slower and 2× the cost.
 The full scored runs (both sets, twice each) come next.
 
+### v2 finding 4: agent prompt v1 fixes the hard questions, but misses one gate floor
+
+First scored agent runs (prompt v1, one run per set):
+
+| | keyword acc. | hit@5 | decline acc. | faithfulness | factual corr. | p50 | avg tool calls |
+|---|---|---|---|---|---|---|---|
+| hard set: classic | 20.8% | 29.2% | 100% | 0.774 | 0.323 | 1426 ms | – |
+| hard set: agent v1 | **91.7%** | 87.5% | 75% | 0.795 | **0.780** | 2774 ms | 1.04 |
+| golden set: classic | 97.4% | 100% | 100% | 0.991 | 0.924 | 1459 ms | – |
+| golden set: agent v1 | 98.7% | 100% | **80%** | 0.982 | 0.916 | 2904 ms | 1.34 |
+
+- **On the hard set, the agent got 100% on filter, superlative and multi-step questions,**
+  against 0%, 33% and 0% for the classic pipeline. It usually needed one call:
+  `query_stats(type=…, generation=1, min_stat=…)`.
+- **On the golden set it matched classic on every quality metric except one gate floor:
+  decline accuracy, 8/10 against a 0.9 floor.** Both misses were questions that sound
+  answerable but aren't stated in the data. Asked who is similar to Pikachu, it *invented
+  its own similarity criteria* and ran a stats query with them. Asked Pikachu's favorite
+  food, it presented a Pokédex line about roasting berries as the answer. The code guard
+  couldn't help: the tools *did* return data. This is the agent's new failure mode. More
+  freedom means more ways to make an unanswerable question look answerable.
+- **On the hard set, 3 misses with two causes.** For "Pikachu's kryptonite" and "Psyduck's
+  special powers", it searched for the bare name, and the reranker (which scores against the
+  full question) found nothing relevant in those results, or it answered from the wrong
+  chunk. For "highest base Speed of all time", it answered Electrode from our 200 rows,
+  because nothing told it the data stops at #200.
+
+**Then I found a leak in my own prompt.** The `query_stats` example in both the system
+prompt and the tool description was "Fire-types with Speed above 90", almost word for
+word hard question h001. So the v1 hard-set number includes one question whose shape the
+model had been shown. I replaced it with examples no hard question uses ("Ice-types with
+Defense above 80", "lowest Weight"). The v1 numbers above are kept and labeled, not
+deleted.
+
+**Revision (prompt v2, the first of the 2 the design allows before reporting a miss honestly):**
+general rules, not answers to specific questions:
+1. answer only what the results state directly; don't invent criteria, and don't present a
+   related fact as the answer;
+2. the data covers Pokémon #1–#200, so a question that depends on others can't be answered;
+3. put the property asked about into search queries, not just a name.
+
+Each rule was checked against the eval's wording. For example, the search-query example
+uses "habitat" and "moves", not "weakness" or "abilities", because two hard questions are
+reworded versions of exactly those.
+
+*Prompt v2 runs (both sets, twice each): running, results to be added.*
+
 ### v2 finding 3: what the agent costs, and why
 
 Measured on the 88-question golden set (classic: the production run; agent: the first of
@@ -366,6 +413,13 @@ What that suggests:
 - **Know where the tokens go.** The agent's 2.8× cost isn't "agents are expensive"; it's
   instructions being resent on every call (about 90% of its input). That points at a specific fix
   (shorter tool definitions, route easy questions to classic) instead of a vague one.
+- **Agents fail differently.** The classic pipeline's danger is *missing* evidence; the
+  agent's is *inventing a way to answer*, such as making up its own "similarity" criteria.
+  A code guard catches "no data", not "data used to answer the wrong question". That's why
+  the decline floor exists, and it caught the problem before it shipped.
+- **I leaked my own eval into the prompt, and caught it.** An example in the tool
+  description matched a test question almost word for word. I disclosed it, fixed it, and
+  re-ran instead of keeping the flattering number.
 - **Building evals carefully.** The hard set was built to find a weakness, not to show a
   win. The two mistakes I caught (a wrong test, a near-leak of the eval into the prompt)
   are the kind that silently inflate results.
